@@ -1,0 +1,1598 @@
+{
+ "generated_at": "2026-12-25 17:41:53",
+ "mode": "demo",
+ "pipeline": "omni_robot_7501.py (supervisor: CDP telemetry + __SIM__.scan → HomeMap) ↔ 7501 → 9022 engine → isolated Chrome CDP:9333 → gpu8 sidecar:9012 (robot autonomy mode, context pull) → vLLM:9010 (Qwen3.8-27B-FP8)",
+ "autonomy": "non-verbatim: instruction = task description only; model sees FPV frame + spatial-memory brief and emits hold/key/note/wait/done itself",
+ "session_id": "omni-a6800c4398",
+ "elapsed_s": 250.6,
+ "phases": [
+  {
+   "key": "explore",
+   "name": "阶段1 探索建图",
+   "started_at": "2026-12-25 17:37:42",
+   "attempts": [
+    {
+     "attempt": 1,
+     "instruction_head": "【机器人模式】阶段1：探索建图（先不搬东西）。",
+     "tid": 1,
+     "wall_s": 109.5,
+     "steps": 11,
+     "outcome": "timeout",
+     "summary": "",
+     "error": "",
+     "final_tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.847,
+      "z": -2.252,
+      "yawDeg": -135.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     }
+    }
+   ],
+   "records": [
+    {
+     "step": 1,
+     "action": {
+      "action": "hold",
+      "key": "T",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.8,
+      "z": -1.35,
+      "yawDeg": -180.0,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold T 300",
+     "wall_s": 7.3
+    },
+    {
+     "step": 2,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 890
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.8,
+      "z": -1.755,
+      "yawDeg": -180.0,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 890",
+     "wall_s": 16.6
+    },
+    {
+     "step": 3,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 520
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.8,
+      "z": -1.755,
+      "yawDeg": -128.0,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 520",
+     "wall_s": 25.5
+    },
+    {
+     "step": 4,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 450
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.8,
+      "z": -1.755,
+      "yawDeg": -172.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 450",
+     "wall_s": 35.0
+    },
+    {
+     "step": 5,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.759,
+      "z": -2.052,
+      "yawDeg": -172.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 670",
+     "wall_s": 44.2
+    },
+    {
+     "step": 6,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 680
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.759,
+      "z": -2.052,
+      "yawDeg": 120.2,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 680",
+     "wall_s": 53.4
+    },
+    {
+     "step": 7,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1580
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.381,
+      "z": -2.414,
+      "yawDeg": 120.2,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1580",
+     "wall_s": 63.7
+    },
+    {
+     "step": 8,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 380
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.381,
+      "z": -2.414,
+      "yawDeg": 82.4,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 380",
+     "wall_s": 72.7
+    },
+    {
+     "step": 9,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 5930
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 5.035,
+      "z": -2.058,
+      "yawDeg": 82.4,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 5930",
+     "wall_s": 87.1
+    },
+    {
+     "step": 10,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 1500
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 5.035,
+      "z": -2.058,
+      "yawDeg": -135.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 1500",
+     "wall_s": 97.6
+    },
+    {
+     "step": 11,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 600
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.847,
+      "z": -2.252,
+      "yawDeg": -135.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 600",
+     "wall_s": 106.6
+    }
+   ],
+   "outcome": "timeout",
+   "summary": "",
+   "steps": 11,
+   "error": "",
+   "wall_s": 110.1,
+   "landmarks_after": [],
+   "final_tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.847,
+    "z": -2.252,
+    "yawDeg": -135.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   }
+  },
+  {
+   "key": "task",
+   "name": "阶段2 TASK 02 丢垃圾",
+   "started_at": "2026-12-25 17:39:32",
+   "attempts": [
+    {
+     "attempt": 1,
+     "instruction_head": "【机器人模式】阶段2 TASK 02：把 4F 厨房的厨余垃圾袋丢进 1F 街道层的绿色厨余桶。",
+     "tid": 3,
+     "wall_s": 139.6,
+     "steps": 13,
+     "outcome": "timeout",
+     "summary": "",
+     "error": "",
+     "final_tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.311,
+      "z": 2.353,
+      "yawDeg": 2.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     }
+    }
+   ],
+   "records": [
+    {
+     "step": 1,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 960
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.847,
+      "z": -2.252,
+      "yawDeg": -49.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 960",
+     "wall_s": 12.7
+    },
+    {
+     "step": 2,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 3780
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.559,
+      "z": -1.138,
+      "yawDeg": -49.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 3780",
+     "wall_s": 24.4
+    },
+    {
+     "step": 3,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 830
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.559,
+      "z": -1.138,
+      "yawDeg": 28.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 830",
+     "wall_s": 33.4
+    },
+    {
+     "step": 4,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1760
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.916,
+      "z": -0.437,
+      "yawDeg": 28.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1760",
+     "wall_s": 43.3
+    },
+    {
+     "step": 5,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2560
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.459,
+      "z": 0.205,
+      "yawDeg": 28.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 2560",
+     "wall_s": 54.4
+    },
+    {
+     "step": 6,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 1680
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.459,
+      "z": 0.205,
+      "yawDeg": -131.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 1680",
+     "wall_s": 64.8
+    },
+    {
+     "step": 7,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1200
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.052,
+      "z": -0.149,
+      "yawDeg": -131.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1200",
+     "wall_s": 74.6
+    },
+    {
+     "step": 8,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 790
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.052,
+      "z": -0.149,
+      "yawDeg": -55.4,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 790",
+     "wall_s": 84.2
+    },
+    {
+     "step": 9,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1600
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.459,
+      "z": 0.25,
+      "yawDeg": -55.4,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1600",
+     "wall_s": 94.2
+    },
+    {
+     "step": 10,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 380
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.459,
+      "z": 0.25,
+      "yawDeg": -20.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 380",
+     "wall_s": 102.9
+    },
+    {
+     "step": 11,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1400
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.236,
+      "z": 0.839,
+      "yawDeg": -20.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1400",
+     "wall_s": 113.3
+    },
+    {
+     "step": 12,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 260
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.236,
+      "z": 0.839,
+      "yawDeg": 2.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 260",
+     "wall_s": 121.7
+    },
+    {
+     "step": 13,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 3360
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.311,
+      "z": 2.353,
+      "yawDeg": 2.8,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 3360",
+     "wall_s": 133.5
+    }
+   ],
+   "outcome": "timeout",
+   "summary": "",
+   "steps": 13,
+   "error": "",
+   "wall_s": 140.4,
+   "landmarks_after": [],
+   "final_tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.311,
+    "z": 2.353,
+    "yawDeg": 2.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   }
+  }
+ ],
+ "final": {
+  "done": false,
+  "binned": false,
+  "held": [],
+  "level": "apt",
+  "x": 3.311,
+  "z": 2.353,
+  "toast": ""
+ },
+ "memory": {
+  "file": "D:\\project_ai\\mini_code_omni\\build\\omni\\robot_memory_demo.json",
+  "summary": {
+   "version": 2,
+   "updated_at": "2026-12-25 17:41:53",
+   "floors": {
+    "apt": {
+     "free_cells": 2889,
+     "occ_cells": 865,
+     "unknown_cells": 12886,
+     "free_m2": 28.89,
+     "occ_m2": 8.65,
+     "explored_m2": 37.54,
+     "total_m2": 166.4,
+     "scan_count": 54
+    },
+    "street": {
+     "free_cells": 0,
+     "occ_cells": 0,
+     "unknown_cells": 8960,
+     "free_m2": 0.0,
+     "occ_m2": 0.0,
+     "explored_m2": 0.0,
+     "total_m2": 89.6,
+     "scan_count": 0
+    }
+   },
+   "landmarks": [],
+   "places": 7,
+   "edges": 7,
+   "trajectory_points": 13,
+   "scans_integrated": 54,
+   "total_travelled_m": 11.11
+  },
+  "ascii_maps": {
+   "apt": "??????????????????????????????.?????????\n??????????????????????????????#?????????\n???????????????###################??????\n???????????????#......###......####?????\n???????????????##.................#?????\n????????????????#....###.###....#.#?????\n????????????????#..????#.#?#......#?????\n???????????????????????#.#?#..######.#??\n???????????????????????#.#?#..#......#??\n???????????????????????#.#?#.........#??\n?????????????.?????????#.###.........#??\n?????????????.........#......##......#??\n?????????????......##........##......#??\n?????????????..#...########..#########??\n???????????????????????.#....#??????????\n?????????????????????.....#.@#??????????\n??????????????????????###.?#.....???????\n????????????????????????..?#.....#??????\n????????????????????????#??...#..???????\n???????????????????????????#.....#??????\n???????????????????????????....?#???????\n???????????????????????????....?????????\n???????????????????????????#...?????????\n???????????????????????????...#?????????\n???????????????????????????####?????????\n????????????????????????????????????????"
+  }
+ },
+ "supervisor": {
+  "fpv_view_switches": 1,
+  "notes": [],
+  "brief_chars_last": 1069,
+  "context_requests_served": 26
+ },
+ "stats": {
+  "prompt_calls": 26,
+  "stale_drops": 0,
+  "invalid_outputs": 0,
+  "actions_sent": 24,
+  "actions_executed": 24,
+  "action_failures": 0,
+  "frames_received": 721,
+  "frame_bytes": 30315638,
+  "last_latency_s": 7.42,
+  "last_prompt_tokens": 2053,
+  "last_multimodal_tokens": 0,
+  "last_completion_tokens": 8,
+  "last_history_frames": 0,
+  "last_history_tokens": 0,
+  "repeat_stops": 0,
+  "repeat_blocks": 0,
+  "completion_audits": 0,
+  "done_rejections": 0,
+  "last_audit_latency_s": null,
+  "plan_calls": 0,
+  "plan_skipped": 2,
+  "last_plan_latency_s": null,
+  "last_context_wait_s": 0.122,
+  "last_select_s": 0.0,
+  "last_history_prefetched": 0
+ },
+ "records": [
+  {
+   "step": 1,
+   "action": {
+    "action": "hold",
+    "key": "T",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.8,
+    "z": -1.35,
+    "yawDeg": -180.0,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold T 300",
+   "wall_s": 7.3,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 2,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 890
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.8,
+    "z": -1.755,
+    "yawDeg": -180.0,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 890",
+   "wall_s": 16.6,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 3,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 520
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.8,
+    "z": -1.755,
+    "yawDeg": -128.0,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 520",
+   "wall_s": 25.5,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 4,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 450
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.8,
+    "z": -1.755,
+    "yawDeg": -172.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 450",
+   "wall_s": 35.0,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 5,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.759,
+    "z": -2.052,
+    "yawDeg": -172.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 670",
+   "wall_s": 44.2,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 6,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 680
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.759,
+    "z": -2.052,
+    "yawDeg": 120.2,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 680",
+   "wall_s": 53.4,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 7,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1580
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.381,
+    "z": -2.414,
+    "yawDeg": 120.2,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1580",
+   "wall_s": 63.7,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 8,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 380
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.381,
+    "z": -2.414,
+    "yawDeg": 82.4,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 380",
+   "wall_s": 72.7,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 9,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 5930
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 5.035,
+    "z": -2.058,
+    "yawDeg": 82.4,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 5930",
+   "wall_s": 87.1,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 10,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 1500
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 5.035,
+    "z": -2.058,
+    "yawDeg": -135.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 1500",
+   "wall_s": 97.6,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 11,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 600
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.847,
+    "z": -2.252,
+    "yawDeg": -135.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 600",
+   "wall_s": 106.6,
+   "phase": "explore",
+   "attempt": 1
+  },
+  {
+   "step": 1,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 960
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.847,
+    "z": -2.252,
+    "yawDeg": -49.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 960",
+   "wall_s": 12.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 2,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3780
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.559,
+    "z": -1.138,
+    "yawDeg": -49.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 3780",
+   "wall_s": 24.4,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 3,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 830
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.559,
+    "z": -1.138,
+    "yawDeg": 28.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 830",
+   "wall_s": 33.4,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 4,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1760
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.916,
+    "z": -0.437,
+    "yawDeg": 28.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1760",
+   "wall_s": 43.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 5,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2560
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.459,
+    "z": 0.205,
+    "yawDeg": 28.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 2560",
+   "wall_s": 54.4,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 6,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 1680
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.459,
+    "z": 0.205,
+    "yawDeg": -131.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 1680",
+   "wall_s": 64.8,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 7,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1200
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.052,
+    "z": -0.149,
+    "yawDeg": -131.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1200",
+   "wall_s": 74.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 8,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 790
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.052,
+    "z": -0.149,
+    "yawDeg": -55.4,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 790",
+   "wall_s": 84.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 9,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1600
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.459,
+    "z": 0.25,
+    "yawDeg": -55.4,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1600",
+   "wall_s": 94.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 10,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 380
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.459,
+    "z": 0.25,
+    "yawDeg": -20.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 380",
+   "wall_s": 102.9,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 11,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1400
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.236,
+    "z": 0.839,
+    "yawDeg": -20.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1400",
+   "wall_s": 113.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 12,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 260
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.236,
+    "z": 0.839,
+    "yawDeg": 2.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 260",
+   "wall_s": 121.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 13,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3360
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.311,
+    "z": 2.353,
+    "yawDeg": 2.8,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 3360",
+   "wall_s": 133.5,
+   "phase": "task",
+   "attempt": 1
+  }
+ ]
+}

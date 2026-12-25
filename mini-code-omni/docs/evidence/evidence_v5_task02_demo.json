@@ -1,0 +1,2243 @@
+{
+ "generated_at": "2026-12-25 13:57:06",
+ "mode": "visible-window",
+ "pipeline": "7501 (omni Go client) -> 9022 engine -> isolated Chrome CDP:9333 -> gpu8 sidecar:9012 -> vLLM:9010 (Qwen3.8-27B-FP8, MTP spec=2 + CUDA graphs)",
+ "action_language": "<KEY><base36(ms/20)> shorthand (e.g. WLM = hold W 15560 ms); key N for joints",
+ "session_id": "omni-8fd1561c3e",
+ "elapsed_s": 162.3,
+ "bad": 0,
+ "loop_closed": {
+  "corrections": 5,
+  "corridor_segments": 3,
+  "lift_nudges": 0
+ },
+ "latency": {
+  "n": 41,
+  "min": 1.648,
+  "avg": 1.657,
+  "max": 1.67
+ },
+ "final": {
+  "done": true,
+  "binned": true,
+  "held": "",
+  "level": "street",
+  "x": -3.171,
+  "z": 8.346,
+  "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+ },
+ "stats": {
+  "prompt_calls": 42,
+  "stale_drops": 0,
+  "invalid_outputs": 0,
+  "actions_sent": 42,
+  "actions_executed": 42,
+  "action_failures": 0,
+  "frames_received": 397,
+  "frame_bytes": 31767092,
+  "last_latency_s": 1.661,
+  "last_prompt_tokens": 250,
+  "last_multimodal_tokens": 0,
+  "last_completion_tokens": 4,
+  "last_history_frames": 0,
+  "last_history_tokens": 0,
+  "repeat_stops": 0,
+  "repeat_blocks": 0,
+  "completion_audits": 0,
+  "done_rejections": 0,
+  "last_audit_latency_s": null,
+  "plan_calls": 0,
+  "plan_skipped": 42,
+  "last_plan_latency_s": null,
+  "last_select_s": 0.0,
+  "last_history_prefetched": 0
+ },
+ "records": [
+  {
+   "line": "W30",
+   "tok": "W:2160",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2160
+   },
+   "wall_s": 4.53,
+   "latency_s": 1.659,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 2160,
+    "exec_ms": 2175
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 1.8,
+    "z": -2.329,
+    "yawDeg": -180,
+    "liftMm": 0,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 0.98,
+    "toast": ""
+   },
+   "answer": "W30"
+  },
+  {
+   "line": "D1C",
+   "tok": "D:960",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 960
+   },
+   "wall_s": 2.88,
+   "latency_s": 1.657,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "D",
+    "browser_key": "D",
+    "held_ms": 960,
+    "exec_ms": 969
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 1.8,
+    "z": -2.329,
+    "yawDeg": 89.39,
+    "liftMm": 0,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 0.98,
+    "toast": ""
+   },
+   "answer": "D1C"
+  },
+  {
+   "line": "W9K",
+   "tok": "W:6880",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 6880
+   },
+   "wall_s": 8.82,
+   "latency_s": 1.655,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 6880,
+    "exec_ms": 6893
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.901,
+    "z": -2.295,
+    "yawDeg": 89.39,
+    "liftMm": 0,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.08,
+    "toast": ""
+   },
+   "answer": "W9K"
+  },
+  {
+   "line": "D1B",
+   "tok": "D:940",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 940
+   },
+   "wall_s": 3.21,
+   "latency_s": 1.659,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "D",
+    "browser_key": "D",
+    "held_ms": 940,
+    "exec_ms": 956
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.901,
+    "z": -2.295,
+    "yawDeg": -1.24,
+    "liftMm": 0,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.08,
+    "toast": ""
+   },
+   "answer": "D1B"
+  },
+  {
+   "line": "A01",
+   "wall_s": 1.98,
+   "latency_s": 1.659,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "A",
+    "browser_key": "A",
+    "held_ms": 20,
+    "exec_ms": 43
+   },
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 20
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.901,
+    "z": -2.295,
+    "yawDeg": 1.91,
+    "liftMm": 0,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.08,
+    "toast": ""
+   },
+   "answer": "A01",
+   "kind": "corridor_aim",
+   "err_deg": 1.64,
+   "window": [
+    -0.8,
+    1.6
+   ]
+  },
+  {
+   "line": "D01",
+   "wall_s": 2.03,
+   "latency_s": 1.654,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "D",
+    "browser_key": "D",
+    "held_ms": 20,
+    "exec_ms": 33
+   },
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 20
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.901,
+    "z": -2.295,
+    "yawDeg": -0.44,
+    "liftMm": 0,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.08,
+    "toast": ""
+   },
+   "answer": "D01",
+   "kind": "corridor_aim",
+   "err_deg": -1.51,
+   "window": [
+    -0.8,
+    1.6
+   ]
+  },
+  {
+   "line": "W0V",
+   "tok": "W:620",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 620
+   },
+   "wall_s": 2.8,
+   "latency_s": 1.654,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 620,
+    "exec_ms": 635
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 0,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "W0V"
+  },
+  {
+   "line": "E13",
+   "tok": "E:780",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "E",
+    "ms": 780
+   },
+   "wall_s": 2.77,
+   "latency_s": 1.651,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "E",
+    "browser_key": "E",
+    "held_ms": 780,
+    "exec_ms": 788
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -0.0,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "E13"
+  },
+  {
+   "line": "K01",
+   "tok": "K:20",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 20
+   },
+   "wall_s": 2.48,
+   "latency_s": 1.654,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "K",
+    "browser_key": "K",
+    "held_ms": 20,
+    "exec_ms": 39
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 0,
+    "selName": "shoulder_pan",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "K01"
+  },
+  {
+   "line": "key 2",
+   "tok": "Digit2",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "2",
+    "repeat": 1
+   },
+   "wall_s": 3.21,
+   "latency_s": 1.658,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "2",
+    "browser_key": "2",
+    "repeat": 1,
+    "exec_ms": 6
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 1,
+    "selName": "shoulder_lift",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     -90,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "key 2"
+  },
+  {
+   "line": "J2T",
+   "tok": "J:2020",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "J",
+    "ms": 2020
+   },
+   "wall_s": 4.29,
+   "latency_s": 1.659,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "J",
+    "browser_key": "J",
+    "held_ms": 2020,
+    "exec_ms": 2032
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 1,
+    "selName": "shoulder_lift",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     100,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "J2T"
+  },
+  {
+   "line": "key 3",
+   "tok": "Digit3",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "3",
+    "repeat": 1
+   },
+   "wall_s": 2.06,
+   "latency_s": 1.656,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "3",
+    "browser_key": "3",
+    "repeat": 1,
+    "exec_ms": 8
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 2,
+    "selName": "elbow_flex",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     100,
+     90,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "key 3"
+  },
+  {
+   "line": "K1R",
+   "tok": "K:1260",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 1260
+   },
+   "wall_s": 3.63,
+   "latency_s": 1.655,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "K",
+    "browser_key": "K",
+    "held_ms": 1260,
+    "exec_ms": 1281
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 2,
+    "selName": "elbow_flex",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     100,
+     -40.6,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "K1R"
+  },
+  {
+   "line": "key 4",
+   "tok": "Digit4",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "4",
+    "repeat": 1
+   },
+   "wall_s": 2.02,
+   "latency_s": 1.67,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "4",
+    "browser_key": "4",
+    "repeat": 1,
+    "exec_ms": 8
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     100,
+     -40.6,
+     -0.0,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "key 4"
+  },
+  {
+   "line": "J08",
+   "tok": "J:160",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "J",
+    "ms": 160
+   },
+   "wall_s": 2.38,
+   "latency_s": 1.656,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "J",
+    "browser_key": "J",
+    "held_ms": 160,
+    "exec_ms": 174
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     100,
+     -40.6,
+     17.2,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "J08"
+  },
+  {
+   "line": "key 6",
+   "tok": "Digit6",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "6",
+    "repeat": 1
+   },
+   "wall_s": 2.06,
+   "latency_s": 1.65,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "6",
+    "browser_key": "6",
+    "repeat": 1,
+    "exec_ms": 5
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 5,
+    "selName": "gripper",
+    "grip": 1.571,
+    "jointsDeg": [
+     -2.6,
+     100,
+     -40.6,
+     17.2,
+     2.8,
+     90
+    ],
+    "held": "",
+    "trash": "todo",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": ""
+   },
+   "answer": "key 6"
+  },
+  {
+   "line": "K0T",
+   "tok": "K:580",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 580
+   },
+   "wall_s": 2.79,
+   "latency_s": 1.652,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "K",
+    "browser_key": "K",
+    "held_ms": 580,
+    "exec_ms": 590
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": -196,
+    "sel": 5,
+    "selName": "gripper",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     100,
+     -40.6,
+     17.2,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "K0T"
+  },
+  {
+   "line": "Q13",
+   "tok": "Q:780",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "Q",
+    "ms": 780
+   },
+   "wall_s": 2.82,
+   "latency_s": 1.666,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "Q",
+    "browser_key": "Q",
+    "held_ms": 780,
+    "exec_ms": 796
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 4,
+    "sel": 5,
+    "selName": "gripper",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     100,
+     -40.6,
+     17.2,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "Q13"
+  },
+  {
+   "line": "key 2",
+   "tok": "Digit2",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "2",
+    "repeat": 1
+   },
+   "wall_s": 1.99,
+   "latency_s": 1.66,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "2",
+    "browser_key": "2",
+    "repeat": 1,
+    "exec_ms": 5
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 4,
+    "sel": 1,
+    "selName": "shoulder_lift",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     100,
+     -40.6,
+     17.2,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "key 2"
+  },
+  {
+   "line": "K2T",
+   "tok": "K:2020",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 2020
+   },
+   "wall_s": 3.98,
+   "latency_s": 1.652,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "K",
+    "browser_key": "K",
+    "held_ms": 2020,
+    "exec_ms": 2040
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 4,
+    "sel": 1,
+    "selName": "shoulder_lift",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     -40.6,
+     17.2,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "K2T"
+  },
+  {
+   "line": "key 3",
+   "tok": "Digit3",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "3",
+    "repeat": 1
+   },
+   "wall_s": 1.96,
+   "latency_s": 1.657,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "3",
+    "browser_key": "3",
+    "repeat": 1,
+    "exec_ms": 7
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 4,
+    "sel": 2,
+    "selName": "elbow_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     -40.6,
+     17.2,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "key 3"
+  },
+  {
+   "line": "J1S",
+   "tok": "J:1280",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "J",
+    "ms": 1280
+   },
+   "wall_s": 3.24,
+   "latency_s": 1.653,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "J",
+    "browser_key": "J",
+    "held_ms": 1280,
+    "exec_ms": 1298
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 4,
+    "sel": 2,
+    "selName": "elbow_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     17.2,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "J1S"
+  },
+  {
+   "line": "key 4",
+   "tok": "Digit4",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "4",
+    "repeat": 1
+   },
+   "wall_s": 2.06,
+   "latency_s": 1.662,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "4",
+    "browser_key": "4",
+    "repeat": 1,
+    "exec_ms": 6
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     17.2,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "key 4"
+  },
+  {
+   "line": "K08",
+   "tok": "K:160",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 160
+   },
+   "wall_s": 2.36,
+   "latency_s": 1.652,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "K",
+    "browser_key": "K",
+    "held_ms": 160,
+    "exec_ms": 168
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -0.44,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "K08"
+  },
+  {
+   "line": "D1C",
+   "tok": "D:960",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 960
+   },
+   "wall_s": 3.29,
+   "latency_s": 1.656,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "D",
+    "browser_key": "D",
+    "held_ms": 960,
+    "exec_ms": 973
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -92.63,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "D1C"
+  },
+  {
+   "line": "A01",
+   "wall_s": 2.3,
+   "latency_s": 1.66,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "A",
+    "browser_key": "A",
+    "held_ms": 20,
+    "exec_ms": 31
+   },
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 20
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 4.899,
+    "z": -2.014,
+    "yawDeg": -90.26,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 4.36,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "A01",
+   "kind": "corridor_aim",
+   "err_deg": 1.63,
+   "window": [
+    -92.2,
+    -89.8
+   ]
+  },
+  {
+   "line": "W4N",
+   "tok": "W:3340",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3340
+   },
+   "wall_s": 5.28,
+   "latency_s": 1.648,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 3340,
+    "exec_ms": 3348
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 3.395,
+    "z": -2.021,
+    "yawDeg": -90.26,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 5.86,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "W4N"
+  },
+  {
+   "line": "A1C",
+   "tok": "A:960",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 960
+   },
+   "wall_s": 3.17,
+   "latency_s": 1.659,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "A",
+    "browser_key": "A",
+    "held_ms": 960,
+    "exec_ms": 970
+   },
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 3.395,
+    "z": -2.021,
+    "yawDeg": 1.91,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 5.86,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "A1C"
+  },
+  {
+   "line": "D01",
+   "wall_s": 2.46,
+   "latency_s": 1.655,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "D",
+    "browser_key": "D",
+    "held_ms": 20,
+    "exec_ms": 39
+   },
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 20
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 3.395,
+    "z": -2.021,
+    "yawDeg": -1.24,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 5.86,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "D01",
+   "kind": "corridor_aim",
+   "err_deg": -2.71,
+   "window": [
+    -4.5,
+    1.8
+   ]
+  },
+  {
+   "line": "W6Z",
+   "wall_s": 7.22,
+   "latency_s": 1.654,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 5020,
+    "exec_ms": 5035
+   },
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 5020
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 3.356,
+    "z": 0.236,
+    "yawDeg": -1.24,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 8.12,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "W6Z",
+   "kind": "segment",
+   "tok": "W:15560#1"
+  },
+  {
+   "line": "W4O",
+   "wall_s": 5.58,
+   "latency_s": 1.65,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 3360,
+    "exec_ms": 3367
+   },
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3360
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 3.323,
+    "z": 1.743,
+    "yawDeg": -1.24,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 9.63,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "W4O",
+   "kind": "segment",
+   "tok": "W:15560#2"
+  },
+  {
+   "line": "A02",
+   "wall_s": 2.44,
+   "latency_s": 1.656,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "A",
+    "browser_key": "A",
+    "held_ms": 40,
+    "exec_ms": 59
+   },
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 40
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "idle",
+    "x": 3.323,
+    "z": 1.743,
+    "yawDeg": 3.5,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 9.63,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "answer": "A02",
+   "kind": "corridor_aim",
+   "err_deg": 3.15,
+   "window": [
+    -0.59,
+    5.34
+   ]
+  },
+  {
+   "line": "W9X",
+   "wall_s": 9.26,
+   "latency_s": 1.655,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 7140,
+    "exec_ms": 7160
+   },
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 7140
+   },
+   "ok": true,
+   "sim": {
+    "view": "fpv",
+    "level": "apt",
+    "phase": "closing",
+    "x": 3.517,
+    "z": 4.921,
+    "yawDeg": 3.5,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "apt"
+    },
+    "odom": 12.81,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "W9X",
+   "kind": "segment",
+   "tok": "W:15560#3"
+  },
+  {
+   "tok": "RIDE",
+   "wall_s": 3.82,
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": 3.495,
+    "z": 5.08,
+    "yawDeg": 0,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 12.81,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   }
+  },
+  {
+   "line": "WB6",
+   "tok": "W:8040",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 8040
+   },
+   "wall_s": 10.23,
+   "latency_s": 1.664,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 8040,
+    "exec_ms": 8050
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": 3.495,
+    "z": 8.702,
+    "yawDeg": 0,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 16.44,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "WB6"
+  },
+  {
+   "line": "D1C",
+   "tok": "D:960",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 960
+   },
+   "wall_s": 3.19,
+   "latency_s": 1.66,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "D",
+    "browser_key": "D",
+    "held_ms": 960,
+    "exec_ms": 979
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": 3.495,
+    "z": 8.702,
+    "yawDeg": -92.17,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 16.44,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "D1C"
+  },
+  {
+   "line": "WIJ",
+   "tok": "W:13340",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 13340
+   },
+   "wall_s": 15.61,
+   "latency_s": 1.656,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 13340,
+    "exec_ms": 13361
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": -2.508,
+    "z": 8.481,
+    "yawDeg": -92.17,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 22.44,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "WIJ"
+  },
+  {
+   "line": "W23",
+   "tok": "W:1500",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1500
+   },
+   "wall_s": 3.63,
+   "latency_s": 1.664,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 1500,
+    "exec_ms": 1505
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": -3.186,
+    "z": 8.455,
+    "yawDeg": -92.17,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 23.12,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "W23"
+  },
+  {
+   "line": "D1C",
+   "tok": "D:960",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 960
+   },
+   "wall_s": 2.79,
+   "latency_s": 1.656,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "D",
+    "browser_key": "D",
+    "held_ms": 960,
+    "exec_ms": 971
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": -3.186,
+    "z": 8.455,
+    "yawDeg": 176.44,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 23.12,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "D1C"
+  },
+  {
+   "line": "W0R",
+   "tok": "W:540",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 540
+   },
+   "wall_s": 2.5,
+   "latency_s": 1.658,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "W",
+    "browser_key": "W",
+    "held_ms": 540,
+    "exec_ms": 547
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": -3.171,
+    "z": 8.346,
+    "yawDeg": 176.44,
+    "liftMm": 4,
+    "sel": 3,
+    "selName": "wrist_flex",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 23.37,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "W0R"
+  },
+  {
+   "line": "key 6",
+   "tok": "Digit6",
+   "ok": true,
+   "action": {
+    "action": "key",
+    "key": "6",
+    "repeat": 1
+   },
+   "wall_s": 2.31,
+   "latency_s": 1.661,
+   "exec": {
+    "executed": true,
+    "action": "key",
+    "key": "6",
+    "browser_key": "6",
+    "repeat": 1,
+    "exec_ms": 4
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": -3.171,
+    "z": 8.346,
+    "yawDeg": 176.44,
+    "liftMm": 4,
+    "sel": 5,
+    "selName": "gripper",
+    "grip": 0.506,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     29
+    ],
+    "held": "Food waste bag / 06",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": true,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 23.37,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "answer": "key 6"
+  },
+  {
+   "line": "J0R",
+   "tok": "J:540",
+   "ok": true,
+   "action": {
+    "action": "hold",
+    "key": "J",
+    "ms": 540
+   },
+   "wall_s": 2.85,
+   "latency_s": 1.661,
+   "exec": {
+    "executed": true,
+    "action": "hold",
+    "key": "J",
+    "browser_key": "J",
+    "held_ms": 540,
+    "exec_ms": 552
+   },
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": -3.171,
+    "z": 8.346,
+    "yawDeg": 176.44,
+    "liftMm": 4,
+    "sel": 5,
+    "selName": "gripper",
+    "grip": 1.511,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     86.6
+    ],
+    "held": "",
+    "trash": "carry",
+    "done": false,
+    "item": {
+     "held": false,
+     "binned": false,
+     "level": "street"
+    },
+    "odom": 23.37,
+    "toast": "松手 · 厨余垃圾袋 正落入绿色厨余桶 …"
+   },
+   "answer": "J0R"
+  },
+  {
+   "tok": "WAIT:1.2",
+   "sim": {
+    "view": "bins",
+    "level": "street",
+    "phase": "idle",
+    "x": -3.171,
+    "z": 8.346,
+    "yawDeg": 176.44,
+    "liftMm": 4,
+    "sel": 5,
+    "selName": "gripper",
+    "grip": 1.511,
+    "jointsDeg": [
+     -2.6,
+     -100,
+     92.6,
+     0.8,
+     2.8,
+     86.6
+    ],
+    "held": "",
+    "trash": "done",
+    "done": true,
+    "item": {
+     "held": false,
+     "binned": true,
+     "level": "street"
+    },
+    "odom": 23.37,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   }
+  }
+ ]
+}

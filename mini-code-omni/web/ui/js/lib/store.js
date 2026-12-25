@@ -1,0 +1,689 @@
+import { useState, useEffect } from "preact/hooks";
+import { newKey } from "./keys.js";
+import { makeThinkStep, makeToolStep, findOpenStep } from "./transcript.js";
+import { toolTimeoutSec } from "./tools.js";
+
+export const initialState = {
+  sessions: [],
+  sessionsLoading: false,
+  sessionsError: "",
+  sessSort: readSessSort(),
+  selMode: false,
+  selIds: [],
+  bulkBusy: false,
+  workers: [],
+  worker: "",            
+  workerMenuOpen: false,
+  workerMenuAnchor: null, 
+  unassigned: 0,
+  unassignedActive: 0,
+  current: null,         
+  jumpTick: 0,           
+  mode: "full",          
+  model: "",
+  models: [],
+  defaultModel: "",
+  defaultCtxWindow: 0,
+  ctxWindow: 0,
+  port: 0,               
+  workDir: "",
+  thinking: "",
+  reasoningEffort: "",
+  running: false,        
+  childrenActive: false, 
+  sending: false,        
+  compacting: false,
+  pendingTask: null,
+  recentCreated: [],
+  rows: [],
+  live: null,            
+  pending: null,         
+  run: { steps: [] },    
+  tokens: 0,             
+  usageTokens: 0,        
+  cacheHit: null,        
+  speed: 0,
+  speedAccurate: false,
+  children: [],
+  tasksOpen: false,
+  jobs: [],
+  jobsOpen: false,
+  approvals: {},
+  approvalShown: null,
+  userAvatar: "",
+  agentAvatar: "",
+  toast: null,
+  themeMode: "system",
+  sendMode: readLSText("mc-send-mode", "enter") === "shift" ? "shift" : "enter",
+  inputTip: readLSText("mc-input-tip", ""),
+  ctxOpen: readCtxPref(),    
+  ctxInfo: null,             
+  summaryOpen: readSumPref(),
+  trajOpen: false,           
+  settingsOpen: false,
+  settingsPage: "page-appearance",
+  avatarOpen: false,
+  composerSeed: null,    
+  workerNote: null,      
+  pluginLogs: null,      
+  currentRole: "",       
+  superOwned: false,     
+  superTab: "sources",    
+  superOv: null,         
+  superDrawer: null,     
+  plugins: {
+    list: [], dir: "", catalog: [], catalogMsg: "", repo: "",
+    tab: "installed", filter: "", catalogKind: "", busy: null, sel: "", mSel: "",
+  },
+};
+
+function readLSText(key, dflt) {
+  try { const v = localStorage.getItem(key); return v == null ? dflt : v; } catch (e) { return dflt; }
+}
+export const SESS_SORTS = ["recent", "oldest", "title"];
+export const SESS_SORT_LABEL = { recent: "最近活跃", oldest: "最早活跃", title: "按标题" };
+const LS_SESS_SORT_KEY = "mc-sess-sort";
+function readSessSort() {
+  try {
+    const v = localStorage.getItem(LS_SESS_SORT_KEY);
+    return SESS_SORTS.includes(v) ? v : "recent";
+  } catch (e) { return "recent"; }
+}
+export function cycleSessSort() {
+  const cur = SESS_SORTS.includes(state.sessSort) ? state.sessSort : "recent";
+  const next = SESS_SORTS[(SESS_SORTS.indexOf(cur) + 1) % SESS_SORTS.length];
+  try { localStorage.setItem(LS_SESS_SORT_KEY, next); } catch (e) {}
+  setState({ sessSort: next });
+  return next;
+}
+const LS_CTX_KEY = "mc-ctx-open";
+const LS_SUM_KEY = "mc-summary-open";
+function readCtxPref() {
+  try { return localStorage.getItem(LS_CTX_KEY) === "1"; } catch (e) { return false; }
+}
+function readSumPref() {
+  try { return localStorage.getItem(LS_SUM_KEY) === "1"; } catch (e) { return false; }
+}
+function writePref(key, on) {
+  try { localStorage.setItem(key, on ? "1" : "0"); } catch (e) {}
+}
+export function toggleCtxPanel() {
+  const next = !state.ctxOpen;
+  writePref(LS_CTX_KEY, next);
+  setState(next ? { ctxOpen: true, summaryOpen: false, trajOpen: false } : { ctxOpen: false });
+  return next;
+}
+export function toggleSummaryPanel() {
+  const next = !state.summaryOpen;
+  writePref(LS_SUM_KEY, next);
+  setState(next ? { summaryOpen: true, ctxOpen: false, trajOpen: false } : { summaryOpen: false });
+  return next;
+}
+export function toggleTrajPanel() {
+  const next = !state.trajOpen;
+  setState(next ? { trajOpen: true, ctxOpen: false, summaryOpen: false } : { trajOpen: false });
+  return next;
+}
+
+export let state = initialState;
+const listeners = new Set();
+
+export function getState() { return state; }
+
+export function subscribe(fn) {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
+function notify() {
+  for (const fn of Array.from(listeners)) {
+    try { fn(state); } catch (e) { console.error("store listener failed", e); }
+  }
+}
+
+export function setState(patch) {
+  const next = typeof patch === "function" ? patch(state) : patch;
+  state = Object.assign({}, state, next);
+  notify();
+  return state;
+}
+
+export function update(fn) {
+  const next = fn(state);
+  if (next) state = next;
+  notify();
+  return state;
+}
+
+export function useStore(selector) {
+  const [snap, setSnap] = useState(() => selector(state));
+  useEffect(() => {
+    const read = () => selector(state);
+    setSnap((prev) => (Object.is(prev, read()) ? prev : read()));
+    const off = subscribe(() => {
+      setSnap((prev) => {
+        const next = read();
+        return Object.is(prev, next) ? prev : next;
+      });
+    });
+    return off;
+  }, []);
+  return snap;
+}
+
+export function toast(msg, kind) {
+  setState({ toast: { id: newKey("toast"), msg: String(msg == null ? "" : msg), kind: kind || "" } });
+}
+
+export function dismissToast(id) {
+  if (state.toast && state.toast.id === id) setState({ toast: null });
+}
+
+export function reduce(st, action) {
+  switch (action.type) {
+    case "sse":
+      return applyEvent(st, action.msg);
+    case "resync":
+      return applyResync(st, action.events || [], !!action.active);
+    case "set":
+      return Object.assign({}, st, action.patch);
+    case "update":
+      return action.fn(st);
+    case "userMessage": {
+      const row = { key: newKey("user"), kind: "user", text: action.text || "", images: action.images || [] };
+      return Object.assign({}, st, {
+        rows: st.rows.concat([row]),
+        live: null,
+        pending: { startedAt: Date.now() },
+        running: !!action.started,
+        sending: true,
+      });
+    }
+    case "reset": {
+      return Object.assign({}, st, {
+        current: null,
+        workDir: "",
+        pendingTask: null,
+        sending: false,
+        running: false,
+        childrenActive: false,
+        children: [],
+        rows: [],
+        live: null,
+        pending: null,
+        run: { steps: [] },
+        tokens: 0,
+        usageTokens: 0,
+        cacheHit: null,
+        speed: 0,
+        speedAccurate: false,
+        mode: "full",
+        model: st.defaultModel || "",
+        thinking: "",
+        reasoningEffort: "",
+        ctxWindow: st.defaultCtxWindow,
+        currentRole: "",
+        superOwned: false,
+        superTab: "sources",
+        superDrawer: null,
+        tasksOpen: false,
+      });
+    }
+    case "foldHeld": {
+      const now = action.now || Date.now();
+      const steps = st.run.steps.map((s) => {
+        if (!s.folded && s.holdUntil && s.holdUntil <= now) return Object.assign({}, s, { folded: true, holdUntil: 0 });
+        return s;
+      });
+      return Object.assign({}, st, { run: { steps } });
+    }
+    case "speed":
+      return Object.assign({}, st, { speed: action.value || 0, speedAccurate: !!action.accurate });
+    case "cacheHit":
+      return Object.assign({}, st, { cacheHit: action.value || null });
+    case "toast":
+      return Object.assign({}, st, { toast: action.value });
+    default:
+      return st;
+  }
+}
+
+export function dispatch(action) {
+  const next = reduce(state, action);
+  if (next !== state) { state = next; notify(); }
+  return state;
+}
+
+function runOf(st) {
+  return st.run && Array.isArray(st.run.steps) ? st.run : { steps: [] };
+}
+
+function withRun(st, steps, extra) {
+  return Object.assign({}, st, { run: { steps } }, extra || {});
+}
+
+export function patchStep(st, key, patch) {
+  const run = runOf(st);
+  let hit = false;
+  const steps = run.steps.map((s) => {
+    if (s.key !== key) return s;
+    hit = true;
+    return Object.assign({}, s, patch);
+  });
+  if (hit) return withRun(st, steps);
+  let rowHit = false;
+  const rows = st.rows.map((r) => {
+    if (!r.steps) return r;
+    let local = false;
+    const ns = r.steps.map((s) => {
+      if (s.key !== key) return s;
+      local = true;
+      return Object.assign({}, s, patch);
+    });
+    if (!local) return r;
+    rowHit = true;
+    return Object.assign({}, r, { steps: ns });
+  });
+  return rowHit ? Object.assign({}, st, { rows }) : st;
+}
+
+function stepsWithKey(st, key, fallbackName) {
+  const run = runOf(st);
+  for (const s of run.steps) if (s.key === key) return s;
+  for (let i = st.rows.length - 1; i >= 0; i--) {
+    const row = st.rows[i];
+    if (!row.steps) continue;
+    for (const s of row.steps) if (s.key === key) return s;
+  }
+  if (!fallbackName) return null;
+  const hit = findOpenStep(run.steps, fallbackName);
+  if (hit) return hit;
+  for (let i = st.rows.length - 1; i >= 0; i--) {
+    const row = st.rows[i];
+    if (!row.steps) continue;
+    const found = findOpenStep(row.steps, fallbackName);
+    if (found) return found;
+  }
+  return null;
+}
+
+function startToolStep(st, msg) {
+  const name = msg.tool_name || "tool";
+  const args = msg.tool_args == null ? "" : String(msg.tool_args);
+  const now = Date.now();
+  const run = runOf(st);
+  const prep = [...run.steps].reverse().find((s) => s.kind !== "think" && s.phase === "prep" && s.name === name);
+  if (prep) {
+    const steps = run.steps.map((s) => s.key === prep.key ? Object.assign({}, s, {
+      phase: "run", args, t0: now, timeout: toolTimeoutSec(args, name), folded: false, holdUntil: 0,
+    }) : s);
+    return withRun(st, steps);
+  }
+  const step = makeToolStep({
+    name,
+    args,
+    phase: "run",
+    t0: now,
+    timeout: toolTimeoutSec(args, name),
+    folded: false,
+  });
+  const folded = run.steps.map((s) => (s.phase === "done" ? Object.assign({}, s, { folded: true, holdUntil: 0 }) : s));
+  return withRun(st, folded.concat([step]));
+}
+
+function upsertPrepStep(st, msg) {
+  const name = msg.tool_name || "tool";
+  const raw = msg.content == null ? "" : String(msg.content);
+  const run = runOf(st);
+  const steps = run.steps.slice();
+  let prep = null;
+  for (let i = steps.length - 1; i >= 0; i--) {
+    if (steps[i].phase === "prep" && steps[i].name === name) { prep = steps[i]; break; }
+  }
+  if (!prep) {
+    if (steps.some((s) => s.kind !== "think" && s.name === name && s.phase === "run")) return st;
+    if (steps.filter((s) => s.phase === "prep").length >= 8) return st;
+    prep = makeToolStep({ name, args: "", phase: "prep", folded: false });
+    steps.push(prep);
+  }
+  const next = steps.map((s) => s.key === prep.key ? Object.assign({}, s, { args: raw, phase: "prep" }) : s);
+  return withRun(st, next);
+}
+
+function foldRun(st) {
+  const now = Date.now();
+  const steps = runOf(st).steps.map((s) => {
+    const next = Object.assign({}, s, { folded: true, holdUntil: 0 });
+    if (next.phase === "prep") next.phase = "notrun";
+    else if (next.phase === "run" || next.phase === "soft") next.phase = "lost";
+    if (next.t0 && next.phase === "done" && !next.durationSec) {
+      next.durationSec = Math.max(0, Math.round((now - next.t0) / 1000));
+    }
+    return next;
+  });
+  return steps;
+}
+
+function finishRun(st, opts) {
+  const steps = foldRun(st);
+  const rows = st.rows.slice();
+  let rest = steps;
+  const text = opts && opts.text != null ? String(opts.text) : "";
+  const reasoning = opts && opts.reasoning != null ? String(opts.reasoning) : "";
+  if (text) {
+    rows.push({ key: newKey("ai"), kind: "assistant", text, reasoning, steps });
+    rest = [];
+  } else if (reasoning) {
+    rest = steps.concat([makeThinkStep(reasoning, true)]);
+  }
+  if (rest.length) rows.push({ key: newKey("steps"), kind: "steps", steps: rest });
+  return Object.assign({}, st, {
+    rows,
+    run: { steps: [] },
+    live: null,
+    pending: null,
+  });
+}
+
+export function applyEvent(st, m) {
+  if (!m || !m.kind) return st;
+
+  if (m.kind === "approval_request") {
+    let p = null;
+    try { p = JSON.parse(m.content); } catch (e) { return st; }
+    if (!p || !p.id || st.approvals[p.id]) return st;
+    const approvals = Object.assign({}, st.approvals, { [p.id]: p });
+    return Object.assign({}, st, {
+      approvals,
+      approvalShown: st.approvalShown || p.id,
+    });
+  }
+  if (m.kind === "approval_resolved") {
+    let p = null;
+    try { p = JSON.parse(m.content); } catch (e) { return st; }
+    if (!p || !p.id) return st;
+    if (!st.approvals[p.id]) return st;
+    const approvals = Object.assign({}, st.approvals);
+    delete approvals[p.id];
+    const patch = { approvals };
+    if (st.approvalShown === p.id) {
+      const rest = Object.keys(approvals);
+      patch.approvalShown = rest.length ? rest[0] : null;
+    }
+    return Object.assign({}, st, patch, {
+      toast: {
+        id: newKey("toast"),
+        msg: (p.approved ? "已批准:" : "已拒绝:") + (p.reason || ""),
+        kind: p.approved ? "ok" : "",
+      },
+    });
+  }
+
+  if (m.kind === "status" && m.status === "session_created") {
+    const sessions = st.sessions.slice();
+    if (!sessions.some((s) => s.session_id === m.session_id)) {
+      sessions.unshift({ session_id: m.session_id, title: "新会话", status: "created", message_count: 0 });
+    }
+    let recentCreated = st.recentCreated;
+    if (m.task_id) {
+      recentCreated = st.recentCreated.concat([{ task_id: m.task_id, session_id: m.session_id }]).slice(-8);
+    }
+    const patch = { sessions, recentCreated };
+    if (m.task_id && st.pendingTask && m.task_id === st.pendingTask) {
+      patch.current = m.session_id;
+      patch.pendingTask = null;
+      patch.tokens = 0;
+      patch.usageTokens = 0;
+      patch.cacheHit = null;
+      patch.speed = 0;
+      patch.speedAccurate = false;
+    }
+    return Object.assign({}, st, patch);
+  }
+
+  if (m.session_id && m.session_id !== st.current) {
+    if (st.pendingTask && m.task_id === st.pendingTask &&
+      (m.kind === "assistant" || m.kind === "error" ||
+        (m.kind === "status" && (m.status === "task_done" || m.status === "interrupted")))) {
+      return Object.assign({}, st, { pendingTask: null, sending: false, running: false, pending: null });
+    }
+    return st;
+  }
+
+  switch (m.kind) {
+    case "reasoning_delta": {
+      const live = st.live || { content: "", reasoning: "", startedAt: Date.now() };
+      const text = m.reasoning != null ? m.reasoning : (m.content || "");
+      return Object.assign({}, st, { live: Object.assign({}, live, { reasoning: text }), pending: null });
+    }
+    case "content_delta": {
+      const live = st.live || { content: "", reasoning: "", startedAt: Date.now() };
+      return Object.assign({}, st, {
+        live: Object.assign({}, live, { content: m.content == null ? "" : String(m.content) }),
+        pending: null,
+      });
+    }
+    case "tool_start": {
+      let s = st;
+      const live = s.live;
+      if (live && live.content) {
+        const row = { key: newKey("ai"), kind: "assistant", text: live.content, reasoning: live.reasoning, steps: runOf(s).steps };
+        s = Object.assign({}, s, { rows: s.rows.concat([row]), run: { steps: [] }, live: null });
+      } else if (live && live.reasoning) {
+        const steps = runOf(s).steps.concat([makeThinkStep(live.reasoning, true)]);
+        s = Object.assign({}, s, { run: { steps }, live: null });
+      }
+      s = Object.assign({}, s, { pending: null });
+      return startToolStep(s, m);
+    }
+    case "tool_args":
+      return upsertPrepStep(st, m);
+    case "tool_output": {
+      const chunk = m.content == null ? "" : String(m.content);
+      if (!chunk) return st;
+      const run = runOf(st);
+      const liveSteps = run.steps.filter((s) => s.phase === "run" || s.phase === "prep");
+      if (!liveSteps.length) return st;
+      let target = null;
+      for (let i = liveSteps.length - 1; i >= 0; i--) if (liveSteps[i].name === (m.tool_name || "")) { target = liveSteps[i]; break; }
+      if (!target) target = liveSteps[liveSteps.length - 1];
+      const next = run.steps.map((s) => s.key === target.key ? Object.assign({}, s, {
+        output: tail(s.output + chunk),
+        outputIsReal: true,
+      }) : s);
+      return withRun(st, next);
+    }
+    case "tool_end": {
+      const name = m.tool_name || "tool";
+      const target = stepsWithKey(st, armKey(m), name);
+      if (!target) return st;
+      const result = m.tool_result == null ? "" : String(m.tool_result);
+      const now = Date.now();
+      const durationSec = target.t0 ? Math.max(0, Math.round((now - target.t0) / 1000)) : 0;
+      const elapsed = target.t0 ? now - target.t0 : 900;
+      const folded = elapsed >= 900;
+      return patchStep(st, target.key, {
+        result,
+        phase: "done",
+        durationSec,
+        folded,
+        holdUntil: folded ? 0 : now + (900 - elapsed),
+        outputIsReal: true,
+      });
+    }
+    case "context_usage":
+      return Object.assign({}, st, { tokens: m.tokens || 0 });
+    case "usage": {
+      const patch = {
+        cacheHit: { prompt: m.prompt_tokens || 0, cached: m.cached_tokens || 0, reported: !!m.cache_reported },
+        usageTokens: (st.usageTokens || 0) + (m.prompt_tokens || 0) + (m.completion_tokens || 0),
+      };
+      if (m.speed > 0) {
+        patch.speed = m.speed;
+        patch.speedAccurate = true;
+      }
+      return Object.assign({}, st, patch);
+    }
+    case "assistant": {
+      const text = m.content != null ? String(m.content) : (st.live ? st.live.content : "");
+      const reasoning = m.reasoning != null ? String(m.reasoning) : (st.live ? st.live.reasoning : "");
+      const s = finishRun(st, { text, reasoning });
+      return Object.assign({}, s, { running: false, sending: false });
+    }
+    case "error": {
+      const s = finishRun(st, { text: "" });
+      const rows = s.rows.concat([{ key: newKey("error"), kind: "error", text: String(m.content || "") }]);
+      return Object.assign({}, s, { rows, running: false, sending: false, compacting: false });
+    }
+    case "status":
+      if (m.status === "task_started") {
+        return Object.assign({}, st, { sending: false, running: true });
+      }
+      if (m.status === "interrupted") {
+        const s = finishRun(st, { text: "" });
+        if (st.compacting || m.compact) {
+          return Object.assign({}, s, { running: false, sending: false, compacting: false });
+        }
+        const rows = s.rows.concat([{ key: newKey("status"), kind: "status", text: "⏹ 任务已中断(已保留进度,可继续发送消息)" }]);
+        return Object.assign({}, s, { rows, running: false, sending: false, compacting: false });
+      }
+      if (m.status === "task_done") {
+        const s = finishRun(st, { text: "" });
+        if (st.compacting) {
+          const rows = s.rows.concat([{ key: newKey("status"), kind: "status", text: "✓ 压缩完成,上下文已重建" }]);
+          return Object.assign({}, s, { rows, running: false, sending: false, compacting: false });
+        }
+        return Object.assign({}, s, { running: false, sending: false });
+      }
+      return st;
+    default:
+      return st;
+  }
+}
+
+function tail(s) {
+  const str = String(s == null ? "" : s);
+  return str.length > 4000 ? "…" + str.slice(-3999) : str;
+}
+
+function armKey(m) {
+  return m.call_id || "";
+}
+
+function parseEvTime(s) {
+  const t = Date.parse(String(s || "").replace(/(\.\d{3})\d+/, "$1"));
+  return isFinite(t) ? t : 0;
+}
+
+function openStepsOf(st) {
+  const out = [];
+  for (const s of runOf(st).steps) if (isOpen(s)) out.push(s);
+  for (const row of st.rows) {
+    if (!row.steps) continue;
+    for (const s of row.steps) if (isOpen(s)) out.push(s);
+  }
+  return out;
+}
+
+function isOpen(s) {
+  return s && s.kind !== "think" && s.result == null && s.phase !== "notrun" && s.phase !== "lost";
+}
+
+function promoteToRun(st, key) {
+  const run = runOf(st);
+  if (run.steps.some((s) => s.key === key)) return st;
+  let moved = null;
+  const rows = [];
+  for (const r of st.rows) {
+    if (!r.steps) { rows.push(r); continue; }
+    const keep = r.steps.filter((s) => s.key !== key);
+    if (keep.length !== r.steps.length) moved = r.steps.find((s) => s.key === key);
+    if (keep.length) rows.push(Object.assign({}, r, { steps: keep }));
+  }
+  if (!moved) return st;
+  return Object.assign({}, st, { rows, run: { steps: run.steps.concat([moved]) } });
+}
+
+export function applyResync(st, events, active) {
+  const lastByCall = {};
+  events.forEach((ev, i) => {
+    if (ev.type === "tool/result" && ev.payload && ev.payload.call_id) lastByCall[ev.payload.call_id] = i;
+  });
+  const done = [];
+  const lastCall = {};
+  const lastRes = {};
+  events.forEach((ev, i) => {
+    const p = ev.payload || {};
+    const nm = String(p.name || "tool");
+    if (ev.type === "tool/result") {
+      if (p.call_id && lastByCall[p.call_id] !== i) return; 
+      done.push({ name: nm, text: String(p.result != null ? p.result : (p.error || "")) });
+      lastRes[nm] = i;
+    } else if (ev.type === "tool/call") {
+      lastCall[nm] = { i: i, t: parseEvTime(ev.created_at), args: p.args };
+    }
+  });
+
+  const used = {};
+  let s = st;
+  for (const step of openStepsOf(st)) {
+    const name = step.name || "tool";
+    let filled = false;
+    for (let i = 0; i < done.length; i++) {
+      if (used[i] || done[i].name !== name) continue;
+      used[i] = true;
+      s = patchStep(s, step.key, {
+        result: done[i].text,
+        phase: "done",
+        folded: true,
+        holdUntil: 0,
+        outputIsReal: true,
+      });
+      filled = true;
+      break;
+    }
+    if (filled || !active) continue;
+    const c = lastCall[name];
+    if (!c) continue;
+    const pending = lastRes[name] === undefined || c.i > lastRes[name];
+    if (!pending) continue;
+    s = patchStep(s, step.key, {
+      t0: c.t || step.t0 || Date.now(),
+      phase: "run",
+      folded: false,
+      holdUntil: 0,
+      timeout: step.timeout || toolTimeoutSec(c.args, name),
+      args: step.phase === "soft" && !step.args && c.args != null ? String(c.args) : step.args,
+    });
+    s = promoteToRun(s, step.key);
+  }
+  if (active) {
+    for (const name of Object.keys(lastCall)) {
+      const c = lastCall[name];
+      const pending = lastRes[name] === undefined || c.i > lastRes[name];
+      if (!pending) continue;
+      if (findOpenStep(runOf(s).steps, name)) continue;
+      const step = makeToolStep({
+        name,
+        args: c.args != null ? String(c.args) : "",
+        phase: "run",
+        t0: c.t || Date.now(),
+        timeout: toolTimeoutSec(c.args, name),
+        folded: false,
+      });
+      s = withRun(s, runOf(s).steps.concat([step]));
+    }
+  }
+  if (!active) {
+    for (const step of openStepsOf(s)) {
+      const phase = step.phase === "prep" ? "notrun" : "lost";
+      s = patchStep(s, step.key, { phase, folded: true, holdUntil: 0 });
+    }
+  }
+  return s;
+}
+
+export function applySse(m) { return dispatch({ type: "sse", msg: m }); }
+
+export function showApproval(id) { setState({ approvalShown: id || null }); }
+export function hideApproval() { setState({ approvalShown: null }); }

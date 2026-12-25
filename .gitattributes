@@ -1,0 +1,2 @@
+# 保持文件逐字节原样（不做 CRLF/LF 转换），尤其 robot-home-sim/robot_home_sim.html
+* -text
