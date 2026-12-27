@@ -142,6 +142,13 @@ QA_LETTERS = {"A": "厨房", "B": "厨余垃圾袋", "C": "电梯口", "D": "餐
 # go_to(厨房) was marked done there.  A note for these on L1 is rejected with
 # the reason so the model goes back to L0 instead of poisoning the memory.
 ROOM_FLOOR = {"厨房": "L0", "客厅": "L0", "餐桌": "L0"}
+# R9.17: room labels (category `room`) must match the room the robot is in.
+# run26 task step 1: the model noted 厨房 while standing in the 电梯厅 (the
+# room was already labelled 电梯厅 by the 电梯口 landmark); honest mode has no
+# ground-truth oracle, accepted the note, and go_to(厨房) completed on the
+# spot.  The gate below rejects a room-label note when the current room has a
+# trustworthy different label (its supporting landmark is within 3 m).
+ROOM_LABELS = ("厨房", "客厅")
 QA_QUESTION = (
     "【视觉标注·本步唯一任务】只看最后一张[当前画面]，判断画面里最主要的地点/物体，"
     "从下面选项里选一个，本步只输出一行：note <名称>（名称用选项里的词，如 note 厨房），"
@@ -356,6 +363,7 @@ class Supervisor:
         self._last_drive = None     # was the most recent executed action a drive action (W/S/A/D)?
         self._last_key = ""         # R9.8: key of the most recent executed drive action
         self._escape_state = None   # R9.13: escalating stuck-escape bookkeeping {x,z,t,n,step}
+        self._drop_wait_n = 0       # R9.17: consecutive briefs waiting for the released bag to land
         # forced visual QA bookkeeping
         self.qa_enabled = True
         self.qa_every = 5           # ask at most once per N steps
@@ -1242,6 +1250,33 @@ class Supervisor:
         self._skill_short = False
         held = [str(h) for h in (tel.get("held") or [])]
         floor = pose.get("floor")
+        # R9.17: task already complete → no skill hint at all (the old code fell
+        # through to `pick` because held=[] and asked to go back to L0).
+        if tel.get("done") or (tel.get("item") or {}).get("binned"):
+            self.skill = {"name": None, "idx": 0, "target": None}
+            return []
+        if held or self.skill.get("name") != "drop":
+            self._drop_wait_n = 0
+        # R9.17: the drop sequence released the bag (held=[]) — keep the drop
+        # state until the bag is binned instead of falling through to `pick`
+        # (run26 step 98: drop 3/3 had just run, the bag was still falling into
+        # the bin, and the brief emitted 【换层】垃圾袋在L0 层…先坐电梯换层).
+        if not held and self.skill.get("name") == "drop":
+            sk_drop = self.skills.get("drop") or {}
+            acts_d = sk_drop.get("actions") or []
+            idx_d = int(self.skill.get("idx") or 0)
+            if idx_d < len(acts_d):
+                self._skill_short = True
+                return self._skill_hint_lines("投放技能", acts_d, idx_d,
+                                              int(self.skill.get("miss") or 0))
+            self._drop_wait_n = int(self._drop_wait_n or 0) + 1
+            if self._drop_wait_n <= 4:
+                self._skill_short = True
+                return ["【投放技能】已释放；若画面没有「任务完成」，等 1 秒（wait）再看。"]
+            # the bag did not land in the bin after several waits → fall back
+            # to picking it up again (the drop clearly failed)
+            self._drop_wait_n = 0
+            self.skill = {"name": None, "idx": 0, "target": None}
         # Finish the pick sequence (raise lift / stow arm) even after the bag is
         # already in the gripper: switching to the drop route mid-sequence would
         # leave the arm extended while driving (run 6: held at pick 10/17, the
@@ -1503,6 +1538,11 @@ class Supervisor:
             except Exception as e:
                 actx = ""
                 self.log("   [任务agent] context 失败: %r" % (e,))
+            if not actx and self.agent.all_done():
+                # R9.17: all subtasks done → context() returns "" (current() is
+                # None); do NOT fall through to the generic skill/explore brief
+                # (it would emit a stale 【换层】/pick hint after the task ended).
+                actx = self.agent.progress() + "\n全部子任务已完成：输出 done 任务完成。"
             if actx:
                 # R12: stuck detection also in agent mode (run11: the robot was
                 # wedged against a wall for 60+ steps doing hold E/S/A and the
@@ -1830,6 +1870,34 @@ class Supervisor:
                         if cur_fl in ("L0", "L1") and cur_fl != exp_fl:
                             ok_v, why = False, "「%s」在 %s 层（公寓内），当前在 %s 层（街道），这里不是%s" % (
                                 name, exp_fl, cur_fl, name)
+                    if ok_v and self.honest and name in ROOM_LABELS:
+                        # R9.17: a room label must match the room the robot is
+                        # actually in.  run26 task step 1: the model noted 厨房
+                        # while standing in the 电梯厅 (already labelled 电梯厅
+                        # by the 电梯口 landmark); honest mode accepted it and
+                        # go_to(厨房) completed on the spot.  Only reject when
+                        # the current room's label is trustworthy (its
+                        # supporting landmark is within 3 m), so a stale
+                        # far-away label can still be corrected by a new note.
+                        try:
+                            self.hm.update_rooms()
+                        except Exception:
+                            pass
+                        cur_room = self.hm.room_at(pose["floor"], pose["x"], pose["z"])
+                        if cur_room is not None:
+                            cur_lbl = str(cur_room.get("label") or "")
+                            if cur_lbl and cur_lbl not in ("房间", "未知", name):
+                                sup_name = "电梯口" if cur_lbl == "电梯厅" else cur_lbl
+                                sup_lm = self.hm.find_landmark(sup_name, floor=pose["floor"])
+                                d_sup = (math.hypot(float(sup_lm["x"]) - float(pose["x"]),
+                                                    float(sup_lm["z"]) - float(pose["z"]))
+                                         if sup_lm is not None else 99.0)
+                                if d_sup <= 3.0:
+                                    ok_v, why = False, (
+                                        "当前在「%s」（%s，%s 距这里 %.1fm），不是「%s」；"
+                                        "房间标签要和所在房间一致，到真正的%s再 note" % (
+                                            cur_lbl, cur_room.get("id"), sup_name, d_sup,
+                                            name, name))
                     if ok_v and self.honest:
                         if name == "电梯口":
                             bad = self.hm.find_bad_landmark("电梯口", pose["floor"],
