@@ -137,6 +137,11 @@ PHASES = {
 QA_VOCAB = ["厨房", "厨余垃圾袋", "电梯口", "餐桌", "客厅", "绿色厨余桶", "走廊", "其他"]
 QA_LETTERS = {"A": "厨房", "B": "厨余垃圾袋", "C": "电梯口", "D": "餐桌",
               "E": "客厅", "F": "绿色厨余桶", "G": "走廊", "H": "其他"}
+# R9.14: room labels that only exist on the apartment floor (L0).  run25: the
+# model noted 厨房 twice on the street floor (L1) and the task agent's
+# go_to(厨房) was marked done there.  A note for these on L1 is rejected with
+# the reason so the model goes back to L0 instead of poisoning the memory.
+ROOM_FLOOR = {"厨房": "L0", "客厅": "L0", "餐桌": "L0"}
 QA_QUESTION = (
     "【视觉标注·本步唯一任务】只看最后一张[当前画面]，判断画面里最主要的地点/物体，"
     "从下面选项里选一个，本步只输出一行：note <名称>（名称用选项里的词，如 note 厨房），"
@@ -350,6 +355,7 @@ class Supervisor:
         self._stuck_step = None     # step already accounted for (one count per step)
         self._last_drive = None     # was the most recent executed action a drive action (W/S/A/D)?
         self._last_key = ""         # R9.8: key of the most recent executed drive action
+        self._escape_state = None   # R9.13: escalating stuck-escape bookkeeping {x,z,t,n,step}
         # forced visual QA bookkeeping
         self.qa_enabled = True
         self.qa_every = 5           # ask at most once per N steps
@@ -597,6 +603,41 @@ class Supervisor:
             except Exception as e:
                 self.log("   [监督器] add_avoid 失败: %r" % (e,))
         return self.stuck_n >= 2 or int(getattr(self, "blocked_n", 0) or 0) >= 2
+
+    def _stuck_escape_text(self, pose, step=None):
+        """R9.13: escalating escape instruction when the robot is wedged.
+
+        Level 1: back off 450 ms.  If the robot is still within 0.6 m of the
+        same spot when the next stuck escape is due (it drove back into the
+        same corner), level 2 backs off further, turns 90 deg and drives away;
+        level 3 turns around.  run24: the robot wedged on a box corner
+        alternated `hold W 4000` (refused) and `hold S 450` for 120 steps
+        because the escape never changed the approach.
+        """
+        x, z = float(pose.get("x") or 0.0), float(pose.get("z") or 0.0)
+        now = time.time()
+        st = self._escape_state
+        if st is not None and step is not None and st.get("step") == step:
+            n = int(st.get("n") or 1)
+        elif st is not None and math.hypot(x - float(st.get("x") or 0.0), z - float(st.get("z") or 0.0)) <= 0.6 \
+                and now - float(st.get("t") or 0.0) <= 40.0:
+            n = int(st.get("n") or 1) + 1
+        else:
+            n = 1
+        self._escape_state = {"x": x, "z": z, "t": now, "n": n, "step": step}
+        cnt = max(2, int(self.stuck_n or 0), int(getattr(self, "blocked_n", 0) or 0))
+        if n >= 3:
+            self.log("   [监督器] 脱困升级 L3（同一处第 %d 次被挡）：hold S 900 → hold A 1900 → hold W 1200" % n)
+            return ("【脱困】连续%d次简报期间小车几乎没动（贴住家具/物品被挡住），后退后又被挡回同一处。"
+                    "本次只输出这 3 行（每行一个动作，照抄毫秒）：\nhold S 900\nhold A 1900\nhold W 1200\n"
+                    "（后退约0.4m → 掉头180° → 前进约0.5m离开；不要执行下面的动作，执行完按新简报重新规划）" % cnt)
+        if n == 2:
+            self.log("   [监督器] 脱困升级 L2（同一处第 %d 次被挡）：hold S 700 → hold A 950 → hold W 900" % n)
+            return ("【脱困】连续%d次简报期间小车几乎没动（贴住家具/物品被挡住），后退后又被挡回同一处。"
+                    "本次只输出这 3 行（每行一个动作，照抄毫秒）：\nhold S 700\nhold A 950\nhold W 900\n"
+                    "（后退约0.3m → 左转90° → 前进约0.4m离开角落；不要执行下面的动作，执行完按新简报重新规划）" % cnt)
+        return ("【脱困】连续%d次简报期间小车几乎没动（贴住家具/物品被挡住）。本次只输出这一个动作："
+                "hold S 450（后退约0.2m脱困），不要执行下面的动作；若执行后仍没动，下一步会要求后退+转向离开。" % cnt)
 
     # ---- forced visual QA (v6.1)
     def _qa_due(self, pose, step, want, stuck, tel):
@@ -1093,6 +1134,40 @@ class Supervisor:
                            float(det.get("left") or 0.0), lm_name))
         return "\n".join(out)
 
+    def _pending_note_line(self, pose):
+        """R9.13: remind the model of an unconfirmed object sighting.
+
+        run24 step 73: the model noted `绿色厨余桶` from 6.0 m (just past the
+        detector's 5 m gate) and the note was rejected; the sighting is kept as
+        a pending guess so the robot knows where to go closer instead of
+        having no record of the bin at all.
+        """
+        if not self.honest:
+            return ""
+        fl = norm_floor(pose.get("floor"))
+        out = []
+        try:
+            pend = list(self.hm.pending_notes or [])
+        except Exception:
+            pend = []
+        for p in pend:
+            if p.get("floor") != fl:
+                continue
+            nm = str(p.get("name") or "")
+            if nm not in ("厨余垃圾袋", "绿色厨余桶"):
+                continue
+            if self.hm.find_landmark(nm, floor=fl) is not None:
+                continue
+            try:
+                d = math.hypot(float(pose["x"]) - float(p["x"]), float(pose["z"]) - float(p["z"]))
+            except Exception:
+                d = 0.0
+            out.append("【待确认】第 %s 步你说看到「%s」在 (%.2f, %.2f) 附近（当时检测器没看到，未确认）；"
+                       "现在距那里 %.1fm。靠近到 5m 内、画面里看到它时再输出 note %s 确认（不要凭猜测 note）。" % (
+                           p.get("step") if p.get("step") is not None else "?",
+                           nm, float(p["x"]), float(p["z"]), d, nm))
+        return "\n".join(out)
+
     def _visual_servo(self, name, sk, pose, pyaw):
         """R9.3/R9.4: drift-immune close-range alignment from the live detector.
 
@@ -1446,12 +1521,15 @@ class Supervisor:
                     det_line = self._detector_note_line(pose)
                 except Exception:
                     det_line = ""
-                if det_line:
-                    text = actx + "\n" + det_line + "\n" + state
+                try:
+                    pend_line = self._pending_note_line(pose)
+                except Exception:
+                    pend_line = ""
+                extra = "\n".join([x for x in (det_line, pend_line) if x])
+                if extra:
+                    text = actx + "\n" + extra + "\n" + state
                 if stuck:
-                    text = ("【脱困】连续%d次简报期间小车几乎没动（贴住家具/物品被挡住）。本次只输出这一个动作："
-                            "hold S 450（后退约0.2m脱困），不要执行下面的子任务动作；若执行后仍没动，下一步就 hold A 1900 掉头，再按新简报走。"
-                            % max(2, self.stuck_n)) + "\n" + text
+                    text = self._stuck_escape_text(pose, step=step) + "\n" + text
                 self.last_brief = text
                 return text
         # calibrated pick/drop skill hint (task phase only): the supervisor
@@ -1478,8 +1556,7 @@ class Supervisor:
             else:
                 stuck = self._stuck_check(pose, step=step)
                 if stuck:
-                    skill_lines = ["【脱困】连续%d次简报期间小车几乎没动（贴住家具/物品被挡住）。本次只输出这一个动作："
-                                   "hold S 450（后退约0.2m脱困），不要执行下面的动作。" % max(2, self.stuck_n)]
+                    skill_lines = [self._stuck_escape_text(pose, step=step)]
             fl = norm_floor(pose.get("floor"))
             fl_label = self.hm.floors[fl].label if fl in self.hm.floors else str(fl)
             state = "状态：%s (%.2f, %.2f) yaw %.0f° · 手持：%s · 夹爪：%s · 升降：%.2f" % (
@@ -1534,15 +1611,21 @@ class Supervisor:
         prefer = None
         if self.explore_hint and self.fh_state is not None:
             prefer = tuple(self.fh_state["target"])
+        # R9.14: on the start floor explore near-first (the far frontier is the
+        # lift corridor — run25 skipped the kitchen/bag and rode to L1 at step
+        # 10); on other floors keep far-first (reaches the street-side bin).
+        prefer_far = True
+        if self.explore_hint and self.start_floor is not None:
+            prefer_far = (norm_floor(pose.get("floor")) != norm_floor(self.start_floor))
         text = self.hm.brief(pose, prop=prop,
                              targets=([] if skill_lines else list(self.targets or [])),
-                             explore_hint=self.explore_hint, prefer_frontier=prefer)
+                             explore_hint=self.explore_hint, prefer_frontier=prefer,
+                             prefer_far=prefer_far)
         remind = []
         if skill_lines:
             remind.extend(skill_lines)
         if stuck:
-            remind.append("【脱困】连续%d次简报期间小车几乎没动（贴住家具/物品被挡住）。本次只输出这一个动作："
-                          "hold S 450（后退约0.2m脱困），不要执行下面的探索/路线建议；若执行后仍没动，下一步就 hold A 1900 掉头，再按新建议走。" % max(2, self.stuck_n))
+            remind.append(self._stuck_escape_text(pose, step=step))
         if rej:
             remind.append("【标注被拒】刚才 note「%s」被拒绝（%s）。位置不对时不要 note；本步不要输出 note，"
                           "按下面的路线/探索建议只输出一个驾驶动作（hold ...）。" % (
@@ -1554,6 +1637,12 @@ class Supervisor:
                 det_line = ""
             if det_line:
                 remind.append(det_line)
+            try:
+                pend_line = self._pending_note_line(pose)
+            except Exception:
+                pend_line = ""
+            if pend_line:
+                remind.append(pend_line)
             tilt = None
             try:
                 tilt = float((tel or {}).get("tilt"))
@@ -1732,6 +1821,15 @@ class Supervisor:
                     self.log("   [视觉标注] note 「%s」→ 连续 note（未移动）→ 不重复记地标，下一步必须驾驶" % name)
                 else:
                     ok_v, why = self._verify_note(name, pose)
+                    if ok_v and self.honest and name in ROOM_FLOOR:
+                        # R9.14: apartment-only room labels must not be noted on
+                        # the street floor (run25: bogus 厨房 on L1 satisfied
+                        # go_to(厨房) and the task agent moved on).
+                        exp_fl = ROOM_FLOOR[name]
+                        cur_fl = norm_floor(pose.get("floor"))
+                        if cur_fl in ("L0", "L1") and cur_fl != exp_fl:
+                            ok_v, why = False, "「%s」在 %s 层（公寓内），当前在 %s 层（街道），这里不是%s" % (
+                                name, exp_fl, cur_fl, name)
                     if ok_v and self.honest:
                         if name == "电梯口":
                             bad = self.hm.find_bad_landmark("电梯口", pose["floor"],
@@ -1743,6 +1841,7 @@ class Supervisor:
                                           float(pose["z"]) - self._last_note_xy[1]) < 0.35:
                                 ok_v, why = False, "原地重复（同一位置已记过「%s」）" % name
                     det = None
+                    pending_why = ""
                     if ok_v and self.honest and name in ("厨余垃圾袋", "绿色厨余桶"):
                         # R9 honest mode: the object landmark is only recorded
                         # when the robot's own camera detector actually sees the
@@ -1755,6 +1854,7 @@ class Supervisor:
                             det = None
                         if not det or norm_floor(det.get("floor")) != pose["floor"]:
                             ok_v, why = False, "检测器当前没看到「%s」（只记亲眼检测到的物体）" % name
+                            pending_why = why
                     if not ok_v:
                         self.qa["rejected"] += 1
                         self._note_reject = {"name": name, "why": why, "step": stp}
@@ -1762,6 +1862,21 @@ class Supervisor:
                         self.qa["log"].append({"step": stp, "text": raw_text[:60], "name": name,
                                                "accepted": False, "why": why})
                         self.log("   [视觉标注] note 「%s」→ 与当前位姿不符（%s）→ 不记地标" % (name, why))
+                        if pending_why:
+                            # R9.13: keep the sighting as an UNCONFIRMED guess so
+                            # the brief can point the robot back / closer; the
+                            # landmark itself is still only created by a
+                            # detector-confirmed note.
+                            try:
+                                pg = self.hm.note_pending(name, pose["floor"], pose["x"], pose["z"],
+                                                          yaw_deg=pose.get("yawDeg"), desc=desc,
+                                                          step=stp, why=pending_why)
+                                entry["pending_note"] = {"name": pg["name"], "floor": pg["floor"],
+                                                         "x": pg["x"], "z": pg["z"]}
+                                self.log("   [视觉标注] note 「%s」→ 记为待确认猜测 (%.2f, %.2f)（靠近后检测器看到时再 note 确认）" % (
+                                    name, float(pg["x"]), float(pg["z"])))
+                            except Exception as e:
+                                self.log("   [视觉标注] note_pending 失败: %r" % (e,))
                     else:
                         try:
                             lm_name = name
@@ -1775,6 +1890,10 @@ class Supervisor:
                             lm = self.hm.note_landmark(lm_name, pose["floor"], lm_x, lm_z,
                                                        yaw_deg=pose["yawDeg"], desc=desc,
                                                        source=lm_src, step=stp)
+                            try:
+                                self.hm.clear_pending(lm["name"], pose["floor"])
+                            except Exception:
+                                pass
                             entry["landmark"] = {"name": lm["name"], "floor": lm["floor"],
                                                  "x": lm["x"], "z": lm["z"], "category": lm.get("category"),
                                                  "desc": lm.get("desc"), "observations": lm.get("observations")}
@@ -1923,6 +2042,49 @@ class Runner:
             time.sleep(0.03)
         return None, es
 
+    def _explore_targets_done(self, sup, pose=None):
+        """R9.13/R9.14: task-driven exploration — stop the explore phase once
+        the targets relevant to the CURRENT floor are recorded AND the lift
+        has been verified by an actual ride.
+
+        run24: 厨房 / 厨余垃圾袋 / 电梯口 were all recorded by explore step 22,
+        but the phase kept sweeping L1 for 58 more steps (and never found the
+        bin); the task phase then started on L1 and had to come back.  A bare
+        model-vision `电梯口` note is often at the wrong spot (run24 step 22
+        noted it at (-1.69,-1.77); only the ride at step 50 re-anchored it to
+        the real car at (-1.87,-6.45)), so the lift must be ride-verified
+        before the explore phase hands over to the task phase.
+
+        R9.14: floor-aware.  run25: explore rode to L1 at step 10 before
+        厨房/厨余垃圾袋 were noted on L0, found 绿色厨余桶 on L1 at step 16 and
+        then kept sweeping L1 to max_steps because the L0 targets were still
+        missing.  On the start floor the targets are the apartment targets
+        (everything except 绿色厨余桶); on any other floor they are 绿色厨余桶 +
+        电梯口.  Once the current floor has nothing left to find, hand over to
+        the task phase — the task agent's cross-floor fallback (R9.14) sends
+        the robot back to the floor where the next target lives.
+        """
+        try:
+            targets = list(sup.targets or [])
+            if not targets:
+                return False
+            fl = norm_floor((pose or {}).get("floor") or sup.start_floor)
+            if fl == norm_floor(sup.start_floor):
+                want = [t for t in targets if t != "绿色厨余桶"]
+            else:
+                want = ["绿色厨余桶", "电梯口"]
+            if not want:
+                return False
+            for t in want:
+                lm = sup.hm.find_landmark(t, floor=fl)
+                if lm is None:
+                    return False
+                if t == "电梯口" and str(lm.get("source") or "") != "elevator_ride":
+                    return False
+            return True
+        except Exception:
+            return False
+
     def run_phase(self, key, spec, steps_used_global=0):
         sup = self.sup
         sup.targets = list(spec.get("targets") or [])
@@ -2009,6 +2171,10 @@ class Runner:
                 if sup.last_tel and sup.last_tel.get("done"):
                     done_by_tel = True
                     break
+                if key == "explore" and self._explore_targets_done(sup, pose=sup.last_pose):
+                    pending_abort = "targets_found"
+                    self.log("   [探索] 本层任务所需地标已全部记录且电梯已乘梯验证 → 提前结束探索，进入任务阶段")
+                    break
                 rem = es.get("remote") or {}
                 ti = rem.get("task") or {}
                 active = bool(ti.get("active"))
@@ -2068,7 +2234,7 @@ class Runner:
                 outcome = "done"
                 summary = str(last_act.get("summary") or "")
                 last_err = ""
-            elif stopped_reason in ("max_steps", "timeout"):
+            elif stopped_reason in ("max_steps", "timeout", "targets_found"):
                 outcome = stopped_reason
                 last_err = ""
             else:
@@ -2087,7 +2253,7 @@ class Runner:
                 (" · 错误：" + last_err[:120]) if last_err else ""))
             if outcome == "done":
                 break
-            if outcome in ("max_steps", "timeout"):
+            if outcome in ("max_steps", "timeout", "targets_found"):
                 break
             # error/stop → retry with continuation instruction (bounded by budget)
             if attempt >= int(spec.get("max_attempts") or 1):

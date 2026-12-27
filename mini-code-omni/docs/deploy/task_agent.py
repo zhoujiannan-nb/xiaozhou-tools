@@ -461,8 +461,32 @@ class TaskAgent:
                         lines.append("「%s」记在 (%.2f, %.2f)，但地图上还没有可通行路径（入口未探明或被挡）：先探索过去。%s" % (
                             target, float(lm["x"]), float(lm["z"]), self._frontier_text(pose)))
                     else:
-                        lines.append("「%s」还没记到位置：先探索。%s" % (
-                            target, self._frontier_text(pose)))
+                        pend = self._pending_text(pose, target)
+                        if pend:
+                            lines.append(pend)
+                        else:
+                            # R9.14: the landmark has never been recorded, but
+                            # the task vocabulary knows which floor it belongs
+                            # to (DEFAULT_FLOOR).  run25: explore ended on L1
+                            # before 厨房/厨余垃圾袋 were noted on L0; the task
+                            # phase said "还没记到位置：先探索" and the robot
+                            # swept L1 for 120 steps.  If the target's default
+                            # floor is not the current floor, tell the model to
+                            # ride the lift first and search there.
+                            tgt_fl = self._floor_of(target)
+                            if tgt_fl and tgt_fl != cur_fl:
+                                lines.append("「%s」还没记到位置（通常在 %s 层），当前在 %s 层：先坐电梯换层，到 %s 层再探索找它。" % (
+                                    target, tgt_fl, cur_fl, tgt_fl))
+                                if sup is not None:
+                                    try:
+                                        hint = sup._floor_change_hint(pose, tgt_fl, target)
+                                    except Exception:
+                                        hint = []
+                                    if hint:
+                                        lines.extend(hint)
+                            else:
+                                lines.append("「%s」还没记到位置：先探索。%s" % (
+                                    target, self._frontier_text(pose)))
         elif kind == "find_object":
             lines.append("【子任务 %d/%d】找「%s」｜现在在 %s (%.2f, %.2f)" % (
                 self.idx + 1, len(self.subtasks), target, where, here["x"], here["z"]))
@@ -484,8 +508,26 @@ class TaskAgent:
                         if hint:
                             lines.extend(hint)
             else:
-                lines.append("还没记下「%s」的位置：先探索找它（看到就 note %s）。%s" % (
-                    target, target, self._frontier_text(pose)))
+                pend = self._pending_text(pose, target)
+                if pend:
+                    lines.append(pend)
+                else:
+                    # R9.14: same cross-floor fallback as go_to (see above).
+                    cur_fl = norm_floor(pose.get("floor"))
+                    tgt_fl = self._floor_of(target)
+                    if tgt_fl and tgt_fl != cur_fl:
+                        lines.append("「%s」还没记到位置（通常在 %s 层），当前在 %s 层：先坐电梯换层，到 %s 层再探索找它（看到就 note %s）。" % (
+                            target, tgt_fl, cur_fl, tgt_fl, target))
+                        if sup is not None:
+                            try:
+                                hint = sup._floor_change_hint(pose, tgt_fl, target)
+                            except Exception:
+                                hint = []
+                            if hint:
+                                lines.extend(hint)
+                    else:
+                        lines.append("还没记下「%s」的位置：先探索找它（看到就 note %s）。%s" % (
+                            target, target, self._frontier_text(pose)))
         elif kind == "pick":
             lines.append("【子任务 %d/%d】夹取「%s」｜现在在 %s (%.2f, %.2f)" % (
                 self.idx + 1, len(self.subtasks), target, where, here["x"], here["z"]))
@@ -551,6 +593,44 @@ class TaskAgent:
                 pass
         return "\n".join(lines)
 
+    def _pending_text(self, pose: dict[str, Any], target: Any) -> str:
+        """R9.13: task-driven search from an UNCONFIRMED sighting.
+
+        run24 step 73: the model noted `绿色厨余桶` from 6.0 m (just past the
+        detector's 5 m gate) while facing west; the note was rejected and the
+        robot had no record of the bin.  The pending note keeps that sighting:
+        instead of sweeping the whole floor, route to a viewpoint 2.5 m ahead
+        of the sighting along the heading the robot had when it saw it (the
+        object was in front of the camera), so the detector can confirm it.
+        Returns "" when there is no pending sighting on this floor.
+        """
+        try:
+            fl = norm_floor(pose.get("floor"))
+            pend = self.hm.find_pending(target, floor=fl)
+            if pend is None:
+                return ""
+            px, pz = float(pose["x"]), float(pose["z"])
+            sx, sz = float(pend["x"]), float(pend["z"])
+            d = math.hypot(px - sx, pz - sz)
+            yaw = pend.get("yaw")
+            vx, vz = sx, sz
+            if yaw is not None:
+                yr = math.radians(float(yaw))
+                vx = sx + 2.5 * math.sin(yr)
+                vz = sz + 2.5 * math.cos(yr)
+            lines = ["第 %s 步你说看到「%s」在 (%.2f, %.2f) 附近（当时检测器没看到，未确认）；现在距那里 %.1fm。"
+                     "先靠近到 5m 内、画面里看到它时再 note %s 确认（不要凭猜测 note）。" % (
+                         pend.get("step") if pend.get("step") is not None else "?",
+                         target, sx, sz, d, target)]
+            r = self.tool_route_to(pose, (vx, vz))
+            if r.get("found") and r.get("routable"):
+                lines.append("去确认的路线（每步只做第一项、照抄毫秒）：" + str(r.get("text") or ""))
+                return "\n".join(lines)
+            lines.append("（去 (%.2f, %.2f) 的路线暂时不可走）%s" % (vx, vz, self._frontier_text(pose)))
+            return "\n".join(lines)
+        except Exception:
+            return ""
+
     def _frontier_text(self, pose: dict[str, Any]) -> str:
         """R9.10: frontier exploration hint for the task phase, with a STICKY target.
 
@@ -589,7 +669,14 @@ class TaskAgent:
                             self._fr_target = None
                             self._fr_state = None
                             pref = None
-            fr = self.hm.frontier_route(pose, prefer_target=pref, prefer_far=True)
+            # R9.14: prefer_far only OFF the start floor.  On the start floor
+            # (L0 apartment) the far frontier is the lift corridor, so
+            # prefer_far skipped the kitchen/bag (run25: L0 explored only 10
+            # steps, straight to the lift, 厨房/厨余垃圾袋 never noted).  On
+            # other floors (L1 street) far-first is what reaches the bin.
+            cur_fl = norm_floor(pose.get("floor"))
+            prefer_far = (self.start_floor is None) or (cur_fl != self.start_floor)
+            fr = self.hm.frontier_route(pose, prefer_target=pref, prefer_far=prefer_far)
             if fr.get("found"):
                 t = fr.get("target")
                 if t:

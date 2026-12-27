@@ -897,6 +897,7 @@ class HomeMap:
             else:
                 self.floors[fname] = FloorGrid(fname)
         self.landmarks: list[dict[str, Any]] = [dict(l) for l in (data.get("landmarks") or []) if isinstance(l, dict)]
+        self.pending_notes: list[dict[str, Any]] = [dict(p) for p in (data.get("pending_notes") or []) if isinstance(p, dict)]
         self.places: list[dict[str, Any]] = [dict(p) for p in (data.get("places") or []) if isinstance(p, dict)]
         self.edges: list[dict[str, Any]] = [dict(e) for e in (data.get("edges") or []) if isinstance(e, dict)]
         self.rooms: list[dict[str, Any]] = [dict(r) for r in (data.get("rooms") or []) if isinstance(r, dict)]
@@ -932,6 +933,7 @@ class HomeMap:
             "cell_res": 0.10,
             "floors": {k: g.to_json() for k, g in self.floors.items()},
             "landmarks": self.landmarks,
+            "pending_notes": self.pending_notes,
             "places": self.places,
             "edges": self.edges,
             "rooms": self.rooms,
@@ -1504,6 +1506,66 @@ class HomeMap:
                 best, bd = p["id"], d
         return best if bd <= 2.5 else None
 
+    def note_pending(self, name: str, floor: Any, x: float, z: float,
+                     yaw_deg: float | None = None, desc: str = "",
+                     step: int | None = None, why: str = "") -> dict[str, Any]:
+        """R9.13: remember a model `note` that could not be confirmed yet.
+
+        run24 step 73: the model noted `绿色厨余桶` from 6.0 m away, just past
+        the detector's 5 m range gate, so the note was rejected and the robot
+        had no record of the bin at all.  A pending note keeps the sighting as
+        an UNCONFIRMED guess (never used as a landmark for routing) so the
+        brief can say "you saw X near (x,z) earlier — get closer and note it
+        again when the camera detector sees it".
+        """
+        nm = re.sub(r"\s+", "", str(name or ""))[:24]
+        if not nm:
+            raise ValueError("empty pending note name")
+        fl = norm_floor(floor)
+        now = time.strftime("%Y-%m-%d %H:%M:%S")
+        for p in self.pending_notes:
+            if p.get("name") == nm and p.get("floor") == fl:
+                if math.hypot(float(p.get("x") or 0.0) - x, float(p.get("z") or 0.0) - z) <= 2.0:
+                    p["x"], p["z"] = round(float(x), 3), round(float(z), 3)
+                    if yaw_deg is not None:
+                        p["yaw"] = round(float(yaw_deg), 1)
+                    p["last_seen"] = now
+                    p["observations"] = int(p.get("observations") or 1) + 1
+                    if step is not None:
+                        p["step"] = step
+                    if why:
+                        p["why"] = why[:80]
+                    if desc:
+                        p["desc"] = desc[:120]
+                    return p
+        p = {"name": nm, "floor": fl, "x": round(float(x), 3), "z": round(float(z), 3),
+             "yaw": (round(float(yaw_deg), 1) if yaw_deg is not None else None),
+             "desc": desc[:120], "why": why[:80], "step": step,
+             "first_seen": now, "last_seen": now, "observations": 1}
+        self.pending_notes.append(p)
+        self.pending_notes = self.pending_notes[-8:]
+        return p
+
+    def find_pending(self, name: str, floor: Any = None) -> dict[str, Any] | None:
+        """Most recent unconfirmed note for `name` (optionally on `floor`)."""
+        nm = re.sub(r"\s+", "", str(name or ""))
+        fl = norm_floor(floor) if floor else None
+        best = None
+        for p in self.pending_notes:
+            if p.get("name") != nm:
+                continue
+            if fl is not None and p.get("floor") != fl:
+                continue
+            best = p
+        return best
+
+    def clear_pending(self, name: str, floor: Any = None) -> None:
+        """Drop pending notes for `name` once the landmark is confirmed."""
+        nm = re.sub(r"\s+", "", str(name or ""))
+        fl = norm_floor(floor) if floor else None
+        self.pending_notes = [p for p in self.pending_notes
+                              if not (p.get("name") == nm and (fl is None or p.get("floor") == fl))]
+
     def find_landmark(self, query: str, floor: Any = None, exact: bool = False,
                       include_bad: bool = False) -> dict[str, Any] | None:
         q = re.sub(r"\s+", "", str(query or ""))
@@ -1905,7 +1967,8 @@ class HomeMap:
               include_local: bool = True, max_landmarks: int = 8,
               local_half: float = 1.5, coarse_cell: float = 0.75,
               crop_pad: float = 2.0, explore_hint: bool = False,
-              prefer_frontier: tuple[float, float] | None = None) -> str:
+              prefer_frontier: tuple[float, float] | None = None,
+              prefer_far: bool = True) -> str:
         floor = norm_floor(pose.get("floor"))
         g = self.grid(floor)
         yaw = float(pose.get("yawDeg") or 0.0)
@@ -2002,7 +2065,7 @@ class HomeMap:
                 lines.append("探索建议（目标地标还没记到，先去未探明区域找）：" + fr["text"]
                              + _batch_note(fr["text"]))
         if explore_hint:
-            fr = self.frontier_route(pose, prefer_target=prefer_frontier, prefer_far=True)
+            fr = self.frontier_route(pose, prefer_target=prefer_frontier, prefer_far=prefer_far)
             if fr.get("found"):
                 lines.append("探索建议（去未探明/还没走到过的区域，按记忆地图 A*）：" + fr["text"]
                              + _batch_note(fr["text"]))

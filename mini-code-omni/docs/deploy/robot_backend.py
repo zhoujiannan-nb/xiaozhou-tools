@@ -261,7 +261,7 @@ class ScanOdom:
     """
 
     def __init__(self, max_range: float = 6.0, trunc: float = 0.35,
-                 reg: float = 0.12, step: float = 0.015, margin: float = 0.06,
+                 reg: float = 0.40, step: float = 0.015, margin: float = 0.06,
                  stride: int = 2):
         self.max_range = float(max_range)
         self.trunc = float(trunc)
@@ -355,6 +355,62 @@ class ScanOdom:
             return out
         return [(x + px * c + pz * s, z - px * s + pz * c) for px, pz in pts]
 
+    def _contact_bearing(self, ranges, angles_deg):
+        """R9.15: bearing (deg, robot frame) of the wall normal the chassis is
+        pressed against in the front hemisphere, or None.
+
+        The simulator's collision resolver slides the robot along a wall at
+        the full commanded speed component while the wheel odometer still
+        counts the full commanded distance (`R.odometer += |R.speed|*W`), so
+        a 20 s wall slide over-counts by up to 1/sin(angle).  The lidar sees
+        the wall the chassis is touching: the nearest rays in the front
+        hemisphere are at range ~R_COLL (0.33 m) when in contact.  The normal
+        is fitted to the contact patch (PCA over the rays within 3 cm of the
+        closest range) instead of using the nearest ray alone — the 5 deg ray
+        grid would otherwise bias the slide direction by up to 2.5 deg
+        (0.02 m/s sideways drift while fully blocked).
+        """
+        if not ranges or not angles_deg or len(ranges) != len(angles_deg):
+            return None
+        pts = []
+        rmin = None
+        amin = None
+        for a, r in zip(angles_deg, ranges):
+            try:
+                fa, fr = float(a), float(r)
+            except Exception:
+                continue
+            if fr <= 0.05 or fr >= self.max_range - 0.05:
+                continue
+            # front hemisphere only: heading must point into the wall
+            if math.cos(math.radians(fa)) <= 0.25:
+                continue
+            pts.append((fr, fa))
+            if rmin is None or fr < rmin:
+                rmin, amin = fr, fa
+        if rmin is None or rmin > 0.33 + 0.05:
+            return None
+        cp = []
+        for fr, fa in pts:
+            if fr <= rmin + 0.03:
+                ar = math.radians(fa)
+                cp.append((fr * math.sin(ar), fr * math.cos(ar)))
+        if len(cp) >= 2:
+            if _np is not None:
+                arr = _np.asarray(cp, dtype=float)
+                arr = arr - arr.mean(0)
+                w, v = _np.linalg.eigh(arr.T @ arr)
+                nx, nz = float(v[0, 0]), float(v[1, 0])
+            else:
+                (x1, z1), (x2, z2) = cp[0], cp[-1]
+                nx, nz = -(z2 - z1), (x2 - x1)
+            mx = sum(p[0] for p in cp) / len(cp)
+            mz = sum(p[1] for p in cp) / len(cp)
+            if nx * mx + nz * mz < 0:
+                nx, nz = -nx, -nz
+            return math.degrees(math.atan2(nx, nz))
+        return amin
+
     def update(self, yaw: float, dist: float, ranges, angles_deg) -> tuple[float, float, float]:
         y1 = float(yaw)
         if self._prev_dist is None:
@@ -369,6 +425,20 @@ class ScanOdom:
         mid = 0.5 * (y0 + y1)
         pred_x = math.sin(mid) * d
         pred_z = math.cos(mid) * d
+        # R9.15: wall-slide correction — when the chassis is pressed against a
+        # wall in front (contact at bearing b), the collision resolver moves
+        # the robot along the wall tangent at the heading's tangent component
+        # (|sin b| * d), not the full wheel distance.  Project the prediction
+        # onto the tangent so the odometer does not over-count long slides.
+        cb = self._contact_bearing(ranges, angles_deg)
+        if cb is not None and d > 1e-6:
+            br = math.radians(cb)
+            sb, cbr = math.sin(br), math.cos(br)
+            dxr = -sb * cbr * d
+            dzr = (sb * sb) * d
+            cm, sm = math.cos(mid), math.sin(mid)
+            pred_x = dxr * cm + dzr * sm
+            pred_z = -dxr * sm + dzr * cm
         q = self._robot_pts(ranges, angles_deg)
         if _np is None or q is None or self._prev_segs is None or len(self._prev_segs) < 6:
             self.x += pred_x
@@ -412,16 +482,29 @@ class ScanOdom:
                 sc = _score(float(dx), float(dz))
                 if best is None or sc < best[0]:
                     best = (sc, float(dx), float(dz))
-        # fine pass around the coarse optimum (sub-centimetre resolution)
-        fine = self.step / 5.0
-        bx, bz = best[1], best[2]
-        for dx in _np.arange(bx - self.step, bx + self.step + 1e-9, fine):
-            for dz in _np.arange(bz - self.step, bz + self.step + 1e-9, fine):
-                sc = _score(float(dx), float(dz))
-                if sc < best[0]:
-                    best = (sc, float(dx), float(dz))
-        self.x = x0 + best[1]
-        self.z = z0 + best[2]
+        # R9.15: sub-centimetre refinement by shrinking coordinate descent
+        # around the coarse optimum.  The old fixed 3 mm fine grid could not
+        # represent the predicted displacement (e.g. 10.6 mm per sample on a
+        # 45 deg wall slide) and snapped to the nearest grid point, biasing
+        # every sample by ~1 mm (0.2 m over a 12 s slide).
+        bx, bz, bs = best[1], best[2], best[0]
+        fstep = self.step
+        for _lvl in range(4):
+            fstep *= 0.25
+            for _it in range(6):
+                moved = False
+                for ddx, ddz in ((fstep, 0.0), (-fstep, 0.0), (0.0, fstep), (0.0, -fstep)):
+                    nx, nz = bx + ddx, bz + ddz
+                    if nx < dx_lo - 1e-9 or nx > dx_hi + 1e-9 or nz < dz_lo - 1e-9 or nz > dz_hi + 1e-9:
+                        continue
+                    sc = _score(nx, nz)
+                    if sc < bs - 1e-12:
+                        bs, bx, bz = sc, nx, nz
+                        moved = True
+                if not moved:
+                    break
+        self.x = x0 + bx
+        self.z = z0 + bz
         self.yaw = y1
         self._prev_segs = self._segments(ranges, angles_deg, self.x, self.z, y1)
         self.matched += 1
