@@ -2,7 +2,7 @@
 
 > 对应需求：`REQUIREMENTS.md` R10 / G1–G4。
 > 代码：`docs/deploy/task_agent.py`（`TaskAgent`）、`docs/deploy/omni_robot_7501.py`（`--agent` / `--task`）。
-> 证据：`docs/evidence/task_agent/offline_test.json`、`docs/evidence/honest_runs/run8_agent/`。
+> 证据：`docs/evidence/task_agent/offline_test.json`、`docs/evidence/honest_runs/run8_agent/`、`docs/evidence/honest_runs/run26_floor_gate/`（F4 达成：honest 全流程 `done=True binned=True`）。
 
 ## 1. 目标
 
@@ -390,6 +390,20 @@ python -X utf8 docs\deploy\omni_robot_7501.py --headless --honest --fresh --agen
 
   （注：旧列 0.28 m 是「坐标下降但不做切向修正」的对照；R9.13 的旧代码在同样 10 场景下合计 0.72 m，最差 0.38 m。run25 回放 `exp_replay25.py` 含电梯传送不重锚，不能用于跨层比较。）
 - 离线验证：`test_r913.py` / `test_r914.py` 通过（ScanOdom 默认 reg 0.40 不变）。
+
+#### R9.16 run26 实测（F4 达成：honest 去真值化 + `--agent` 全流程 `done=True binned=True`）
+
+- 命令（cwd `docs/deploy`）：`python -X utf8 omni_robot_7501.py --headless --honest --fresh --agent --task "去厨房拿厨余垃圾袋丢进绿色厨余桶" --max-explore-steps 80 --max-task-steps 120 --out ..\evidence\honest_runs\run26_floor_gate\evidence_full.json`
+- 归档：`docs/evidence/honest_runs/run26_floor_gate/`（`evidence_full.json` / `.jpg` / `.map.txt` / `.svg` / `robot_memory.json`）。
+
+| 项 | 结果 |
+|---|---|
+| 总览 | 375.3 s；100 次模型调用、156 动作 154 执行、0 失败、0 无效输出、0 stale、893 帧；`done=True binned=True held=[] L1 (-6.704,4.141)` |
+| 探索 | 56 步 / 139.3 s，outcome `targets_found`（R9.13 任务驱动探索 + R9.14 分层提前结束）：第 3 步检测器看到厨余垃圾袋 → 第 4 步 note 成功 `(-3.249,0.252)`（真值 odom (-3.25,0.27)）；第 7 步 note 厨房；第 20 步 note 餐桌；第 37 步 note 电梯口 `(-2.00,-6.26)` → 第 38 步乘梯到 L1；第 42 步 note 电梯口、第 51 步 note 1F 电梯口；第 56 步乘梯回 L0 → 起始层目标（厨房/厨余垃圾袋/电梯口且 `source=elevator_ride`）齐全 → 提前结束探索。记忆 L0 46.93 m² + L1 124.79 m² |
+| 任务 | 99 步 / 235.8 s，outcome `done`，子任务 7/7：① 去厨房（第 1 步 note 厨房，见下方说明）② 找厨余垃圾袋（按地标 `(-3.249,0.252)` 路由）③ 夹取（第 13–23 步视觉对准：3 行批 `hold D 950 → hold W 790 → hold A 950`、`hold W 610`、`hold W 290`；第 24–33 步 pick 技能 `hold E 1000` → `key 2`/`hold J 2020` → `key 3`/`hold K 1260` → `key 4`/`hold J 160` → `key 6`/`hold K 580` 夹住 `Food waste bag / 06`）④ 去电梯口（第 51 步到 `(-1.78,-5.41)`）⑤ 乘梯换层（第 52 步 `hold W 4000` 开进轿厢 → L1 `(-0.05,0.27)`）⑥ 去绿色厨余桶（第 53–63 步 L1 远前沿扫层 → 第 64 步 note 绿色厨余桶被检测器 5 m 门限拒绝 → 记 `pending_notes`；第 65–90 步扫层/按 `_pending_text` 确认视点靠近，第 91 步检测器看到桶 → note 确认 `(-6.998,3.06)` 并清 pending；第 92–95 步按投放位 `(-6.70,4.10)` 路由到 `(-6.71,4.14)`）⑦ 投放（第 96–98 步 drop 技能 `key 6` / `hold J 540` / `wait`；第 99 步 `hold D 900` 期间落桶 → `done=True binned=True`） |
+| 终态地标 | `厨余垃圾袋 L0 (-3.249,0.252) model_vision+detector`、`厨房 L0 (-2.942,0.275) obs=3`、`餐桌 L0 (-2.35,-1.23)`、`电梯口 L0 (-1.949,-6.047) elevator_ride obs=4`、`电梯口 L1 (-0.02,0.106) elevator_ride obs=5`、`绿色厨余桶 L1 (-6.998,3.06) model_vision+detector`；`pending_notes` 为空 |
+| 结论 | R9.13–R9.15 的修复全部生效：分层探索（起始层近前沿优先 → 先探厨房/垃圾袋再乘梯）、`_explore_targets_done` 分层提前结束、跨层兜底、`ROOM_FLOOR` 门控、待确认猜测确认流程、贴墙滑动里程修正。L1 终态 odom `(-6.71,4.14)` 与投放位 `(-6.70,4.10)` 误差 0.04 m，投放成功；地标 `(-6.998,3.06)` 与桶真值 odom `(-6.955,2.42)` 差 0.64 m，说明 L1 仍有 ~0.6 m 级漂移但已不影响投放（sim 落桶判定为袋在桶心 ±0.55 m × z∈(7.32,8.32) 内松手） |
+| 遗留 | ① 任务第 1 步模型在电梯厅误 `note 厨房`（honest 模式无真值校验被接受），`go_to 厨房` 因机器人在该地标 0.9 m 内立即判完成；随后 `find_object 厨余垃圾袋` 用地标 `(-3.249,0.252)` 正常路由，未影响结果，但房间标签的视觉校验仍是薄弱点（可加「房间标签与地图房间/地标一致性」校验）。② 第 98 步 drop 技能走完后 `held=[]` 且 `done` 尚未置位，简报误触发【换层】「垃圾袋在 L0 层…先坐电梯换层」，模型照做 `hold D 900` 恰好等到落桶完成；后续可在 `trash` 已投/`done` 临界时抑制换层提示 |
 
 ## 6. 复现
 
