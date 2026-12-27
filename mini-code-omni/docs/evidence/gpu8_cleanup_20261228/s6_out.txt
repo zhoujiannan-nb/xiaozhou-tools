@@ -1,0 +1,72 @@
+=== before: inspect owners
+-- pid 2682512
+(no longer exists)
+-- pid 2682533
+(no longer exists)
+-- pid 2684421
+/usr/bin/python3 /opt/hpot/hpot.py 
+cwd=/
+Name:	python3
+State:	S (sleeping)
+PPid:	1
+0::/system.slice/hpot.service
+--- docker top qwen-vision10fps
+Error response from daemon: container b1072e3904ae08c66d3ce3af82cf4efd6211310f6fee0df276ec6997ee178ff4 is not running
+
+=== kill shim 2682512
+bash: line 22: kill: (2682512) - No such process
+kill rc=1
+--- docker ps -a (after shim kill)
+qwen-vision10fps | vllm-sm89:0.33.0 | Exited (137) 13 seconds ago
+maya-b | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-a | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-router | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+maya-glm53flash | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+dcgm-exporter | nvidia/dcgm-exporter:latest | Up 7 weeks
+node-exporter | prom/node-exporter:latest | Up 7 weeks
+=== docker rm -f qwen-vision10fps
+qwen-vision10fps
+=== docker rmi vllm-sm89:0.33.0
+Untagged: vllm-sm89:0.33.0
+Deleted: sha256:6ea17285e453771e0e568e42b26716a7b5df2a5c2c55b1fe2fdda4e3421502ff
+Deleted: sha256:2a220f83d0642418307778ac8f1ddac7e8ad155f76b128f183dacce5b8c32ff5
+Deleted: sha256:0879162fe1bbd05bbbf577a435517593d1b4cee40f6f3493eee39fdf10dc719f
+Deleted: sha256:09a7ddbdbd2b4fdd9004b57382073ba9b80cc45df97ae31343087a707483e1e7
+Deleted: sha256:15796db938e1cf2e30671de055e1a725059931d0d4f0ed49887694571b6c842d
+Deleted: sha256:6f8d6ace4f85fd7c2a4d1e360083ca51c950e5764d403ce50d93a508b39f5fc5
+Deleted: sha256:04e24a85e4c81c0bb34772f1b8f0a29df3e8f7b2d158ec587364f033fb06df59
+Deleted: sha256:d2daadf53a00668707f02bc20cc2935905d820522240a05c6b5bcf4ffcdd3b18
+Deleted: sha256:5aed2c61eb4f1a4019c3b6a5e9b3f1cdbbe1e0ea8e2cdfaae1a2e72b778b95ba
+Deleted: sha256:85d46f8b03b9dad5c278c2773119ad5a815a9a38b24e6aa64862911b6ca69228
+=== AFTER containers
+maya-b | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-a | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-router | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+maya-glm53flash | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+dcgm-exporter | nvidia/dcgm-exporter:latest | Up 7 weeks
+node-exporter | prom/node-exporter:latest | Up 7 weeks
+=== AFTER images
+maya:1.1.93-cuda13-vision | 8.06GB
+maya:rollback-20261204-p8prod | 8.06GB
+lazymio/vllm-backport:latest-sm89 | 25.2GB
+nvidia/dcgm-exporter:latest | 170MB
+prom/node-exporter:latest | 26MB
+ai_river:latest | 7.76GB
+cude-env:1.0.0 | 5.4GB
+nvidia/cuda:13.0.0-devel-ubuntu24.04 | 7.44GB
+docker.m.daocloud.io/nvidia/cuda:13.0.0-devel-ubuntu24.04 | 7.44GB
+nginx:1.25 | 188MB
+=== docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          8         3         46.68GB   46.48GB (99%)
+Containers      6         2         1.114GB   88.01MB (7%)
+Local Volumes   4         3         3.151GB   0B (0%)
+Build Cache     0         0         0B        0B
+=== listeners 90xx
+LISTEN 0      100          0.0.0.0:9000       0.0.0.0:*    users:(("python3",pid=2684421,fd=16))       
+LISTEN 0      4096               *:9001             *:*    users:(("ainode_mgr",pid=3532,fd=8))        
+=== df
+Filesystem Size Used Avail Use% Mounted on
+/dev/sda2 439G 286G 131G 69% /
+/dev/nvme0n1 3.5T 1.2T 2.1T 36% /data
+=== DONE

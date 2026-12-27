@@ -104,6 +104,23 @@ AGENT_TASK_CONTINUE = (
     "【机器人模式】继续当前任务：按简报【子任务】的提示做，输出 1~3 行动作（默认 1 行）；"
     "全部子任务完成后输出 done 任务完成。"
 )
+# v6.1 (--model-arm): the arm is operated by the model itself.  The route lines
+# are still copied; the arm briefs (目标/误差/关节角/操作手册/上一步后) are NOT a
+# script — the model picks the joint, direction and hold time itself.
+AGENT_TASK_INSTRUCTION_ARM = (
+    "【机器人模式】任务：%s\n"
+    "简报会按【子任务】一步步给出当前只该做的一件事（去某处/找物体/夹取/乘电梯/投放）。\n"
+    "路线类提示（【夹取位】/【投放位】/【换层】/子任务里的「路线…」）写「照抄毫秒」时按它走；\n"
+    "机械臂完全由你自己操作（【夹取技能·机械臂由你操作】/【收臂·机械臂由你操作】/【投放技能·机械臂由你操作】）："
+    "看简报的目标点、误差、关节角、尖端位置和「上一步后」的实测变化，按操作手册自己决定选哪个关节(key N)、"
+    "转多久(hold J/K ms)、升降多久(hold Q/E ms)、何时闭合/张开夹爪(key 6 + hold K/J)；不要照抄任何固定序列，边做边按反馈修正。\n"
+    "子任务完成后简报会自动切到下一个子任务；全部完成后输出 done 任务完成。"
+)
+AGENT_TASK_CONTINUE_ARM = (
+    "【机器人模式】继续当前任务：按简报【子任务】的提示做，输出 1 个动作（默认 1 行）；"
+    "机械臂由你自己按键操作（key N 选关节 / hold J/K ms 转关节 / hold Q/E ms 升降 / key 6 选夹爪 / hold J 张开）；"
+    "全部子任务完成后输出 done 任务完成。"
+)
 
 PHASES = {
     "explore": {
@@ -409,6 +426,12 @@ class Supervisor:
         # task phase brief is built per subtask from tool calls instead of the
         # monolithic spatial-memory brief.
         self.agent = None
+        # v6.1 (--model-arm): the model operates the arm itself (see _arm_lines)
+        self.model_arm = False
+        self._arm_prev = None
+        self._arm_last_action = ""
+        self.arm_log = []
+        self.last_arm_brief = ""
 
     # ---- engine state helpers
     @staticmethod
@@ -1239,6 +1262,175 @@ class Supervisor:
             ]
         return "aligned", None
 
+    # ------------------------------------------------------------------
+    # v6.1 (--model-arm): the MODEL operates the arm itself.
+    # The supervisor only reports proprioception (gripper-tip position in the
+    # robot frame from forward kinematics, joint angles, gripper/lift, held
+    # item, selected joint) and the key manual; which joint to move, in which
+    # direction and for how long is the model's own closed-loop decision — no
+    # calibrated joint sequence or per-step hold time is handed out.
+    # ------------------------------------------------------------------
+    ARM_JOINTS_TXT = ("key 1..6 选关节：1肩转J1 2肩俯J2 3肘J3 4腕俯J4 5腕转J5 6夹爪J6；"
+                      "hold J=正转(+角) / hold K=反转(−角)，103°/s（hold 500≈52°，hold 1000≈103°）；"
+                      "hold Q=升降升 / hold E=升降降，0.25m/s（hold 1000≈0.25m），升降只改「高」。")
+    ARM_SIGN_TXT = ("作用（HOME 构型实测；构型不同方向可能反转，以每步「上一步后」实测为准）："
+                    "J1 正转(J)尖端向右、反转(K)向左；J2 正转(J)尖端下摆降低、反转(K)抬起；"
+                    "J3 正转(J)收拢(尖端后收/上抬)、反转(K)小臂前伸(尖端前移下探)；"
+                    "J4 正转(J)腕下压、反转(K)上抬（小幅微调）；"
+                    "夹爪：key 6 后 hold K 闭合（≤0.92rad 合上并尝试夹住）、hold J 张开（≥1.0rad 松手）。")
+    ARM_HINT_TXT = ("抓地上物体时的常见构型（参考，不是必须）：先 hold E 1000 把升降降到底（−236mm；若简报显示升降已 ≈−236 说明到底了，"
+                    "hold E 也不变，直接下一步）→ key 2 + hold J 约 1800ms 把 J2 从 −90° 正转到 +100° 附近 → key 3 + hold K 约 1250ms 把 J3 从 +90° 反转到 −40° 附近"
+                    "（小臂前伸下探到地面）→ key 4 + hold J 约 150ms 小幅下压 → key 6 + hold K 约 500ms 闭合夹爪。"
+                    "每步看「上一步后」实测：方向反了/不够就改方向或加时长，多退少补。")
+    ARM_LIMITS_TXT = "J1 ±110° · J2 ±100° · J3 ±97° · J4 ±95° · J6 −10..100°"
+
+    @staticmethod
+    def _arm_joints(tel):
+        jd = []
+        for v in (tel.get("jointsDeg") or []):
+            try:
+                jd.append(float(v))
+            except Exception:
+                jd.append(0.0)
+        while len(jd) < 6:
+            jd.append(0.0)
+        return jd
+
+    @staticmethod
+    def _arm_sel_name(tel):
+        try:
+            i = int(tel.get("sel"))
+            if 0 <= i < 6:
+                return "J%d" % (i + 1)
+        except Exception:
+            pass
+        nm = {"shoulder_pan": "J1", "shoulder_lift": "J2", "elbow_flex": "J3",
+              "wrist_flex": "J4", "wrist_roll": "J5", "gripper": "J6"}.get(
+                  str(tel.get("selName") or ""))
+        return nm or "?"
+
+    @staticmethod
+    def _arm_grip_word(grip):
+        g = float(grip or 0.0)
+        return "合" if g < 0.92 else ("半合" if g < 1.45 else "开")
+
+    def _arm_delta_text(self, tel):
+        """Proprioceptive feedback: what changed since the previous arm brief."""
+        jd = self._arm_joints(tel)
+        tip = tel.get("tip") or {}
+        lift = float(tel.get("lift") or 0.0)
+        grip = float(tel.get("grip") or 0.0)
+        cur = {"jd": jd,
+               "tip": (float(tip.get("fwd") or 0.0), float(tip.get("left") or 0.0),
+                       float(tip.get("up") or 0.0)),
+               "lift": lift, "grip": grip}
+        prev = self._arm_prev
+        self._arm_prev = cur
+        if prev is None:
+            return "上一步后：无（刚开始操作）"
+        last = str(getattr(self, "_arm_last_action", "") or "").strip()
+        parts = []
+        for i in range(5):
+            d = jd[i] - prev["jd"][i]
+            if abs(d) >= 0.8:
+                parts.append("J%d %+.0f°(现 %+.0f°)" % (i + 1, d, jd[i]))
+        dl = (lift - prev["lift"]) * 1000.0
+        if abs(dl) >= 3.0:
+            parts.append("升降 %+.0fmm(现 %.0fmm)" % (dl, lift * 1000.0))
+        dg = grip - prev["grip"]
+        if abs(dg) >= 0.03:
+            parts.append("夹爪 %.2f→%.2frad" % (prev["grip"], grip))
+        dt = [cur["tip"][k] - prev["tip"][k] for k in range(3)]
+        if max(abs(dt[0]), abs(dt[1]), abs(dt[2])) >= 0.004:
+            parts.append("尖端 Δ前%+.3f Δ左%+.3f Δ高%+.3f" % (dt[0], dt[1], dt[2]))
+        if not parts:
+            if last.startswith("key "):
+                return ("上一步后：上一步是「%s」——只是切换选中的关节，不会让关节转动（所以姿态没变）；"
+                        "现在选中的是 %s，要让它动就发 hold J ms / hold K ms。" % (
+                            last, self._arm_sel_name(tel)))
+            if last.startswith("hold "):
+                return ("上一步后：上一步「%s」没有让姿态变化（可能该关节已到限位，或方向反了/时长太短）；"
+                        "当前选中 %s，可换另一方向或另一关节。" % (last, self._arm_sel_name(tel)))
+            return "上一步后：本体状态没有可见变化。"
+        return "上一步后：" + "；".join(parts)
+
+    def _arm_stowed(self, tel):
+        """Carry posture: lift ≈ 0, J1 0, J2 −90, J3 +90, J4 0 (gripper stays closed)."""
+        jd = self._arm_joints(tel)
+        lift = float(tel.get("lift") or 0.0)
+        return (-0.04 <= lift <= 0.06 and abs(jd[0]) <= 12.0
+                and abs(jd[1] + 90.0) <= 8.0 and abs(jd[2] - 90.0) <= 8.0
+                and abs(jd[3]) <= 8.0)
+
+    def _arm_lines(self, kind, tel, pose):
+        """Model-operated arm brief (--model-arm): goal + state + manual only."""
+        self._skill_short = True
+        try:
+            self.arm_log.append({"t": round(time.time(), 1), "kind": kind,
+                                 "tip": tel.get("tip"), "joints": tel.get("jointsDeg"),
+                                 "lift": tel.get("lift"), "grip": tel.get("grip"),
+                                 "sel": tel.get("sel"), "held": tel.get("held")})
+        except Exception:
+            pass
+        jd = self._arm_joints(tel)
+        tip = tel.get("tip") or {}
+        tf = float(tip.get("fwd") or 0.0)
+        tl = float(tip.get("left") or 0.0)
+        tu = float(tip.get("up") or 0.0)
+        lift = float(tel.get("lift") or 0.0)
+        grip = float(tel.get("grip") or 0.0)
+        held = [str(h) for h in (tel.get("held") or [])]
+        sel = self._arm_sel_name(tel)
+        changed = self._arm_delta_text(tel)
+        state = "尖端 前 %.3f · 左 %.3f · 高 %.3f（升降 %.0fmm）｜夹爪 %.2f rad（%s）｜手持：%s｜选中 %s" % (
+            tf, tl, tu, lift * 1000.0, grip, self._arm_grip_word(grip),
+            (",".join(held) if held else "无"), sel)
+        joints = "关节：J1 %+.0f° · J2 %+.0f° · J3 %+.0f° · J4 %+.0f° · J6 %+.0f°（限位 %s）" % (
+            jd[0], jd[1], jd[2], jd[3], jd[5], self.ARM_LIMITS_TXT)
+        out = []
+        if kind == "pick" and not held:
+            det = self._live_detector("Food waste bag")
+            if det is None:
+                self._arm_prev = None
+                return ["【夹取技能·机械臂由你操作】相机没看到「厨余垃圾袋」：本步只输出 hold A 330（原地左转找它，看到后简报会重新对准）。"]
+            tf_t = float(det["fwd"])
+            tl_t = float(det["left"])
+            tu_t = float(det.get("up") or 0.115)
+            out.append("【夹取技能·机械臂由你操作】目标：把夹爪尖移到「厨余垃圾袋」中心（三轴误差 ≤0.06m）后闭合夹爪夹住它；「手持」出现 Food waste bag 才算夹住。")
+            out.append("目标点（袋心，机器人坐标）：前 %.3f · 左 %.3f · 高 %.3f　误差（目标−尖端）：前 %+.3f · 左 %+.3f · 高 %+.3f" % (
+                tf_t, tl_t, tu_t, tf_t - tf, tl_t - tl, tu_t - tu))
+            out.append(state)
+            out.append(joints)
+            out.append(changed)
+            out.append("操作手册：" + self.ARM_JOINTS_TXT)
+            out.append(self.ARM_SIGN_TXT)
+            out.append(self.ARM_HINT_TXT)
+            out.append("要求：本步只输出 1 个动作（key N 或 hold J/K/Q/E ms）。注意：key N 只是切换选中关节、不会让关节动；选中后下一步必须发 hold J ms / hold K ms 才会转。"
+                       "尖端正对袋心后：key 6 再 hold K 600 闭合（看「手持」：没夹住就 hold J 900 张开重来或继续微调）。")
+        elif kind == "stow" or (kind == "pick" and held):
+            tgt = (0.0, -90.0, 90.0, 0.0)
+            out.append("【收臂·机械臂由你操作】已夹住垃圾袋：把机械臂收回搬运姿态（夹爪保持闭合：不要选 6、不要张开）；全部到位后自动去下一个子任务。")
+            out.append("收臂目标：升降 0mm · J1 0° · J2 −90° · J3 +90° · J4 0°　还差（目标−当前）：升降 %+.0fmm · J1 %+.0f° · J2 %+.0f° · J3 %+.0f° · J4 %+.0f°（容差 ±8°，升降 −40..+60mm）" % (
+                -lift * 1000.0, tgt[0] - jd[0], tgt[1] - jd[1], tgt[2] - jd[2], tgt[3] - jd[3]))
+            out.append(state)
+            out.append(joints)
+            out.append(changed)
+            out.append("操作手册：" + self.ARM_JOINTS_TXT)
+            out.append(self.ARM_SIGN_TXT)
+            out.append("要求：本步只输出 1 个动作（key N 选关节 / hold J/K ms 转关节 / hold Q/E ms 升降）；全部到位后输出 wait。")
+        else:  # drop
+            if held:
+                out.append("【投放技能·机械臂由你操作】已到绿色厨余桶旁：张开夹爪把垃圾袋丢进桶里（「手持」变无、状态 binned/「任务完成」即成功）。")
+                out.append(state)
+                out.append(joints)
+                out.append(changed)
+                out.append("操作手册：key 6 选夹爪；hold J 张开（≥1.0rad 自动松手）→ 例 hold J 900。")
+                out.append("要求：本步只输出 1 个动作（key 6 或 hold J 900）；张开后看下一步简报。")
+            else:
+                out.append("【投放技能】夹爪已张开，垃圾袋已落入桶中；本步只输出 wait（看是否出现「任务完成」）。")
+        self.last_arm_brief = "\n".join(out)
+        return out
+
     def _skill_hint(self, tel, pose):
         """Next calibrated pick/drop step (or the route to its start pose).
 
@@ -1255,6 +1447,15 @@ class Supervisor:
         if tel.get("done") or (tel.get("item") or {}).get("binned"):
             self.skill = {"name": None, "idx": 0, "target": None}
             return []
+        if self.model_arm and self.skill.get("name") == "drop" and not held:
+            # v6.1: the model opened the gripper; wait a few briefs for the bag
+            # to land in the bin, else fall through and pick it up again.
+            self._drop_wait_n = int(self._drop_wait_n or 0) + 1
+            if self._drop_wait_n <= 4:
+                return self._arm_lines("drop", tel, pose)
+            self._drop_wait_n = 0
+            self.skill = {"name": None, "idx": 0, "target": None}
+            self._arm_prev = None
         if held or self.skill.get("name") != "drop":
             self._drop_wait_n = 0
         # R9.17: the drop sequence released the bag (held=[]) — keep the drop
@@ -1296,6 +1497,17 @@ class Supervisor:
                 dy_p = abs(wrap_deg(float(pose["yawDeg"]) - float(p0[2])))
                 if d_p <= 0.15 and dy_p <= 15.0:
                     self._skill_short = True
+                    if self.model_arm:
+                        if self._arm_stowed(tel):
+                            self.skill = {"name": None, "idx": 0, "target": None}
+                            self._arm_prev = None
+                            self.skill_log.append({"skill": "pick", "event": "stowed",
+                                                   "by": "model", "joints": tel.get("jointsDeg"),
+                                                   "lift": tel.get("lift")})
+                            self.log("   [机械臂·模型操作] 收臂完成（关节 %s · 升降 %.0fmm）→ 去下一子任务" % (
+                                tel.get("jointsDeg"), float(tel.get("lift") or 0.0) * 1000.0))
+                            return []
+                        return self._arm_lines("stow", tel, pose)
                     return self._skill_hint_lines("夹取技能", acts_p, idx_p,
                                                   int(self.skill.get("miss") or 0))
                 self.skill = {"name": None, "idx": 0, "target": None}
@@ -1379,9 +1591,15 @@ class Supervisor:
                               "pose0": (float(pose["x"]), float(pose["z"]),
                                         float(pose["yawDeg"]))}
                 self.skill_log.append({"skill": name, "event": "start", "target": tgt})
+                self._arm_prev = None
+                self._arm_last_action = ""
+                if self.model_arm:
+                    self.log("   [机械臂·模型操作] %s 由模型自己操作夹爪（supervisor 只给目标/本体反馈/操作手册）" % name)
             idx = int(self.skill.get("idx") or 0)
             if idx < len(acts):
                 label = "夹取技能" if name == "pick" else "投放技能"
+                if self.model_arm:
+                    return self._arm_lines(name, tel, pose)
                 return self._skill_hint_lines(label, acts, idx,
                                               int(self.skill.get("miss") or 0))
             if name == "pick":
@@ -1466,6 +1684,24 @@ class Supervisor:
     def _skill_advance(self, act):
         """Advance the calibrated skill when the model emitted the expected step."""
         sk = self.skill
+        if getattr(self, "model_arm", False):
+            # v6.1: no calibrated sequence — the model emits every key itself.
+            kind = str(act.get("action") or "").lower()
+            if sk and sk.get("name") and kind in ("key", "hold", "wait"):
+                if kind == "wait":
+                    txt = "wait"
+                elif kind == "key":
+                    txt = "key %s" % act.get("key")
+                else:
+                    try:
+                        txt = "hold %s %d" % (act.get("key"), int(act.get("ms") or 0))
+                    except Exception:
+                        txt = "hold %s" % act.get("key")
+                self.skill_log.append({"skill": sk["name"], "event": "model_action",
+                                       "by": "model", "action": txt})
+                self._arm_last_action = txt
+                self.log("   [机械臂·模型操作] %s → %s" % (sk["name"], txt))
+            return
         if not sk or not sk.get("name"):
             return
         skill = (self.skills or {}).get(sk["name"])
@@ -2508,6 +2744,8 @@ def main():
         gt_verify = True
     # R10: task decomposition agent (per-subtask context from tool calls)
     use_agent = "--agent" in args
+    # v6.1: the model operates the arm itself (no calibrated joint sequence)
+    model_arm = "--model-arm" in args
     task_text = None
     if "--task" in args:
         task_text = args[args.index("--task") + 1]
@@ -2616,6 +2854,9 @@ def main():
     sup.qa_enabled = qa_enabled
     if qa_every is not None:
         sup.qa_every = qa_every
+    sup.model_arm = bool(model_arm)
+    if sup.model_arm:
+        log("[机械臂] --model-arm：夹取/收臂/投放的机械臂动作全部由模型用 key/hold 自己闭环操作（只给目标点/本体反馈/操作手册）")
     runner = Runner(sup, log)
     sup.refresh(step=0)
     t0 = time.time()
@@ -2629,7 +2870,10 @@ def main():
         if key == "task" and sup.agent is not None:
             tt = task_text or "去厨房拿厨余垃圾袋丢进绿色厨余桶"
             sup.agent.start(tt)
-            PHASES["task"]["instructions"] = [AGENT_TASK_INSTRUCTION % tt, AGENT_TASK_CONTINUE]
+            if sup.model_arm:
+                PHASES["task"]["instructions"] = [AGENT_TASK_INSTRUCTION_ARM % tt, AGENT_TASK_CONTINUE_ARM]
+            else:
+                PHASES["task"]["instructions"] = [AGENT_TASK_INSTRUCTION % tt, AGENT_TASK_CONTINUE]
         ph = runner.run_phase(key, PHASES[key])
         phases_run.append(ph)
         try:
@@ -2686,6 +2930,7 @@ def main():
             backend_kind, ("robot bridge " + str(robot_url)) if backend_kind in ("http", "robot", "real") else "isolated Chrome CDP:9333",
             os.environ.get("OMNI_MODEL_NOTE", "qwen3.8-flash-next @ gpu8:9007 (Qwen3.8-Flash-Next-W4A16-AutoRound, TP4xPP2+EP, MTP, enable_thinking=false)")),
         "autonomy": "non-verbatim: instruction = task description only; model sees FPV frame + spatial-memory brief and emits hold/key/note/wait/done itself",
+        "model_arm": bool(sup.model_arm),
         "session_id": (demo.get("/api/omni/session/state").get("session_id") if True else ""),
         "elapsed_s": round(time.time() - t0, 1),
         "phases": phases_run,
@@ -2696,6 +2941,8 @@ def main():
         "memory": {"file": mem_path, "summary": hm.summary(),
                    "ascii_maps": map_ascii},
         "supervisor": {"fpv_view_switches": sup.fpv_switches,
+                       "model_arm": bool(sup.model_arm),
+                       "arm_log": (sup.arm_log[-60:] if sup.model_arm else []),
                        "notes": sup.notes,
                        "qa": sup.qa,
                        "agent": (sup.agent.summary() if sup.agent is not None else None),

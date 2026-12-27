@@ -426,6 +426,20 @@ python -X utf8 docs\deploy\omni_robot_7501.py --headless --honest --fresh --agen
 - **实测（2026-12-27，默认演示，归档 `docs/evidence/honest_runs/demo_agent_fast/`）**：最近一次 `done=True binned=True held=[] L1 (-6.611,3.484)`，任务阶段 58 步 / 114.7 s（演示总耗时 127.4 s），40 次模型调用、58 动作 58 执行 0 失败、0 无效输出、0 stale、369 帧；子任务 7/7（去厨房 → 找厨余垃圾袋 → 夹取（第 21 步 `hold K 580` 夹住 `Food waste bag / 06`）→ 去电梯口（第 37–38 步到 `(-1.74,-5.95)`）→ 乘梯到 L1（第 39 步）→ 去绿色厨余桶（第 50 步到投放位 `(-6.65,4.08)`）→ 投放（第 56–58 步 drop 技能 `key 6` / `hold J 540` / `wait`））；第 58 步模型在袋子下落中提前输出 `done`，遥测 `binned=False` → 监督器判 `false_done` 不结束，第 2 次尝试 0 步时遥测 `done=True` → 阶段 `done`。可见窗口保留最终画面。首次成功实测为 68 步 / 147.3 s（53 次模型调用、477 帧，`L1 (-6.682,3.402)`）。
 - 说明：`--full` 冷启动探索阶段有随机性——同日一次 `--full` 实测探索 80 步到 `max_steps`（未到 `targets_found`），模型把「电梯口」误记在 L0 `(4.24,-2.54)`、任务阶段 120 步未完成（`done=False binned=False`，该次失败证据未归档）；因此一键演示默认用 run26 归档记忆（稳定，约 2.5 分钟），`--full` 仅作冷启动演示/回归。
 
+#### R13 / v6.4 `--model-arm`：pick / 收臂 / drop 的机械臂动作由模型闭环输出（2026-12-28）
+
+- 背景：此前 `pick`（17 步）/ `drop`（3 步）由 `_skill_hint` 输出「本步只输出这一行」的标定序列，模型只照抄；用户质疑「机械臂是不是真由模型操作、画面里看不到机械臂、换人也没法控」。
+- 改动：`omni_robot_7501.py --model-arm`（`omni_agent_demo.py --model-arm` 透传；不传时保持原照抄行为）：
+  - `_arm_lines(kind, tel, pose)`：pick 给 目标点（机器人系前/左/高）+ 误差（目标−尖端）+ 实测（升降/夹爪/手持/选中关节）+ 关节角与限位 +「上一步后」实测增量 + 操作手册 `ARM_HINT_TXT`（`key N` 只选关节不动作；`hold J/K` ±103°/s；`hold Q/E` 升降 0.25 m/s；HOME 构型各关节方向；常见构型参考）；收臂给 目标（升降 0 / J1 0 / J2 −90 / J3 +90 / J4 0）+ 还差角度；drop 给 `key 6` → `hold J 900` → `wait`；要求每步只输出 1 个动作。
+  - `_arm_delta_text`：按上一步动作类型说明（`key N` → 「只是切换选中的关节，不会让关节动」；`hold …` → 「限位/方向反了/时长太短」）；修掉首轮 run1 模型在 `key 2/3/4` 间振荡的问题。
+  - `_skill_advance` 的 model_arm 分支：记 `skills.log {skill, event:"model_action", by:"model", action}`，`arm_log` 每步记 `{kind, tip, joints, lift, grip, sel, held}`；`_skill_hint` 里 `held && d_p ≤ 0.15` 时若 `_arm_stowed(tel)` 则清技能记 `stowed` 去下一子任务。
+  - `robot_backend.py`：遥测增 `tip: {fwd, left, up}`；`_honest_object_pose` 增 `up`。
+- 实测（honest + headless + `--agent`，载入 run26 记忆，任务「去厨房拿厨余垃圾袋丢进绿色厨余桶」）：
+  - `docs/evidence/honest_runs/demo_agent_fast_arm/`（run2）：120 步 / 294.9 s，`done=False`；模型 16 个臂动作（pick 9：第 33 步 `hold K 600` 夹住 `held=['Food waste bag / 06']`；收臂 7：`hold Q 950` 到位）；子任务 4/7；第 66–120 步在电梯口来回（既有换层提示问题，未修）。
+  - `docs/evidence/honest_runs/demo_agent_fast_arm3/`（run3）：**55 步 / 125.5 s `done=True binned=True`**，终态 L1 (−6.705, 3.542)；19 个臂动作全部 `by=model`（pick 9 + 收臂 7 + drop 3）；55 动作 54 执行 0 失败 / 0 无效输出 / 0 stale；子任务 7/7；对比标定照抄基线 `demo_agent_fast_repro`（52 动作 / 103.7 s）多 3 步 / +21.8 s。
+- 诚实边界：提示里的「常见构型参考」仍显著约束解空间（run3 基本沿用）；控臂主要靠简报数字闭环，画面（FPV 画中画）是辅助；详见 `docs/omni-3d-sim-task02-v6-autonomy.md` §13.4。
+- 离线测试：`docs/evidence/fpv_arm_camera_20261228/test_model_arm.py`（FakeRobot，无需服务/模型）。
+
 ## 6. 复现
 
 ### 6.1 一键演示（说「演示」就能直接拉起来）
@@ -436,6 +450,7 @@ python -X utf8 omni_agent_demo.py                 # 默认演示：载入 run26 
 python -X utf8 omni_agent_demo.py --full          # 冷启动：探索建图 + 任务（约 6–7 分钟，探索阶段有随机性）
 python -X utf8 omni_agent_demo.py --route         # 旧 TASK 02 逐字路线演示（约 1.5 分钟）
 python -X utf8 omni_agent_demo.py --headless      # 无头回归（不弹窗）
+python -X utf8 omni_agent_demo.py --headless --model-arm   # pick/收臂/drop 由模型闭环操作机械臂（2026-12-28；run3 55 步 / 125.5 s done）
 python -X utf8 omni_agent_demo.py --check         # 只检查/拉起服务（8787/9022/7501/gpu8 sidecar），不跑演示
 ```
 

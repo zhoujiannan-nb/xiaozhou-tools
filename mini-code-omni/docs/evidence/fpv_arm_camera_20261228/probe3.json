@@ -1,0 +1,1606 @@
+{
+ "home": {
+  "pip": {
+   "mode": "arm",
+   "vis": true,
+   "rect": [
+    951,
+    79,
+    319,
+    239
+   ],
+   "pick": 2
+  },
+  "cls": "is-on",
+  "overlap": [],
+  "tipNdc": [
+   -0.0,
+   0.02,
+   0.938
+  ],
+  "toolNdc": [
+   0,
+   -0.05,
+   0.939
+  ],
+  "tipScreen": [
+   1110,
+   196
+  ],
+  "inPip": true,
+  "jointsDeg": [
+   -0.0,
+   -90,
+   90,
+   -0.0,
+   2.8,
+   90
+  ],
+  "grip": 1.571,
+  "tipLocal": [
+   0.14,
+   0.647,
+   0.354
+  ],
+  "lift": 0,
+  "holding": [],
+  "view": "fpv",
+  "dom": {
+   "views": [
+    28,
+    22,
+    287,
+    65
+   ],
+   "env": [
+    1146,
+    33,
+    1252,
+    55
+   ],
+   "dock": [
+    28,
+    625,
+    668,
+    752
+   ],
+   "tele": [
+    934,
+    331,
+    1252,
+    752
+   ],
+   "fpvTop": [
+    337,
+    96,
+    943,
+    124
+   ],
+   "fpvFoot": [
+    515,
+    134,
+    765,
+    146
+   ],
+   "bottom": [
+    0,
+    754,
+    1280,
+    800
+   ],
+   "armPip": [
+    951,
+    79,
+    1270,
+    318
+   ]
+  }
+ },
+ "manual": [
+  {
+   "label": "before",
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.935
+   ],
+   "toolNdc": [
+    0,
+    -0.03,
+    0.937
+   ],
+   "tipScreen": [
+    1110,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -0.0,
+    -90,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.14,
+    0.647,
+    0.354
+   ],
+   "lift": 0,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "label": "J2+500ms",
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    0,
+    0.945
+   ],
+   "toolNdc": [
+    0.03,
+    0,
+    0.946
+   ],
+   "tipScreen": [
+    1108,
+    198
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -0.0,
+    -38.4,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.14,
+    0.483,
+    0.326
+   ],
+   "lift": 0,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "label": "J3-600ms",
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    0,
+    0.02,
+    0.925
+   ],
+   "toolNdc": [
+    -0.0,
+    -0.04,
+    0.928
+   ],
+   "tipScreen": [
+    1111,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -0.0,
+    -38.4,
+    28.1,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.14,
+    0.778,
+    0.409
+   ],
+   "lift": 0,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "label": "J4+300ms",
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    0.01,
+    0.932
+   ],
+   "toolNdc": [
+    0.02,
+    -0.02,
+    0.934
+   ],
+   "tipScreen": [
+    1109,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -0.0,
+    -38.4,
+    28.1,
+    30.9,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.14,
+    0.69,
+    0.412
+   ],
+   "lift": 0,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "label": "J6close",
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    0.01,
+    0.932
+   ],
+   "toolNdc": [
+    0.02,
+    -0.02,
+    0.934
+   ],
+   "tipScreen": [
+    1109,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -0.0,
+    -38.4,
+    28.1,
+    30.9,
+    2.8,
+    43.6
+   ],
+   "grip": 0.761,
+   "tipLocal": [
+    0.14,
+    0.69,
+    0.412
+   ],
+   "lift": 0,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "label": "HOME(H)",
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.935
+   ],
+   "toolNdc": [
+    0,
+    -0.03,
+    0.937
+   ],
+   "tipScreen": [
+    1110,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -0.0,
+    -90,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.14,
+    0.647,
+    0.354
+   ],
+   "lift": 0,
+   "holding": [],
+   "view": "fpv"
+  }
+ ],
+ "pick": [
+  {
+   "step": 1,
+   "act": [
+    "hold",
+    "KeyE",
+    1000
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.943
+   ],
+   "toolNdc": [
+    0,
+    -0.02,
+    0.944
+   ],
+   "tipScreen": [
+    1110,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -0.0,
+    -90,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.14,
+    0.411,
+    0.354
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 2,
+   "act": [
+    "hold",
+    "KeyK",
+    20
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.943
+   ],
+   "toolNdc": [
+    0,
+    -0.02,
+    0.944
+   ],
+   "tipScreen": [
+    1110,
+    198
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    -90,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.146,
+    0.411,
+    0.354
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 3,
+   "act": [
+    "key",
+    "Digit2"
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.943
+   ],
+   "toolNdc": [
+    0,
+    -0.02,
+    0.944
+   ],
+   "tipScreen": [
+    1110,
+    198
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    -90,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.146,
+    0.411,
+    0.354
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 4,
+   "act": [
+    "hold",
+    "KeyJ",
+    2020
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    0,
+    -0.01,
+    0.951
+   ],
+   "toolNdc": [
+    -0.01,
+    0.02,
+    0.95
+   ],
+   "tipScreen": [
+    1111,
+    199
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.135,
+    0.338,
+    -0.021
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 5,
+   "act": [
+    "key",
+    "Digit3"
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    0,
+    -0.01,
+    0.951
+   ],
+   "toolNdc": [
+    -0.01,
+    0.02,
+    0.95
+   ],
+   "tipScreen": [
+    1111,
+    199
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    90,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.135,
+    0.338,
+    -0.021
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 6,
+   "act": [
+    "hold",
+    "KeyK",
+    1260
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    0,
+    0.957
+   ],
+   "toolNdc": [
+    0.03,
+    -0.0,
+    0.957
+   ],
+   "tipScreen": [
+    1109,
+    198
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    -40.6,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.149,
+    0.068,
+    0.448
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 7,
+   "act": [
+    "key",
+    "Digit4"
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    0,
+    0.957
+   ],
+   "toolNdc": [
+    0.03,
+    -0.0,
+    0.957
+   ],
+   "tipScreen": [
+    1109,
+    198
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    -40.6,
+    -0.0,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.149,
+    0.068,
+    0.448
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 8,
+   "act": [
+    "hold",
+    "KeyJ",
+    160
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    -0.0,
+    0.957
+   ],
+   "toolNdc": [
+    0.03,
+    0,
+    0.957
+   ],
+   "tipScreen": [
+    1109,
+    199
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    -40.6,
+    17.2,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.148,
+    0.045,
+    0.406
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 9,
+   "act": [
+    "key",
+    "Digit6"
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    -0.0,
+    0.957
+   ],
+   "toolNdc": [
+    0.03,
+    0,
+    0.957
+   ],
+   "tipScreen": [
+    1109,
+    199
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    -40.6,
+    17.2,
+    2.8,
+    90
+   ],
+   "grip": 1.571,
+   "tipLocal": [
+    0.148,
+    0.045,
+    0.406
+   ],
+   "lift": -0.236,
+   "holding": [],
+   "view": "fpv"
+  },
+  {
+   "step": 10,
+   "act": [
+    "hold",
+    "KeyK",
+    580
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    -0.0,
+    0.957
+   ],
+   "toolNdc": [
+    0.03,
+    0,
+    0.957
+   ],
+   "tipScreen": [
+    1109,
+    199
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    -40.6,
+    17.2,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.148,
+    0.045,
+    0.406
+   ],
+   "lift": -0.236,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  },
+  {
+   "step": 11,
+   "act": [
+    "hold",
+    "KeyQ",
+    780
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    -0.0,
+    0.954
+   ],
+   "toolNdc": [
+    0.03,
+    0,
+    0.954
+   ],
+   "tipScreen": [
+    1108,
+    199
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    -40.6,
+    17.2,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.148,
+    0.24,
+    0.406
+   ],
+   "lift": -0.04,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  },
+  {
+   "step": 12,
+   "act": [
+    "key",
+    "Digit2"
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.01,
+    -0.0,
+    0.954
+   ],
+   "toolNdc": [
+    0.03,
+    0,
+    0.954
+   ],
+   "tipScreen": [
+    1108,
+    199
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    100,
+    -40.6,
+    17.2,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.148,
+    0.24,
+    0.406
+   ],
+   "lift": -0.04,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  },
+  {
+   "step": 13,
+   "act": [
+    "hold",
+    "KeyK",
+    2020
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    0.01,
+    0,
+    0.941
+   ],
+   "toolNdc": [
+    -0.02,
+    -0.01,
+    0.94
+   ],
+   "tipScreen": [
+    1112,
+    198
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    -100,
+    -40.6,
+    17.2,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.131,
+    0.768,
+    -0.16
+   ],
+   "lift": -0.04,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  },
+  {
+   "step": 14,
+   "act": [
+    "key",
+    "Digit3"
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    0.01,
+    0,
+    0.941
+   ],
+   "toolNdc": [
+    -0.02,
+    -0.01,
+    0.94
+   ],
+   "tipScreen": [
+    1112,
+    198
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    -100,
+    -40.6,
+    17.2,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.131,
+    0.768,
+    -0.16
+   ],
+   "lift": -0.04,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  },
+  {
+   "step": 15,
+   "act": [
+    "hold",
+    "KeyJ",
+    1280
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.938
+   ],
+   "toolNdc": [
+    0.01,
+    -0.02,
+    0.94
+   ],
+   "tipScreen": [
+    1110,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    -100,
+    91.7,
+    17.2,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.146,
+    0.581,
+    0.35
+   ],
+   "lift": -0.04,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  },
+  {
+   "step": 16,
+   "act": [
+    "key",
+    "Digit4"
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.938
+   ],
+   "toolNdc": [
+    0.01,
+    -0.02,
+    0.94
+   ],
+   "tipScreen": [
+    1110,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    -100,
+    91.7,
+    17.2,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.146,
+    0.581,
+    0.35
+   ],
+   "lift": -0.04,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  },
+  {
+   "step": 17,
+   "act": [
+    "hold",
+    "KeyK",
+    160
+   ],
+   "pip": {
+    "mode": "arm",
+    "vis": true,
+    "rect": [
+     951,
+     79,
+     319,
+     239
+    ],
+    "pick": 3
+   },
+   "cls": "is-on",
+   "overlap": [],
+   "tipNdc": [
+    -0.0,
+    0.01,
+    0.935
+   ],
+   "toolNdc": [
+    -0.0,
+    -0.03,
+    0.937
+   ],
+   "tipScreen": [
+    1110,
+    197
+   ],
+   "inPip": true,
+   "jointsDeg": [
+    -1.7,
+    -100,
+    91.7,
+    -0.0,
+    2.8,
+    29.8
+   ],
+   "grip": 0.521,
+   "tipLocal": [
+    0.146,
+    0.63,
+    0.344
+   ],
+   "lift": -0.04,
+   "holding": [
+    "Food waste bag / 06"
+   ],
+   "view": "fpv"
+  }
+ ],
+ "street": {
+  "pip": {
+   "mode": "arm",
+   "vis": true,
+   "rect": [
+    951,
+    79,
+    319,
+    239
+   ],
+   "pick": 7
+  },
+  "cls": "is-on",
+  "overlap": [],
+  "tipNdc": [
+   0,
+   0.02,
+   0.946
+  ],
+  "toolNdc": [
+   -0.0,
+   -0.05,
+   0.946
+  ],
+  "tipScreen": [
+   1111,
+   196
+  ],
+  "inPip": true,
+  "jointsDeg": [
+   -1.7,
+   -100,
+   91.7,
+   -0.0,
+   2.8,
+   29.8
+  ],
+  "grip": 0.521,
+  "tipLocal": [
+   0.146,
+   0.63,
+   0.344
+  ],
+  "lift": -0.04,
+  "holding": [
+   "Food waste bag / 06"
+  ],
+  "view": "fpv"
+ },
+ "view_arm": {
+  "pip": {
+   "mode": "arm",
+   "vis": false,
+   "rect": null,
+   "pick": 3
+  },
+  "cls": "",
+  "overlap": [],
+  "tipNdc": null,
+  "toolNdc": null,
+  "tipScreen": null,
+  "inPip": false,
+  "jointsDeg": [
+   -0.0,
+   -90,
+   90,
+   -0.0,
+   2.8,
+   90
+  ],
+  "grip": 1.571,
+  "tipLocal": [
+   0.14,
+   0.647,
+   0.354
+  ],
+  "lift": 0,
+  "holding": [],
+  "view": "arm"
+ },
+ "pip_off": {
+  "pip": {
+   "mode": "off",
+   "vis": false,
+   "rect": null,
+   "pick": 2
+  },
+  "cls": "",
+  "overlap": [],
+  "tipNdc": null,
+  "toolNdc": null,
+  "tipScreen": null,
+  "inPip": false,
+  "jointsDeg": [
+   -0.0,
+   -90,
+   90,
+   -0.0,
+   2.8,
+   90
+  ],
+  "grip": 1.571,
+  "tipLocal": [
+   0.14,
+   0.647,
+   0.354
+  ],
+  "lift": 0,
+  "holding": [],
+  "view": "fpv"
+ },
+ "vp_1000x880": {
+  "pip": {
+   "mode": "arm",
+   "vis": true,
+   "rect": [
+    630,
+    504,
+    360,
+    270
+   ],
+   "pick": 3
+  },
+  "cls": "is-on",
+  "overlap": [],
+  "tipNdc": [
+   -0.0,
+   0.01,
+   0.935
+  ],
+  "toolNdc": [
+   0,
+   -0.03,
+   0.937
+  ],
+  "tipScreen": [
+   810,
+   637
+  ],
+  "inPip": true,
+  "jointsDeg": [
+   -0.0,
+   -90,
+   90,
+   -0.0,
+   2.8,
+   90
+  ],
+  "grip": 1.571,
+  "tipLocal": [
+   0.14,
+   0.647,
+   0.354
+  ],
+  "lift": 0,
+  "holding": [],
+  "view": "fpv",
+  "dom": {
+   "views": [
+    383,
+    70,
+    617,
+    110
+   ],
+   "env": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "dock": [
+    14,
+    705,
+    564,
+    832
+   ],
+   "tele": [
+    700,
+    118,
+    986,
+    443
+   ],
+   "fpvTop": [
+    383,
+    124,
+    617,
+    150
+   ],
+   "fpvFoot": [
+    447,
+    162,
+    553,
+    174
+   ],
+   "bottom": [
+    0,
+    834,
+    1000,
+    880
+   ],
+   "armPip": [
+    630,
+    504,
+    990,
+    774
+   ]
+  }
+ },
+ "vp_1600x1000": {
+  "pip": {
+   "mode": "arm",
+   "vis": true,
+   "rect": [
+    1088,
+    186,
+    360,
+    270
+   ],
+   "pick": 2
+  },
+  "cls": "is-on",
+  "overlap": [],
+  "tipNdc": [
+   -0.0,
+   0.02,
+   0.938
+  ],
+  "toolNdc": [
+   0,
+   -0.05,
+   0.939
+  ],
+  "tipScreen": [
+   1268,
+   318
+  ],
+  "inPip": true,
+  "jointsDeg": [
+   -0.0,
+   -90,
+   90,
+   -0.0,
+   2.8,
+   90
+  ],
+  "grip": 1.571,
+  "tipLocal": [
+   0.14,
+   0.647,
+   0.354
+  ],
+  "lift": 0,
+  "holding": [],
+  "view": "fpv",
+  "dom": {
+   "views": [
+    38,
+    26,
+    297,
+    69
+   ],
+   "env": [
+    1456,
+    37,
+    1562,
+    59
+   ],
+   "dock": [
+    38,
+    813,
+    678,
+    940
+   ],
+   "tele": [
+    1220,
+    517,
+    1562,
+    940
+   ],
+   "fpvTop": [
+    497,
+    96,
+    1103,
+    124
+   ],
+   "fpvFoot": [
+    584,
+    134,
+    1016,
+    146
+   ],
+   "bottom": [
+    0,
+    954,
+    1600,
+    1000
+   ],
+   "armPip": [
+    1088,
+    186,
+    1448,
+    456
+   ]
+  }
+ }
+}

@@ -54,6 +54,7 @@ TEL_JS = r"""() => {
     lift: s.liftJoint.pos, liftMm: s.liftJoint.mm,
     sel: s.selected, selName: s.selectedJointName, grip: s.gripper,
     jointsDeg: (s.jointsDeg || []).map(v => +(+v).toFixed(1)),
+    tip: s.tipLocal ? {fwd: +(+s.tipLocal.z).toFixed(3), left: +(+s.tipLocal.x).toFixed(3), up: +(+s.tipLocal.y).toFixed(3)} : null,
     held: (s.holding || []).slice(), trash: s.trash, done: s.trashDone,
     item: {held: !!s.trashItem.held, binned: !!s.trashItem.binned, level: s.trashItem.level},
     odom: rt.odometer || 0, toast: s.toast || '', toastVisible: !!s.toastVisible,
@@ -233,6 +234,7 @@ TEL_JS_HONEST = r"""() => {
     lift: s.liftJoint.pos, liftMm: s.liftJoint.mm,
     sel: s.selected, selName: s.selectedJointName, grip: s.gripper,
     jointsDeg: (s.jointsDeg || []).map(v => +(+v).toFixed(1)),
+    tip: s.tipLocal ? {fwd: +(+s.tipLocal.z).toFixed(3), left: +(+s.tipLocal.x).toFixed(3), up: +(+s.tipLocal.y).toFixed(3)} : null,
     held: (s.holding || []).slice(), trash: !!s.trash, done: !!s.trashDone,
     item: {held: !!s.trashItem.held, binned: !!s.trashItem.binned, level: s.trashItem.level},
     toast: s.toast || '', toastVisible: !!s.toastVisible,
@@ -528,6 +530,9 @@ DETECT_JS = r"""(name) => {
           const g = p.group && p.group.position;
           if (!g || p.heldBy || p.disposed) break;
           obj = {name: String(p.name), x: +g.x, z: +g.z, floor: String(p.level || 'apt')};
+          // v6.1 model-arm: object centre height above the floor (proprioception
+          // / depth for the gripper reach target; no world pose is exposed).
+          try { obj.up = +(+g.y).toFixed(3); } catch (e) {}
           break;
         }
       }
@@ -880,6 +885,7 @@ class SimBackend(RobotBackend):
             "odom": odom, "lift": raw.get("lift"), "liftMm": raw.get("liftMm"),
             "sel": raw.get("sel"), "selName": raw.get("selName"), "grip": raw.get("grip"),
             "jointsDeg": raw.get("jointsDeg") or [], "held": raw.get("held") or [],
+            "tip": raw.get("tip"),
             "trash": bool(raw.get("trash")), "done": bool(raw.get("done")),
             "item": {"held": bool(item.get("held")), "binned": bool(item.get("binned")),
                      "level": self._level_map.get(str(item.get("level") or ""), level)},
@@ -945,7 +951,9 @@ class SimBackend(RobotBackend):
                 "dist": round(dist, 2), "bearingDeg": round(bearing, 1),
                 # R9.3: robot-frame relative vector (drift-immune) for the
                 # close-range visual servo in the supervisor
-                "fwd": round(fwd, 3), "left": round(left, 3)}
+                "fwd": round(fwd, 3), "left": round(left, 3),
+                # v6.1 model-arm: object centre height above the floor (m)
+                "up": round(float(det.get("up") or 0.0), 3)}
 
     def reset(self) -> bool:
         try:

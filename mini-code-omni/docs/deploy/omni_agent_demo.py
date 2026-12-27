@@ -92,6 +92,9 @@ def main():
         cmd.append("--headless")
     if no_viewer:
         cmd.append("--no-viewer")
+    if "--model-arm" in args:
+        # v6.1: 机械臂由模型自己用按键闭环操作（不给标定关节序列）
+        cmd.append("--model-arm")
 
     t0 = time.time()
     rc = subprocess.run(cmd, cwd=str(HERE)).returncode

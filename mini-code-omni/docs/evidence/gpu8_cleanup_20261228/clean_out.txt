@@ -1,0 +1,160 @@
+=== BEFORE 2026-12-28 03:40:42 CST
+Filesystem Size Used Avail Use% Mounted on
+/dev/sda2 439G 297G 120G 72% /
+/dev/nvme0n1 3.5T 1.2T 2.1T 36% /data
+--- containers
+qwen-vision10fps | vllm-sm89:0.33.0 | Up 2 days
+qwen-27b-sidecar | vllm-sm89:0.33.0 | Up 27 hours
+qwen38-27b-vl | vllm-sm89:0.33.0-uva7 | Exited (0) 2 days ago
+qwen-vision10fps-sidecar | vllm-sm89:0.33.0 | Exited (0) 4 days ago
+vllm-qwen38 | vllm-sm89:0.33.0 | Exited (0) 12 days ago
+maya-b | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-a | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-router | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+maya-glm53flash | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+qwen9007w4a16 | vllm-sm89:0.33.0 | Exited (0) 3 weeks ago
+dcgm-exporter | nvidia/dcgm-exporter:latest | Up 7 weeks
+node-exporter | prom/node-exporter:latest | Up 7 weeks
+--- images
+vllm-sm89:0.33.0-uva9 | 18.2GB
+vllm-sm89:0.33.0-uva8 | 18.2GB
+vllm-sm89:0.33.0-uva7 | 18.2GB
+vllm-sm89:0.33.0-uva6 | 18.2GB
+vllm-sm89:0.33.0-uva5 | 18.2GB
+vllm-sm89:0.33.0-uva4 | 18.2GB
+vllm-sm89:0.33.0-uva3 | 18.2GB
+vllm-sm89:0.33.0-uva2 | 18.2GB
+maya:1.1.93-cuda13-vision | 8.06GB
+maya:rollback-20261204-p8prod | 8.06GB
+lazymio/vllm-backport:latest-sm89 | 25.2GB
+vllm-sm89:0.33.0 | 18.2GB
+nvidia/dcgm-exporter:latest | 170MB
+prom/node-exporter:latest | 26MB
+ai_river:latest | 7.76GB
+cude-env:1.0.0 | 5.4GB
+nvidia/cuda:13.0.0-devel-ubuntu24.04 | 7.44GB
+docker.m.daocloud.io/nvidia/cuda:13.0.0-devel-ubuntu24.04 | 7.44GB
+nginx:1.25 | 188MB
+--- deploy dirs before
+3.7G	/data/models/deploy/qwen38-27b-vl
+34M	/data/models/deploy/Qwen3.8-Flash-Next-AWQ-INT4-server
+1.7G	/data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server
+664K	/data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server-cvec
+1.4M	/data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server-vision10fps
+=== STEP1 stop+rm our containers
+-- rm qwen-vision10fps
+Error response from daemon: cannot remove container "/qwen-vision10fps": could not kill: container b1072e3904ae PID 2682533 is zombie and can not be killed. Use the --init option when creating containers to run an init inside the container that forwards signals and reaps processes
+-- rm qwen-27b-sidecar
+qwen-27b-sidecar
+-- rm qwen38-27b-vl
+qwen38-27b-vl
+-- rm qwen-vision10fps-sidecar
+qwen-vision10fps-sidecar
+-- rm vllm-qwen38
+vllm-qwen38
+-- rm qwen9007w4a16
+qwen9007w4a16
+=== STEP2 rmi our images
+-- rmi vllm-sm89:0.33.0-uva9
+Untagged: vllm-sm89:0.33.0-uva9
+Deleted: sha256:98f84f0b9e50db4b6d3a8c7db119b6cbfdabddddcfc5c7e568fa8e58f23e7277
+Deleted: sha256:8448d5d46dadb2f513ee2f54bbd82ebd5b5048ec92b39a2dd130eda21ff5f2b3
+Deleted: sha256:2b454dd1ac37372394b4f5e04867907a60c39b89550a3c425c34b300f603791b
+Deleted: sha256:70e3834fee566f64e8ea65b6e874cfa46756f69eb761c33a37a230fe6783decd
+-- rmi vllm-sm89:0.33.0-uva8
+Untagged: vllm-sm89:0.33.0-uva8
+Deleted: sha256:8ec6f313b129c664026a4860e29563723a21e034d660649bb4c092502e1321d1
+Deleted: sha256:89fd25e72937aa682b1640b6edb3640492f87a0048a0e3918b051183043d9c55
+Deleted: sha256:5bb25bdf056e0831c232ef7c04b498bbcbcdd63df10c5862bd5facf054bc987d
+Deleted: sha256:10d06df827d0d526f814c527d3fd2c76e14bc4947ec4d8a46634d005469da73a
+-- rmi vllm-sm89:0.33.0-uva7
+Untagged: vllm-sm89:0.33.0-uva7
+Deleted: sha256:f3b7e667b9491fbbd0e20eb888ba720854d7387bee767be4ffba4cde08e821cb
+Deleted: sha256:3aed15e631ed76d2da4043cf67de154b3202f4551c1b9dad8d8f7bee986444b2
+Deleted: sha256:360fad2077ba8e3b0fc879942a58186d19badf902aeaa00e804160a0c40d5c1a
+Deleted: sha256:70372a75294f9e25c9b5d85c012ec0db69d5a9213b41d10f4799103bf68bf38a
+-- rmi vllm-sm89:0.33.0-uva6
+Untagged: vllm-sm89:0.33.0-uva6
+Deleted: sha256:8ccd1a2fade345dd760d7e4b834c64f03163354504587f6e5e5402ae20ed28a8
+Deleted: sha256:627e8a8a25ee47a96be6616fe105f743543c763e5601b2e1f42040bf0ad7360e
+Deleted: sha256:33e1af16502d5a12e228a4284776a82dee39d1c0faae6a065a54e95bf65e4302
+Deleted: sha256:a5f4680721890c1a9c8c443b266a78b3bd03381d5b4fc98b5c762a3297907e16
+-- rmi vllm-sm89:0.33.0-uva5
+Untagged: vllm-sm89:0.33.0-uva5
+Deleted: sha256:e1bb6a143bf724d527784492ff4042cba8085fbaa146ee2af1c9f9ad0a3b01e2
+Deleted: sha256:fd9b66467df80a5bbe243dffd84edcd7c705be22fa426ee9d018c6fac0df0026
+Deleted: sha256:6fbe4cf2e8c96f03174f77f648f6c75d4c949b50ca4cac1ed3d1a649cb21d695
+Deleted: sha256:cfcd6752032b9b31b03cf130e11b7479faeca634674441a399542fd60ce5cb5e
+-- rmi vllm-sm89:0.33.0-uva4
+Untagged: vllm-sm89:0.33.0-uva4
+Deleted: sha256:86a10d3b6a6c9516396823b88d0a2cb0f1c21517df55c3c5146c593408f55b55
+Deleted: sha256:65a98e02f24a8554f24a62af5c7c6b821455b894dd25f520723bb69faadb1524
+Deleted: sha256:57c6f3b630b7d21c8013704f17a5b5ab2e0b487266dd4de12daf07d51d1758f6
+Deleted: sha256:05c6c6bef7fe8cb1610e8484fbe1f016f5a335926f0debbe21a6955380407562
+-- rmi vllm-sm89:0.33.0-uva3
+Untagged: vllm-sm89:0.33.0-uva3
+Deleted: sha256:c46d8214dd3f18a047c6f00097a2e355516cb1b31d967097b8188005833eda0b
+Deleted: sha256:7535504a1978ee12026d76142419e1dab4fcbf43b3f03418486e1aaff42bf121
+Deleted: sha256:6e3ce0d289c5761b27ddf9606249937323020ff278479144a67f16b3a1992364
+Deleted: sha256:ad4409493c1e5e364d339ea6606922e52f0310672bfefdb0a25f7165fd8622f0
+-- rmi vllm-sm89:0.33.0-uva2
+Untagged: vllm-sm89:0.33.0-uva2
+Deleted: sha256:3a21d052e1809ecbd6d9439bf32deb8c75ec3037a9b29cb53df81d2fe12354d7
+Deleted: sha256:f512194aade0e027b1c23accb6cd92221ab519ef1817508377a7791326d01141
+Deleted: sha256:2619c41790534327e3854c968b6a764194fa7bccb9dc78009d124b64cf6cd2e6
+Deleted: sha256:255f30efb4343b8e0b0a52127482d113af4ef24ff59da0dce9d4e8ef56807ca7
+-- rmi vllm-sm89:0.33.0
+Error response from daemon: conflict: unable to remove repository reference "vllm-sm89:0.33.0" (must force) - container b1072e3904ae is using its referenced image 6ea17285e453
+=== STEP3 rm our deploy dirs
+-- rm -rf /data/models/deploy/qwen38-27b-vl
+removed /data/models/deploy/qwen38-27b-vl
+-- rm -rf /data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server-vision10fps
+removed /data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server-vision10fps
+-- rm -rf /data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server
+removed /data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server
+-- rm -rf /data/models/deploy/Qwen3.8-Flash-Next-AWQ-INT4-server
+removed /data/models/deploy/Qwen3.8-Flash-Next-AWQ-INT4-server
+=== STEP4 rm our /tmp files
+tmp removed=142 missing=0 (of 142)
+=== STEP5 misc ours
+removed /opt/download_qwen38_fp8.sh /qwen_run.sh.orig
+truncated /root/.bash_history
+=== AFTER 2026-12-28 03:40:54 CST
+--- containers
+qwen-vision10fps | vllm-sm89:0.33.0 | Up 2 days
+maya-b | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-a | maya:1.1.93-cuda13-vision | Exited (0) 3 weeks ago
+maya-router | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+maya-glm53flash | maya:1.1.93-cuda13-vision | Exited (0) 11 days ago
+dcgm-exporter | nvidia/dcgm-exporter:latest | Up 7 weeks
+node-exporter | prom/node-exporter:latest | Up 7 weeks
+--- images
+maya:1.1.93-cuda13-vision | 8.06GB
+maya:rollback-20261204-p8prod | 8.06GB
+lazymio/vllm-backport:latest-sm89 | 25.2GB
+vllm-sm89:0.33.0 | 18.2GB
+nvidia/dcgm-exporter:latest | 170MB
+prom/node-exporter:latest | 26MB
+ai_river:latest | 7.76GB
+cude-env:1.0.0 | 5.4GB
+nvidia/cuda:13.0.0-devel-ubuntu24.04 | 7.44GB
+docker.m.daocloud.io/nvidia/cuda:13.0.0-devel-ubuntu24.04 | 7.44GB
+nginx:1.25 | 188MB
+--- docker system df
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          9         4         57.45GB   57.25GB (99%)
+Containers      7         3         1.25GB    88.01MB (7%)
+Local Volumes   4         3         3.151GB   0B (0%)
+Build Cache     0         0         0B        0B
+--- deploy dirs after
+total 20
+drwxr-xr-x  3 root root  4096 Dec 28 03:40 .
+drwxr-xr-x 12 root root 12288 Dec  3 21:52 ..
+drwxrwxrwx  5 opt  opt   4096 Nov  8 05:06 Qwen3.8-Flash-Next-W4A16-AutoRound-server-cvec
+--- leftover our /tmp files (should be left=0)
+left=0
+--- df
+Filesystem Size Used Avail Use% Mounted on
+/dev/sda2 439G 297G 120G 72% /
+/dev/nvme0n1 3.5T 1.2T 2.1T 36% /data
+=== DONE

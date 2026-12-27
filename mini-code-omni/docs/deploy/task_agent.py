@@ -587,7 +587,10 @@ class TaskAgent:
                 if sk.get("name") == "pick":
                     hint = sup._skill_hint(tel or {}, pose)
                     if hint:
-                        lines.append("（手里已夹住垃圾袋：先把机械臂收好再走，照抄下面动作）")
+                        if getattr(sup, "model_arm", False):
+                            lines.append("（手里已夹住垃圾袋：先把机械臂收回搬运姿态再走——机械臂由你自己按键操作，按下面【收臂】简报收好）")
+                        else:
+                            lines.append("（手里已夹住垃圾袋：先把机械臂收好再走，照抄下面动作）")
                         lines.extend(hint)
             except Exception:
                 pass

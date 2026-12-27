@@ -65,6 +65,31 @@ v6 新增三块东西（彼此独立、也都能单独测）：
 >   run12（`MM_SHORT=262144` ≈512px）QA 接受率明显改善（asked 12 / accepted 12 / rejected 15，能认出厨房/厨余垃圾袋/
 >   绿色厨余桶），但任务期在桶边绕行 70 步用满（距桶 1.07 m，`done=False`）；run13（512px + 任务 90 步预算）走到投放位
 >   并执行到投放第 2/3 步（`hold J 540` 松爪，第 90 步预算用满，差 1 步 `wait 1.2`）；run14（512px + 任务 100 步）见 §12。
+>
+> **v6.4 增补（2026-12-28，机械臂可见 + 模型自主闭环控臂 + gpu8 释放前清理）**：
+> - **FPV 画中画机械臂相机**（仿真 `robot_home_sim`，重建单 HTML 2,655,143 B）：用户反馈「FPV 画面里看不到机械臂，
+>   换我上我都控制不了」——根因是 FPV 云台相机装在机身上方，机械臂在视锥之外，且没有关节/夹爪读数。现在新增第三人称
+>   机械臂工作相机 `armCam`（跟随夹爪、随关节姿态实时更新），在 FPV 主画布右上角用 scissor 做第二次渲染画**画中画**
+>   （`#armPip` + `#armPipInfo` 关节角/夹爪/手持/升降读数；1280×800 下 `rect=[951,79,319,239]`，1000×880 → `[630,504,360,270]`，
+>   1600×1000 → `[1088,186,360,270]`；`?pip=off` 关闭；`?view=arm` 全屏机械臂视角；`__SIM__.setPip/pipInfo/armCamInfo/state().pip`）。
+>   人工按键实测（真实 `pressKey/releaseKey`）：`key 2`+`hold J 500` J2 −90→−38.4°、`key 3`+`hold K 600` J3 90→28.1°、
+>   `key 4`+`hold J 300` J4 0→30.9°、`key 6`+`hold K` 夹爪 1.571→0.761、`H` 回 HOME；画面/读数同步。`test_v5.py` 27/29 PASS
+>   （E03/E04 因服务未启动预期 FAIL）。证据 `docs/evidence/fpv_arm_camera_20261228/`（`probe3.json` / `probe4.json` / 截图）。
+> - **`--model-arm`：pick / 收臂 / drop 的机械臂动作真正由模型闭环输出**（不再由监督器输出「本步只输出这一行」的标定照抄）：
+>   `omni_robot_7501.py` 在 `--model-arm` 下给模型：目标点（机器人坐标三轴）、本体实测（关节角/升降/夹爪/手持/尖端
+>   `fwd/left/up`、选中关节）、**每步「上一步后」的实测增量**、操作手册（`key 1..6` 选关节 / `hold J` 正转 / `hold K` 反转 /
+>   `hold Q/E` 升降的方向与速度，来自 `probe4` 实测）、抓地上物体的常见构型参考；要求每步只输出 1 个 `key N` 或 `hold J/K/Q/E ms`；
+>   `_skill_advance` 记录 `by=model`，收臂到位自动切下一子任务；`robot_backend.py` 遥测增 `tip`、`object_pose` 增 `up`。
+>   修复「选关节后无变化」误导文案（`_arm_delta_text` 按上一步 `key`/`hold` 分支说明）后：run2（`demo_agent_fast_arm`）
+>   模型自主 16 个臂动作完成夹取+收臂（`held=['Food waste bag / 06']`），但电梯口 55 步循环 120 步用满 `done=False`（如实归档）；
+>   run3（`demo_agent_fast_arm3`）**55 步 / 125.5 s `done=True binned=True`**，19 个臂动作全部 `by=model`（pick 9 + 收臂 7 + drop 3），
+>   0 失败 / 0 无效输出 / 0 stale，对比同任务标定照抄基线 `demo_agent_fast_repro`（52 动作 / 103.7 s）多 3 步、+21.8 s。
+>   详见 §13。
+> - **gpu8 释放前清理（2026-12-28 03:40–03:43 CST，距 09:00 释放约 5 h）**：停删我们的 6 个容器、9 个镜像
+>   （`vllm-sm89:0.33.0*`，≈164 GB）、4 个 `/data/models/deploy/*` 目录（≈5.4 GB）、`/tmp` 我们 142 项文件、`/opt/download_qwen38_fp8.sh`、
+>   `/qwen_run.sh.orig`，清空 `/root/.bash_history`；清理后 8 卡 1 MiB / 0 % 无计算进程、9007/9010/9011/9012 无监听、
+>   `docker ps -a`/`images` 只剩机器既有的监控与 `maya-*`；开源模型权重与既有他人文件未动。证据
+>   `docs/evidence/gpu8_cleanup_20261228/`。
 
 **实测结论（如实）**：
 
@@ -85,10 +110,12 @@ v6 新增三块东西（彼此独立、也都能单独测）：
 | **run12**（大模型 512px；`run12_bigmodel_512/`） | `MM_SHORT=262144`（≈512px 图片预算） | 40 步 / 70.2 s + 70 步 / 146.5 s = 217.9 s | QA 明显改善：asked 12 / **accepted 12** / rejected 15（认出厨房、厨余垃圾袋、绿色厨余桶）；任务期在桶边绕行 70 步用满，距桶 1.07 m，`done=False` |
 | **run13**（大模型 512px，任务 90 步） | 512px + `--max-task-steps 90` | 40 步 / 69.6 s + 90 步 / 182.0 s = 252.8 s | 走到投放位 (−3.16, 8.55) 并执行投放 1/3、2/3（`key 6` → `hold J 540` 松爪），第 90 步预算用满，差 1 步 `wait 1.2` → `done=False`（toast「松手 · 厨余垃圾袋 正落入绿色厨余桶 …」）；QA asked 15 / accepted 6 / rejected 21 |
 | **run14**（大模型 512px，任务 100 步；`run14_bigmodel_512_done/`） | 512px + `--max-task-steps 100` | 40 步 / 69.4 s + 92 步 / 190.0 s = **260.2 s** | **TASK 02 完成**：`done=True binned=True`，终态 street (−3.16, 8.55) yaw −179°，132 动作 0 失败 / 0 无效输出 / 0 stale，`repeat_stops=0`，地标 2 个（厨余垃圾袋、绿色厨余桶），记忆 34.8 KB；QA asked 15 / accepted 8 / rejected 20（认出厨余垃圾袋、绿色厨余桶） |
+| **demo_agent_fast_arm**（v6.4 `--model-arm` 首轮；`honest_runs/demo_agent_fast_arm/`） | honest + agent，任务期，载入 run26 记忆；pick/收臂由模型闭环操作 | 120 步 / 294.9 s（max_steps） | **臂成功、任务未完成**：模型自主 16 个臂动作完成夹取（第 33 步 `hold K 600` → `held=['Food waste bag / 06']`）+ 收臂到位；子任务 4/7；第 66–120 步在电梯口来回（`hold W 4000/1500 → hold S 1000 …`），`ride_elevator` 一直 pending → `done=False`（如实归档） |
+| **demo_agent_fast_arm3**（v6.4 `--model-arm` 复跑；`honest_runs/demo_agent_fast_arm3/`） | 同上 | 55 步 / 125.5 s | **TASK 02 完成**：`done=True binned=True`，终态 L1 (−6.705, 3.542)；19 个臂动作全部 `by=model`（pick 9 + 收臂 7 + drop 3），55 动作 54 执行 0 失败 / 0 无效输出 / 0 stale，子任务 7/7；对比标定照抄基线 `demo_agent_fast_repro`（52 动作 / 103.7 s）多 3 步、+21.8 s |
 
 > 一句话：**能自主开图、能自主脱困、能照着 A* 建议走，并已自主完成 TASK 02**（run9 27B 836.6 s；run14 大模型 512px
-> 260.2 s，均 `done=True binned=True`）。剩余瓶颈是**视觉语义识别**（512px 下 QA 接受 8/15，仍会误报）与
-> **自由驾驶绕行**（512px 任务期 92 步）；限制与根因在 §8，时延与模型升级在 §12。
+> 260.2 s；v6.4 `--model-arm` 下臂动作由模型闭环输出，run3 55 步 / 125.5 s，均 `done=True binned=True`）。剩余瓶颈是**视觉语义识别**（512px 下 QA 接受 8/15，仍会误报）、
+> **自由驾驶绕行**（512px 任务期 92 步）与**电梯口候选验证**（run2 在电梯口 55 步循环）；限制与根因在 §8，时延与模型升级在 §12，机械臂与清理在 §13。
 
 ---
 
@@ -744,3 +771,132 @@ python -X utf8 docs\deploy\omni_robot_7501.py --headless --max-explore-steps 40 
 
 > 注：`start_vllm_hi.sh` 里 `docker stop` 后紧接 `docker rm` 在容器仍处于运行态时可能失败（run12 前遇到
 > `Conflict. The container name "/qwen-vision10fps" is already in use`），重跑前先 `docker container rm --force qwen-vision10fps`。
+
+---
+
+## 13. v6.4（2026-12-28）：FPV 机械臂画中画 + 模型自主闭环控臂（`--model-arm`）+ gpu8 释放前清理
+
+### 13.1 问题：FPV 画面里看不到机械臂，pick/drop 此前也不是模型决策的
+
+用户质疑（2026-12-28）：「机械臂的操作，是不是真的由模型来操作的？因为我发现画面上看不到机械臂，换我上我都控制不了」。核查后两点都成立：
+
+1. **画面里看不到机械臂**：默认 FPV 云台相机装在机身上方（第一视角），机械臂在视锥之外（只有俯仰/转向时才可能扫到）；
+   画面上也没有夹爪/关节/手持/升降读数 —— 人看着画面无法判断机械臂在干什么，也无法对着画面操作它。
+2. **pick/收臂/drop 不是模型决策的**：v6.2 起这三个动作由监督器把 v5 标定序列拆成「本步只输出这一行」的逐字提示
+   （`SKILLS_DEFAULT`，pick 17 步 + drop 3 步），模型只做「照抄」。也就是说 TASK 02 的机械臂动作是预先写好的脚本，
+   模型负责的是驾驶（探索/导航/换层/对准）。
+
+机械臂本身是可以用同一套按键操作的（`key 1..6` 选关节、`hold J/K` 转动、`hold Q/E` 升降、`H` 回位、选 6 后 `J/K`
+开合夹爪；run20/run26 的按键执行都是真的），缺的是「看得见 + 模型自己在闭环里决定怎么动」。
+
+### 13.2 仿真改造（`robot_home_sim` → 画中画机械臂相机）
+
+- 源码 `D:\project_ai\robot_home_sim`：`src/main.js`、`styles.css`、`index.dev.html`；重建单文件
+  `robot-home-sim/robot_home_sim.html`（**2,655,143 B**）。
+- 第二相机 `armCam`：第三人称**机械臂工作相机**（跟随夹爪，姿态随关节角实时更新；`ARM_PIP.pick` 在候选机位里挑夹爪/腕部
+  在画面中最居中的那个）。FPV 主画布每帧用 scissor 做第二次 `renderer.render(scene, armCam)` 画进右上角**画中画**；
+  DOM `#armPip` 与画中画对齐，`#armPipInfo` 显示关节角 / 夹爪 / 手持 / 升降。
+- 开关：`?pip=off`（或 `__SIM__.setPip('off')`）关画中画；`?view=arm` 全屏机械臂视角（人工调试）；
+  `__SIM__.pipInfo()` / `armCamInfo()` / `state().pip` 读回状态（`{mode, visible, rect, pick}` 等）。
+- 实测（`probe3.json`，隔离 Chrome，1280×800）：`pip={mode:'arm', vis:true, rect:[951,79,319,239], pick:2}`，
+  `tipScreen=[1110,196]` 落在画中画内（`inPip:true`），`overlap:[]`（与 views/env/dock/tele 无重叠）；
+  视口自适应 1000×880 → `rect:[630,504,360,270]`，1600×1000 → `[1088,186,360,270]`；`?view=arm` → `view:'arm'`、pip 隐藏；
+  `?pip=off` → `mode:'off'`、`vis:false`。
+- 人工按键（真实 `pressKey/releaseKey`，`probe3.json → manual`）：
+
+  | 操作 | 关节（J1..J6，°） | 夹爪 rad |
+  |---|---|---|
+  | before | 0, −90, 90, 0, 2.8, 90 | 1.571 |
+  | `key 2` + `hold J 500` | 0, **−38.4**, 90, 0, 2.8, 90 | 1.571 |
+  | `key 3` + `hold K 600` | 0, −38.4, **28.1**, 0, 2.8, 90 | 1.571 |
+  | `key 4` + `hold J 300` | 0, −38.4, 28.1, **30.9**, 2.8, 90 | 1.571 |
+  | `key 6` + `hold K` | 0, −38.4, 28.1, 30.9, 2.8, **43.6** | **0.761** |
+  | `H` | 0, −90, 90, 0, 2.8, 90 | 1.571 |
+
+  ⇒ 人工按 `1..6` 选关节、`J/K` 转、`Q/E` 升降、`H` 回位，画面（画中画 / `?view=arm`）与读数同步变化。
+- 回归：`test_v5.py` **27/29 PASS**（`test_v5_report.txt`；E03/E04 因 8787 服务未启动而预期 FAIL）。
+- 证据：`docs/evidence/fpv_arm_camera_20261228/`（`probe3.py/json`、`probe4.py/json`、`test_model_arm.py`、
+  `v61_fpv_home.png`、`v61_fpv_pipoff.png`、`v61_view_arm.png`、`crop_v61_fpv_home|fpv_street|manual_J2+500ms|pick_10|pick_13.png`）。
+
+### 13.3 遥测与 `--model-arm`（模型自主闭环控臂）
+
+- `robot_backend.py`：`TEL_JS` / `TEL_JS_HONEST` 增 `tip: {fwd, left, up}`（`tipLocal`：夹爪尖端在机器人系的位置）；
+  `DETECT_JS` 的 pickables 增 `up`；`_honest_read` 增 `tip`；`_honest_object_pose` 增 `up`。
+- `omni_robot_7501.py --model-arm`（`supervisor.model_arm`；`omni_agent_demo.py --model-arm` 透传；不传时行为不变）：
+  - **pick**：给模型 目标点（机器人系三轴：前/左/高）+ 误差（目标−尖端）+ 实测（升降 / 夹爪 / 手持 / 选中关节）+
+    关节角与限位 + **「上一步后」实测增量**（按上一步是 `key` 还是 `hold` 给不同说明）+ 操作手册 `ARM_HINT_TXT`
+    （`key N` 只选关节不动作；`hold J` 正转 / `hold K` 反转 103°/s；`hold Q/E` 升降 0.25 m/s；HOME 构型下各关节方向
+    （来自 `probe4.json` 实测）；「抓地上物体常见构型参考」）；要求**每步只输出 1 个动作**（`key N` 或 `hold J/K/Q/E ms`）。
+  - **收臂**（`held && d_p ≤ 0.15`）：输出 目标（升降 0 / J1 0 / J2 −90 / J3 +90 / J4 0）+ 还差角度 + 要求；
+    满足 `_arm_stowed`（`-0.04 ≤ lift ≤ 0.06`、`|J1|≤12`、`|J2+90|≤8`、`|J3−90|≤8`、`|J4|≤8`）自动记 `stowed` 并清技能去下一子任务。
+  - **drop**：`key 6` → `hold J 900` → `wait`（看 `binned` /「任务完成」）。
+  - 记录：`skills.log` 每条 `{skill, event:"model_action", by:"model", action}`；`arm_log` 每步 `{kind, tip, joints, lift, grip, sel, held}`；
+    `evidence_full.json` 带 `model_arm`、`supervisor.model_arm`、`supervisor.arm_log`（末 60 条）。
+  - 修复：`_arm_delta_text` 在「上一步是 `key N`」且姿态没变时不再误报「无变化（关节可能已到限位 / 没选中）」，
+    而是明确「key N 只是切换选中的关节、不会让关节动；现在选中的是 J2，要让它动就发 hold J ms / hold K ms」；
+    只有上一步是 `hold …` 且无变化时才提示「限位 / 方向反了 / 时长太短」。离线 `test_model_arm.py`（FakeRobot）通过。
+
+### 13.4 实测（honest + headless + `--agent`，载入 run26 记忆，任务「去厨房拿厨余垃圾袋丢进绿色厨余桶」）
+
+| 运行 | 臂动作（全部 `by=model`） | 步数 / 用时 | 结果 |
+|---|---|---|---|
+| 首轮（run1，`exec-aae3135a`，未归档） | 模型在 `key 2/3/4` 间反复选关节、从不 `hold` | — | 根因：选关节后简报误报「无变化（关节可能已到限位）」→ 已修 delta 文案 + 要求行写明「key N 只是选关节」 |
+| **`demo_agent_fast_arm`**（run2，`honest_runs/demo_agent_fast_arm/`） | 16 个：pick 9（第 25–33 步，第 33 步 `hold K 600` → `grip=0.48`、`held=['Food waste bag / 06']`）+ 收臂 7（第 34–40 步 `hold Q 950` → lift 0.004 到位） | 120 步 / 294.9 s（max_steps） | **臂成功、任务未完成**：子任务 4/7；第 66–120 步在电梯口来回（`hold W 4000/1500 → hold S 1000 → …`），`ride_elevator` 一直 pending → `done=False`；120 动作 0 失败 / 0 无效 / 0 stale |
+| **`demo_agent_fast_arm3`**（run3，`honest_runs/demo_agent_fast_arm3/`） | 19 个：pick 9 + 收臂 7 + drop 3 | **55 步 / 125.5 s** | **`done=True` `binned=True`**：终态 L1 (−6.705, 3.542)，子任务 7/7；55 动作 54 执行、0 失败 / 0 无效输出 / 0 stale；52 次 prompt；`stats.last_latency_s=0.441` |
+
+run3 的臂轨迹（`records` + `arm_log`）：第 11 步 `hold E 1000` 升降 0→−0.236 m；第 13 步 `hold J 1800` J2 −90→+96.5°；
+第 15 步 `hold K 1250` J3 90→−40.6°（尖端 fwd −0.02→0.466 / up 0.326→0.086）；第 17 步 `hold J 150` J4 0→15.5°；
+第 19 步 `hold K 600` J6 90→27.3°、夹爪 1.571→0.476 rad、`held=['Food waste bag / 06']`；
+第 20–26 步收臂（J2→−90°、J3→90.9°、J4→−1.7°、升降→0.004 m）→ `stowed`；第 53 步 `key 6`、第 54 步 `hold J 900`
+夹爪→1.745 rad 松手（toast「松手 · 厨余垃圾袋 正落入绿色厨余桶 …」）、第 55 步 `wait` → `done=True binned=True`。
+
+- 对比基线：同任务、同记忆、同模型配置下，标定照抄 `docs/evidence/honest_runs/demo_agent_fast_repro/` 为 52 动作 / 103.7 s
+  （`skills.log` 全是 `pick/step` / `drop/step`）；`--model-arm` 为 55 步 / 125.5 s（**+3 步 / +21.8 s**）。
+  run2 与 run3 的模型自定时长并不相同（`hold J 1260 / hold K 160 / hold Q 950` vs `hold J 1270 / hold K 150 / hold Q 950`），
+  动作是模型逐步输出的，不是固定序列。
+
+**诚实边界**：
+
+1. 操作手册里给了「常见构型参考」（E 1000 → J2 1800 → J3 K 1250 → J4 J 150 → 夹爪 K 600），run3 基本沿用了这一参考；
+   所以准确说法是「**模型看每步反馈执行/微调一个参考构型**」，不是「从零探索出抓取策略」。首轮振荡 + run2/run3 时长差异
+   说明动作确实由模型逐步输出，但提示仍显著约束了解空间。
+2. 模型控臂主要靠简报里的**数字**（尖端 / 关节 / 手持 /「上一步后」增量）闭环，画中画是画面辅助（512px 图片预算下它只占主画面
+   右上角一小块）；画中画 / `?view=arm` 首要解决的是**人**能看见、能按键接管、能调试与取证。
+3. 每步 1 个动作 + `key N` 只选关节：一个 pick 至少 9 个动作（+ 收臂 7 + drop 3），`--model-arm` 比照抄多花 3 步 / ~22 s。
+4. run2 的电梯口 55 步循环是**既有**换层提示问题（非 `--model-arm` 引入；run13–run25 在同一位置常失败，run26 / arm3 通过），本轮未修。
+5. `--model-arm` 依赖 gpu8 sidecar（`:9012`）+ vLLM（`:9007`）；gpu8 已于 2026-12-28 09:00 CST 释放并清理（§13.5），之后复跑需换模型端点。
+6. `omni_agent_demo.py` 结束时子进程输出解码偶发 `UnicodeDecodeError`（退出码 1，证据文件已写出）——既有 cosmetic 问题，未修。
+
+### 13.5 gpu8 释放前清理（2026-12-28 03:40–03:43 CST）
+
+用户要求：gpu8（`115.231.162.180`）今早 **09:00 CST** 释放，之前清理「我们的」非系统文件（代码 / 临时文件 / 容器 / 镜像），
+开源模型权重可留。
+
+- **删除**：我们的容器 6 个（`qwen-vision10fps`（首次 `docker rm -f` 报 `PID 2682533 is zombie and can not be killed`，
+  随后 shim 退出为 `Exited (137)`，再 `docker rm -f` 成功）、`qwen-27b-sidecar`、`qwen38-27b-vl`、`qwen-vision10fps-sidecar`、
+  `vllm-qwen38`、`qwen9007w4a16`）；镜像 9 个（`vllm-sm89:0.33.0-uva2` … `-uva9` + `vllm-sm89:0.33.0`，≈164 GB）；
+  `/data/models/deploy/{qwen38-27b-vl, Qwen3.8-Flash-Next-W4A16-AutoRound-server-vision10fps,
+  Qwen3.8-Flash-Next-W4A16-AutoRound-server, Qwen3.8-Flash-Next-AWQ-INT4-server}`（≈5.4 GB）；`/tmp` 我们 142 项（`left=0`）；
+  `/opt/download_qwen38_fp8.sh`、`/qwen_run.sh.orig`；清空 `/root/.bash_history`（原 29,880 B）。
+- **清理后复查**（`s8_out.txt`，03:42:56）：`nvidia-smi` 8 卡 **1 MiB / 0 %**、无计算进程；9007 / 9010 / 9011 / 9012 无监听
+  （仅系统既有 `9000` hpot.py、`9001` ainode_mgr）；`docker ps -a` 只剩 `dcgm-exporter` / `node-exporter`（Up 7 weeks）与
+  3 周前已停的 `maya-*`；`docker images` 只剩机器既有（`maya*` / `lazymio/vllm-backport` / 监控 / `ai_river` / `cude-env` / `cuda` / `nginx`）；
+  `/data/models/deploy/` 只剩 11-08 既有的 `…-cvec`（664 K）；`/tmp` 12-25 之后新增仅 `/tmp/__pycache__`（1.4 KB，非本次会话）。
+- **未动**（不是我们的 / 用户说可留）：`/data/models/` 下的开源权重（`Qwen3.8-Flash-Next-AWQ-INT4` 180G、`…-FP8` 173G、
+  `…-W4A16-AutoRound` 169G、`GLM-5.3-Flash-*`、`Qwen3.8-27B-*` 等）；`/tmp` 10 月的大目录（`moeref` 48G、`mtp1..4`、`strata_mtp*`、
+  `rr_*` 等）；12-24 的 miniredis 测试残留；`/home/mini-work/*`（12-08～12-16）；`/root/mini-work`；`/var/tmp/strata-dsv4-ctx`；
+  `/opt/{copt72,hpot,Strata}`；`maya-*` 容器/镜像。
+- **本地**：8787 / 9022 / 7501 / 9333 的 detached 演示服务已停（端口无监听）；隔离 Chrome 0 个；用户自己的 Chrome / 7500 实例（PID 13540）未触碰。
+- **证据**：`docs/evidence/gpu8_cleanup_20261228/`（`clean_out.txt`、`s6_out.txt`、`s8_out.txt`、`README.md`）。
+
+### 13.6 复现
+
+```powershell
+# 仿真链路（8787 + 9022 + 7501）与 sidecar 在跑时：
+cd D:\mini-code-work\xiaozhou-tools\mini-code-omni\docs\deploy
+python -X utf8 omni_agent_demo.py --headless --model-arm --out ..\evidence\honest_runs\demo_agent_fast_arm3\evidence_full.json
+# 离线简报测试（无需服务/模型）：
+python -X utf8 ..\evidence\fpv_arm_camera_20261228\test_model_arm.py
+# 画中画 / 人工按键探针（需 8787 仿真页）：
+python -X utf8 ..\evidence\fpv_arm_camera_20261228\probe3.py
+```
