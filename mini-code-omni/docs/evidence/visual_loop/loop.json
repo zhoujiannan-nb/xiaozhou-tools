@@ -1,0 +1,7148 @@
+{
+  "generated_at": "2026-12-26 15:11:16",
+  "sidecar": "ws://115.231.162.180:9012",
+  "frames": "D:\\mini_code_work\\worker-project_ai\\_work_20261226_vloop\\frames",
+  "runs": [
+    {
+      "config": {
+        "name": "baseline",
+        "fps": 8.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-9c7afd-0",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1574.3,
+          "latency_s": 0.539,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 284.8,
+          "latency_s": 0.487,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 512.1,
+          "latency_s": 0.453,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1804.2,
+          "latency_s": 0.465,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1788.1,
+          "latency_s": 0.487,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1739.2,
+          "latency_s": 0.476,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 491.9,
+          "latency_s": 0.529,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 369.0,
+          "latency_s": 0.515,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269076.5225039,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.128,
+        0.128,
+        0.131,
+        0.121,
+        0.13,
+        0.126,
+        0.124,
+        0.121
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 109,
+        "frame_bytes": 15280771,
+        "last_latency_s": 0.529,
+        "last_prompt_tokens": 2367,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.128,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "37525d47e0b6",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.539,
+          "wait_s": 0.0,
+          "gen_s": 0.674,
+          "select_s": 0.001,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269076.722,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269079.1938806,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1574.1
+          },
+          "ack_s": 1.581,
+          "cycle_s": 2.256,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "c5667db4b168",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.487,
+          "wait_s": 0.256,
+          "gen_s": 0.623,
+          "select_s": 0.0,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269079.224,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269080.364135,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 284.6
+          },
+          "ack_s": 0.307,
+          "cycle_s": 1.186,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "7dfa3b29ce84",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.453,
+          "wait_s": 0.279,
+          "gen_s": 0.593,
+          "select_s": 0.0,
+          "prompt_tokens": 2331,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269080.496,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269081.77057,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 511.9
+          },
+          "ack_s": 0.519,
+          "cycle_s": 1.391,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "829147a48b53",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.465,
+          "wait_s": 0.203,
+          "gen_s": 0.593,
+          "select_s": 0.0,
+          "prompt_tokens": 2346,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269081.874,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269084.3778439,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1804.1
+          },
+          "ack_s": 1.827,
+          "cycle_s": 2.623,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "1813b4d3cc8c",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.487,
+          "wait_s": 0.316,
+          "gen_s": 0.623,
+          "select_s": 0.0,
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269084.508,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269087.128107,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1787.9
+          },
+          "ack_s": 1.795,
+          "cycle_s": 2.735,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "63297f07fa5d",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.476,
+          "wait_s": 0.212,
+          "gen_s": 0.609,
+          "select_s": 0.0,
+          "prompt_tokens": 2372,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269087.162,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269089.6951802,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1739.0
+          },
+          "ack_s": 1.746,
+          "cycle_s": 2.567,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "00f5559f1b96",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.529,
+          "wait_s": 0.254,
+          "gen_s": 0.663,
+          "select_s": 0.0,
+          "prompt_tokens": 2367,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269089.768,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269091.1099172,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 491.7
+          },
+          "ack_s": 0.499,
+          "cycle_s": 1.415,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 16.057,
+      "repeat": 0,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.674,
+          "ack_s": 1.581,
+          "cycle_s": 2.256,
+          "latency_s": 0.539,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1574.1
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.256,
+          "gen_s": 0.623,
+          "ack_s": 0.307,
+          "cycle_s": 1.186,
+          "latency_s": 0.487,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 284.6
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.279,
+          "gen_s": 0.593,
+          "ack_s": 0.519,
+          "cycle_s": 1.391,
+          "latency_s": 0.453,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 511.9
+          },
+          "prompt_tokens": 2331,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.203,
+          "gen_s": 0.593,
+          "ack_s": 1.827,
+          "cycle_s": 2.623,
+          "latency_s": 0.465,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1804.1
+          },
+          "prompt_tokens": 2346,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.316,
+          "gen_s": 0.623,
+          "ack_s": 1.795,
+          "cycle_s": 2.735,
+          "latency_s": 0.487,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1787.9
+          },
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.212,
+          "gen_s": 0.609,
+          "ack_s": 1.746,
+          "cycle_s": 2.567,
+          "latency_s": 0.476,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1739.0
+          },
+          "prompt_tokens": 2372,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.254,
+          "gen_s": 0.663,
+          "ack_s": 0.499,
+          "cycle_s": 1.415,
+          "latency_s": 0.529,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 491.7
+          },
+          "prompt_tokens": 2367,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 2.025,
+        "cycle_median_s": 2.256,
+        "wait_mean_s": 0.217,
+        "gen_mean_s": 0.625,
+        "ack_mean_s": 1.182,
+        "model_latency_mean_s": 0.491,
+        "gen_overhead_mean_s": 0.135
+      }
+    },
+    {
+      "config": {
+        "name": "fps2",
+        "fps": 2.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-0c03bc-1",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1564.2,
+          "latency_s": 0.47,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 284.0,
+          "latency_s": 0.484,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 522.3,
+          "latency_s": 0.453,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1795.6,
+          "latency_s": 0.488,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1782.4,
+          "latency_s": 0.499,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1734.5,
+          "latency_s": 0.472,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 495.4,
+          "latency_s": 0.458,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 368.8,
+          "latency_s": 0.441,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269092.580779,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.121,
+        0.125,
+        0.133,
+        0.122,
+        0.134,
+        0.133,
+        0.13,
+        0.132
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 30,
+        "frame_bytes": 4214635,
+        "last_latency_s": 0.458,
+        "last_prompt_tokens": 2368,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.141,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "c6c656b6dfa9",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.47,
+          "wait_s": 0.0,
+          "gen_s": 0.601,
+          "select_s": 0.0,
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269092.618,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269095.153781,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1564.0
+          },
+          "ack_s": 1.574,
+          "cycle_s": 2.175,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "bb3083f8030c",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.484,
+          "wait_s": 0.228,
+          "gen_s": 0.62,
+          "select_s": 0.001,
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269095.184,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269096.2957585,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 283.8
+          },
+          "ack_s": 0.294,
+          "cycle_s": 1.142,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "8da2696b8e20",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.453,
+          "wait_s": 0.578,
+          "gen_s": 0.596,
+          "select_s": 0.0,
+          "prompt_tokens": 2332,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269096.732,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269098.0016258,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 522.1
+          },
+          "ack_s": 0.532,
+          "cycle_s": 1.706,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "1f4708a49586",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.488,
+          "wait_s": 0.414,
+          "gen_s": 0.62,
+          "select_s": 0.0,
+          "prompt_tokens": 2347,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269098.273,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269100.8418934,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1795.4
+          },
+          "ack_s": 1.805,
+          "cycle_s": 2.84,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "e49855d10675",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.499,
+          "wait_s": 0.11,
+          "gen_s": 0.643,
+          "select_s": 0.0,
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269100.843,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269103.3870904,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1782.2
+          },
+          "ack_s": 1.792,
+          "cycle_s": 2.545,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "3e65e85b5cc8",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.472,
+          "wait_s": 0.189,
+          "gen_s": 0.616,
+          "select_s": 0.0,
+          "prompt_tokens": 2373,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269103.402,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269105.9363623,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1734.3
+          },
+          "ack_s": 1.745,
+          "cycle_s": 2.549,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "bb673b3fccb0",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.458,
+          "wait_s": 0.153,
+          "gen_s": 0.599,
+          "select_s": 0.001,
+          "prompt_tokens": 2368,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269105.968,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269107.1940942,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 495.1
+          },
+          "ack_s": 0.505,
+          "cycle_s": 1.258,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 16.282,
+      "repeat": 0,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.601,
+          "ack_s": 1.574,
+          "cycle_s": 2.175,
+          "latency_s": 0.47,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1564.0
+          },
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.228,
+          "gen_s": 0.62,
+          "ack_s": 0.294,
+          "cycle_s": 1.142,
+          "latency_s": 0.484,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 283.8
+          },
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.578,
+          "gen_s": 0.596,
+          "ack_s": 0.532,
+          "cycle_s": 1.706,
+          "latency_s": 0.453,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 522.1
+          },
+          "prompt_tokens": 2332,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.414,
+          "gen_s": 0.62,
+          "ack_s": 1.805,
+          "cycle_s": 2.84,
+          "latency_s": 0.488,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1795.4
+          },
+          "prompt_tokens": 2347,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.11,
+          "gen_s": 0.643,
+          "ack_s": 1.792,
+          "cycle_s": 2.545,
+          "latency_s": 0.499,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1782.2
+          },
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.189,
+          "gen_s": 0.616,
+          "ack_s": 1.745,
+          "cycle_s": 2.549,
+          "latency_s": 0.472,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1734.3
+          },
+          "prompt_tokens": 2373,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.153,
+          "gen_s": 0.599,
+          "ack_s": 0.505,
+          "cycle_s": 1.258,
+          "latency_s": 0.458,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 495.1
+          },
+          "prompt_tokens": 2368,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 2.031,
+        "cycle_median_s": 2.175,
+        "wait_mean_s": 0.239,
+        "gen_mean_s": 0.614,
+        "ack_mean_s": 1.178,
+        "model_latency_mean_s": 0.475,
+        "gen_overhead_mean_s": 0.139
+      }
+    },
+    {
+      "config": {
+        "name": "fps15",
+        "fps": 15.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-5a205f-2",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1568.4,
+          "latency_s": 0.475,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 280.5,
+          "latency_s": 0.478,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 523.6,
+          "latency_s": 0.463,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1795.8,
+          "latency_s": 0.467,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1781.2,
+          "latency_s": 0.476,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1743.1,
+          "latency_s": 0.479,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 483.5,
+          "latency_s": 0.466,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 365.5,
+          "latency_s": 0.445,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269108.8637514,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.129,
+        0.126,
+        0.125,
+        0.123,
+        0.124,
+        0.13,
+        0.132,
+        0.131
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 183,
+        "frame_bytes": 25635180,
+        "last_latency_s": 0.466,
+        "last_prompt_tokens": 2369,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.139,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "5619ee87c864",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.475,
+          "wait_s": 0.0,
+          "gen_s": 0.628,
+          "select_s": 0.0,
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269109.06,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269111.460654,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1568.2
+          },
+          "ack_s": 1.577,
+          "cycle_s": 2.205,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "a7e03506f4ec",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.478,
+          "wait_s": 0.19,
+          "gen_s": 0.612,
+          "select_s": 0.0,
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269111.476,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269112.5514739,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 280.4
+          },
+          "ack_s": 0.304,
+          "cycle_s": 1.106,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "64bc3149edea",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.463,
+          "wait_s": 0.184,
+          "gen_s": 0.604,
+          "select_s": 0.0,
+          "prompt_tokens": 2333,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269112.629,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269113.8863678,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 523.4
+          },
+          "ack_s": 0.532,
+          "cycle_s": 1.319,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "eff819ccbd97",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.467,
+          "wait_s": 0.204,
+          "gen_s": 0.599,
+          "select_s": 0.001,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269113.981,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269116.493409,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1795.6
+          },
+          "ack_s": 1.809,
+          "cycle_s": 2.612,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "ca4904159d9d",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.476,
+          "wait_s": 0.215,
+          "gen_s": 0.614,
+          "select_s": 0.0,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269116.555,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269119.1169481,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1780.9
+          },
+          "ack_s": 1.789,
+          "cycle_s": 2.618,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "5752f6e1c963",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.479,
+          "wait_s": 0.194,
+          "gen_s": 0.617,
+          "select_s": 0.0,
+          "prompt_tokens": 2374,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269119.167,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269121.6790864,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1742.9
+          },
+          "ack_s": 1.751,
+          "cycle_s": 2.562,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "4b9fa0c09e28",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.466,
+          "wait_s": 0.168,
+          "gen_s": 0.612,
+          "select_s": 0.0,
+          "prompt_tokens": 2369,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269121.688,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269122.9504614,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 483.2
+          },
+          "ack_s": 0.491,
+          "cycle_s": 1.272,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 15.53,
+      "repeat": 0,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.628,
+          "ack_s": 1.577,
+          "cycle_s": 2.205,
+          "latency_s": 0.475,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1568.2
+          },
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.19,
+          "gen_s": 0.612,
+          "ack_s": 0.304,
+          "cycle_s": 1.106,
+          "latency_s": 0.478,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 280.4
+          },
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.184,
+          "gen_s": 0.604,
+          "ack_s": 0.532,
+          "cycle_s": 1.319,
+          "latency_s": 0.463,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 523.4
+          },
+          "prompt_tokens": 2333,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.204,
+          "gen_s": 0.599,
+          "ack_s": 1.809,
+          "cycle_s": 2.612,
+          "latency_s": 0.467,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1795.6
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.215,
+          "gen_s": 0.614,
+          "ack_s": 1.789,
+          "cycle_s": 2.618,
+          "latency_s": 0.476,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1780.9
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.194,
+          "gen_s": 0.617,
+          "ack_s": 1.751,
+          "cycle_s": 2.562,
+          "latency_s": 0.479,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1742.9
+          },
+          "prompt_tokens": 2374,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.168,
+          "gen_s": 0.612,
+          "ack_s": 0.491,
+          "cycle_s": 1.272,
+          "latency_s": 0.466,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 483.2
+          },
+          "prompt_tokens": 2369,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 1.956,
+        "cycle_median_s": 2.205,
+        "wait_mean_s": 0.165,
+        "gen_mean_s": 0.612,
+        "ack_mean_s": 1.179,
+        "model_latency_mean_s": 0.472,
+        "gen_overhead_mean_s": 0.14
+      }
+    },
+    {
+      "config": {
+        "name": "ctx_push",
+        "fps": 8.0,
+        "context_delay_s": 0.0,
+        "context_mode": "push",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-ef47ab-3",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1564.3,
+          "latency_s": 0.458,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 281.1,
+          "latency_s": 0.466,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 520.7,
+          "latency_s": 0.452,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1797.8,
+          "latency_s": 0.461,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1783.8,
+          "latency_s": 0.474,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1730.7,
+          "latency_s": 0.494,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 492.4,
+          "latency_s": 0.483,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 366.0,
+          "latency_s": 0.454,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269124.394935,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 101,
+        "frame_bytes": 14134267,
+        "last_latency_s": 0.483,
+        "last_prompt_tokens": 2367,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.007,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "ad37f27c96a3",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.458,
+          "wait_s": 0.0,
+          "gen_s": 0.466,
+          "select_s": 0.0,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269124.561,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269126.814696,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1563.8
+          },
+          "ack_s": 1.582,
+          "cycle_s": 2.048,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "7eef6cea81e0",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.466,
+          "wait_s": 0.275,
+          "gen_s": 0.48,
+          "select_s": 0.0,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269126.937,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269127.8688486,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 280.9
+          },
+          "ack_s": 0.289,
+          "cycle_s": 1.044,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "b3cb42177642",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.452,
+          "wait_s": 0.246,
+          "gen_s": 0.46,
+          "select_s": 0.0,
+          "prompt_tokens": 2331,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269127.93,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269129.1029649,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 520.5
+          },
+          "ack_s": 0.528,
+          "cycle_s": 1.235,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "ad745cd28ba6",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.461,
+          "wait_s": 0.316,
+          "gen_s": 0.469,
+          "select_s": 0.0,
+          "prompt_tokens": 2346,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269129.201,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269131.6943827,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1797.7
+          },
+          "ack_s": 1.821,
+          "cycle_s": 2.607,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "d9a3f566adde",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.474,
+          "wait_s": 0.252,
+          "gen_s": 0.501,
+          "select_s": 0.0,
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269131.831,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269134.2551117,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1783.6
+          },
+          "ack_s": 1.791,
+          "cycle_s": 2.545,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "f3c12a5b0ee9",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.494,
+          "wait_s": 0.232,
+          "gen_s": 0.509,
+          "select_s": 0.0,
+          "prompt_tokens": 2372,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269134.331,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269136.734065,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1730.4
+          },
+          "ack_s": 1.738,
+          "cycle_s": 2.479,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "fb1baa9e848e",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.483,
+          "wait_s": 0.182,
+          "gen_s": 0.491,
+          "select_s": 0.0,
+          "prompt_tokens": 2367,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269136.796,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269137.9068956,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 492.2
+          },
+          "ack_s": 0.5,
+          "cycle_s": 1.173,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 14.757,
+      "repeat": 0,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.466,
+          "ack_s": 1.582,
+          "cycle_s": 2.048,
+          "latency_s": 0.458,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1563.8
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.275,
+          "gen_s": 0.48,
+          "ack_s": 0.289,
+          "cycle_s": 1.044,
+          "latency_s": 0.466,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 280.9
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.246,
+          "gen_s": 0.46,
+          "ack_s": 0.528,
+          "cycle_s": 1.235,
+          "latency_s": 0.452,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 520.5
+          },
+          "prompt_tokens": 2331,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.316,
+          "gen_s": 0.469,
+          "ack_s": 1.821,
+          "cycle_s": 2.607,
+          "latency_s": 0.461,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1797.7
+          },
+          "prompt_tokens": 2346,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.252,
+          "gen_s": 0.501,
+          "ack_s": 1.791,
+          "cycle_s": 2.545,
+          "latency_s": 0.474,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1783.6
+          },
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.232,
+          "gen_s": 0.509,
+          "ack_s": 1.738,
+          "cycle_s": 2.479,
+          "latency_s": 0.494,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1730.4
+          },
+          "prompt_tokens": 2372,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.182,
+          "gen_s": 0.491,
+          "ack_s": 0.5,
+          "cycle_s": 1.173,
+          "latency_s": 0.483,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 492.2
+          },
+          "prompt_tokens": 2367,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 1.876,
+        "cycle_median_s": 2.048,
+        "wait_mean_s": 0.215,
+        "gen_mean_s": 0.482,
+        "ack_mean_s": 1.178,
+        "model_latency_mean_s": 0.47,
+        "gen_overhead_mean_s": 0.013
+      }
+    },
+    {
+      "config": {
+        "name": "hist1",
+        "fps": 8.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 1,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-c02dd2-4",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1562.8,
+          "latency_s": 0.464,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 280.9,
+          "latency_s": 0.527,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "exec_ms": 32.8,
+          "latency_s": 0.538,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1793.7,
+          "latency_s": 0.527,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "exec_ms": 1736.9,
+          "latency_s": 0.54,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1736.7,
+          "latency_s": 0.552,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 481.6,
+          "latency_s": 0.606,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 361.9,
+          "latency_s": 0.579,
+          "window_tokens": 512,
+          "history_frames": 1
+        }
+      ],
+      "t0": 1798269139.1531496,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 1,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.122,
+        0.122,
+        0.127,
+        0.129,
+        0.124,
+        0.122,
+        0.124,
+        0.129
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 112,
+        "frame_bytes": 15711550,
+        "last_latency_s": 0.606,
+        "last_prompt_tokens": 2747,
+        "last_multimodal_tokens": 720,
+        "last_completion_tokens": 7,
+        "last_history_frames": 1,
+        "last_history_tokens": 64,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.136,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 1
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "31027c55a668",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.464,
+          "wait_s": 0.0,
+          "gen_s": 0.593,
+          "select_s": 0.0,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269139.324,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269141.7117918,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1562.6
+          },
+          "ack_s": 1.602,
+          "cycle_s": 2.195,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "1ff572b2d58e",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.527,
+          "wait_s": 0.342,
+          "gen_s": 0.707,
+          "select_s": 0.001,
+          "prompt_tokens": 2729,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269141.791,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269143.0815914,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 280.7
+          },
+          "ack_s": 0.288,
+          "cycle_s": 1.338,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "9f5cce9343de",
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "answer": "note 厨余垃圾袋",
+          "latency_s": 0.538,
+          "wait_s": 0.215,
+          "gen_s": 0.73,
+          "select_s": 0.001,
+          "prompt_tokens": 2712,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269143.263,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269144.066928,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 32.6
+          },
+          "ack_s": 0.04,
+          "cycle_s": 0.985,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "4d07d4b92cca",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.527,
+          "wait_s": 0.246,
+          "gen_s": 0.667,
+          "select_s": 0.0,
+          "prompt_tokens": 2726,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269144.082,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269146.7809815,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1793.6
+          },
+          "ack_s": 1.873,
+          "cycle_s": 2.786,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "f16603731a83",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "answer": "hold W 1730",
+          "latency_s": 0.54,
+          "wait_s": 0.229,
+          "gen_s": 0.697,
+          "select_s": 0.0,
+          "prompt_tokens": 2729,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269146.9,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269149.5235608,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1736.8
+          },
+          "ack_s": 1.805,
+          "cycle_s": 2.732,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "609a36ce0d30",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.552,
+          "wait_s": 0.241,
+          "gen_s": 0.707,
+          "select_s": 0.0,
+          "prompt_tokens": 2752,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269149.652,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269152.2770307,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1736.6
+          },
+          "ack_s": 1.799,
+          "cycle_s": 2.748,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "fd15c0007fb0",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.606,
+          "wait_s": 0.238,
+          "gen_s": 0.823,
+          "select_s": 0.001,
+          "prompt_tokens": 2747,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269152.55,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269153.8823767,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 481.3
+          },
+          "ack_s": 0.489,
+          "cycle_s": 1.55,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 16.351,
+      "repeat": 0,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.593,
+          "ack_s": 1.602,
+          "cycle_s": 2.195,
+          "latency_s": 0.464,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1562.6
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.342,
+          "gen_s": 0.707,
+          "ack_s": 0.288,
+          "cycle_s": 1.338,
+          "latency_s": 0.527,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 280.7
+          },
+          "prompt_tokens": 2729,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "wait_s": 0.215,
+          "gen_s": 0.73,
+          "ack_s": 0.04,
+          "cycle_s": 0.985,
+          "latency_s": 0.538,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 32.6
+          },
+          "prompt_tokens": 2712,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.246,
+          "gen_s": 0.667,
+          "ack_s": 1.873,
+          "cycle_s": 2.786,
+          "latency_s": 0.527,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1793.6
+          },
+          "prompt_tokens": 2726,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "wait_s": 0.229,
+          "gen_s": 0.697,
+          "ack_s": 1.805,
+          "cycle_s": 2.732,
+          "latency_s": 0.54,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1736.8
+          },
+          "prompt_tokens": 2729,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.241,
+          "gen_s": 0.707,
+          "ack_s": 1.799,
+          "cycle_s": 2.748,
+          "latency_s": 0.552,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1736.6
+          },
+          "prompt_tokens": 2752,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.238,
+          "gen_s": 0.823,
+          "ack_s": 0.489,
+          "cycle_s": 1.55,
+          "latency_s": 0.606,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 481.3
+          },
+          "prompt_tokens": 2747,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 2.048,
+        "cycle_median_s": 2.195,
+        "wait_mean_s": 0.216,
+        "gen_mean_s": 0.703,
+        "ack_mean_s": 1.128,
+        "model_latency_mean_s": 0.536,
+        "gen_overhead_mean_s": 0.167
+      }
+    },
+    {
+      "config": {
+        "name": "combined",
+        "fps": 15.0,
+        "context_delay_s": 0.0,
+        "context_mode": "push",
+        "steps": 8,
+        "options": {
+          "history_frames": 1,
+          "max_tokens": 16,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-c9d21e-5",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1561.0,
+          "latency_s": 0.49,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 281.8,
+          "latency_s": 0.525,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "exec_ms": 26.9,
+          "latency_s": 0.513,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1797.4,
+          "latency_s": 0.536,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "exec_ms": 1732.8,
+          "latency_s": 0.538,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1744.2,
+          "latency_s": 0.545,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 481.7,
+          "latency_s": 0.531,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 362.0,
+          "latency_s": 0.505,
+          "window_tokens": 512,
+          "history_frames": 1
+        }
+      ],
+      "t0": 1798269155.5048487,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 1,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 16,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 176,
+        "frame_bytes": 24660476,
+        "last_latency_s": 0.531,
+        "last_prompt_tokens": 2748,
+        "last_multimodal_tokens": 720,
+        "last_completion_tokens": 7,
+        "last_history_frames": 1,
+        "last_history_tokens": 64,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.011,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 1
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "aa55aa6c954f",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.49,
+          "wait_s": 0.0,
+          "gen_s": 0.502,
+          "select_s": 0.0,
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269155.713,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269157.9914067,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1560.7
+          },
+          "ack_s": 1.574,
+          "cycle_s": 2.076,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "01cfd9a46473",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.525,
+          "wait_s": 0.255,
+          "gen_s": 0.537,
+          "select_s": 0.0,
+          "prompt_tokens": 2730,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269158.113,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269159.077995,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 281.7
+          },
+          "ack_s": 0.309,
+          "cycle_s": 1.101,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "1dc91abccc6e",
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "answer": "note 厨余垃圾袋",
+          "latency_s": 0.513,
+          "wait_s": 0.27,
+          "gen_s": 0.525,
+          "select_s": 0.0,
+          "prompt_tokens": 2713,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269159.242,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269159.9272137,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 26.6
+          },
+          "ack_s": 0.039,
+          "cycle_s": 0.834,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "784acfeeabed",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.536,
+          "wait_s": 0.173,
+          "gen_s": 0.56,
+          "select_s": 0.0,
+          "prompt_tokens": 2727,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269159.943,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269162.4700217,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1797.2
+          },
+          "ack_s": 1.809,
+          "cycle_s": 2.542,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "4077e59f7f85",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "answer": "hold W 1730",
+          "latency_s": 0.538,
+          "wait_s": 0.152,
+          "gen_s": 0.554,
+          "select_s": 0.0,
+          "prompt_tokens": 2730,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269162.515,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269164.9202764,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1732.5
+          },
+          "ack_s": 1.744,
+          "cycle_s": 2.45,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "2e78e9f463ff",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.545,
+          "wait_s": 0.254,
+          "gen_s": 0.557,
+          "select_s": 0.0,
+          "prompt_tokens": 2753,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269165.041,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269167.4871016,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1744.0
+          },
+          "ack_s": 1.756,
+          "cycle_s": 2.567,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "1df28ce532d6",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.531,
+          "wait_s": 0.231,
+          "gen_s": 0.565,
+          "select_s": 0.0,
+          "prompt_tokens": 2748,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269167.572,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269168.776381,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 481.5
+          },
+          "ack_s": 0.494,
+          "cycle_s": 1.289,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 14.616,
+      "repeat": 0,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.502,
+          "ack_s": 1.574,
+          "cycle_s": 2.076,
+          "latency_s": 0.49,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1560.7
+          },
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.255,
+          "gen_s": 0.537,
+          "ack_s": 0.309,
+          "cycle_s": 1.101,
+          "latency_s": 0.525,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 281.7
+          },
+          "prompt_tokens": 2730,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "wait_s": 0.27,
+          "gen_s": 0.525,
+          "ack_s": 0.039,
+          "cycle_s": 0.834,
+          "latency_s": 0.513,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 26.6
+          },
+          "prompt_tokens": 2713,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.173,
+          "gen_s": 0.56,
+          "ack_s": 1.809,
+          "cycle_s": 2.542,
+          "latency_s": 0.536,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1797.2
+          },
+          "prompt_tokens": 2727,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "wait_s": 0.152,
+          "gen_s": 0.554,
+          "ack_s": 1.744,
+          "cycle_s": 2.45,
+          "latency_s": 0.538,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1732.5
+          },
+          "prompt_tokens": 2730,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.254,
+          "gen_s": 0.557,
+          "ack_s": 1.756,
+          "cycle_s": 2.567,
+          "latency_s": 0.545,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1744.0
+          },
+          "prompt_tokens": 2753,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.231,
+          "gen_s": 0.565,
+          "ack_s": 0.494,
+          "cycle_s": 1.289,
+          "latency_s": 0.531,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 481.5
+          },
+          "prompt_tokens": 2748,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 1.837,
+        "cycle_median_s": 2.076,
+        "wait_mean_s": 0.191,
+        "gen_mean_s": 0.543,
+        "ack_mean_s": 1.104,
+        "model_latency_mean_s": 0.525,
+        "gen_overhead_mean_s": 0.017
+      }
+    },
+    {
+      "config": {
+        "name": "baseline",
+        "fps": 8.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-cb401a-100",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1566.0,
+          "latency_s": 0.457,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 290.7,
+          "latency_s": 0.467,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 513.3,
+          "latency_s": 0.457,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1793.0,
+          "latency_s": 0.469,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1789.7,
+          "latency_s": 0.481,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1731.5,
+          "latency_s": 0.479,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 494.7,
+          "latency_s": 0.465,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 375.7,
+          "latency_s": 0.464,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269170.1215012,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.122,
+        0.123,
+        0.124,
+        0.124,
+        0.132,
+        0.124,
+        0.121,
+        0.133
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 111,
+        "frame_bytes": 15577285,
+        "last_latency_s": 0.465,
+        "last_prompt_tokens": 2370,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.144,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "3ab12eb04e58",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.457,
+          "wait_s": 0.0,
+          "gen_s": 0.588,
+          "select_s": 0.0,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269170.31,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269172.6924226,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1565.9
+          },
+          "ack_s": 1.676,
+          "cycle_s": 2.265,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "052feb7cc899",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.467,
+          "wait_s": 0.296,
+          "gen_s": 0.6,
+          "select_s": 0.001,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269172.821,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269173.9895797,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 290.5
+          },
+          "ack_s": 0.317,
+          "cycle_s": 1.212,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "15b83a115021",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.457,
+          "wait_s": 0.21,
+          "gen_s": 0.669,
+          "select_s": 0.0,
+          "prompt_tokens": 2334,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269174.197,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269175.4146574,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 513.1
+          },
+          "ack_s": 0.529,
+          "cycle_s": 1.408,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "c22b9dcd6e5a",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.469,
+          "wait_s": 0.227,
+          "gen_s": 0.652,
+          "select_s": 0.0,
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269175.58,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269178.0955758,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1792.8
+          },
+          "ack_s": 1.869,
+          "cycle_s": 2.747,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "703153dab781",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.481,
+          "wait_s": 0.278,
+          "gen_s": 0.631,
+          "select_s": 0.0,
+          "prompt_tokens": 2352,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269178.206,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269180.870015,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1789.5
+          },
+          "ack_s": 1.798,
+          "cycle_s": 2.707,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "2f9e1a6c85d8",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.479,
+          "wait_s": 0.161,
+          "gen_s": 0.677,
+          "select_s": 0.0,
+          "prompt_tokens": 2375,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269181.016,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269183.448001,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1731.3
+          },
+          "ack_s": 1.741,
+          "cycle_s": 2.578,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "16a16ddc0484",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.465,
+          "wait_s": 0.319,
+          "gen_s": 0.612,
+          "select_s": 0.0,
+          "prompt_tokens": 2370,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269183.509,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269184.8820872,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 494.5
+          },
+          "ack_s": 0.513,
+          "cycle_s": 1.443,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 16.312,
+      "repeat": 1,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.588,
+          "ack_s": 1.676,
+          "cycle_s": 2.265,
+          "latency_s": 0.457,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1565.9
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.296,
+          "gen_s": 0.6,
+          "ack_s": 0.317,
+          "cycle_s": 1.212,
+          "latency_s": 0.467,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 290.5
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.21,
+          "gen_s": 0.669,
+          "ack_s": 0.529,
+          "cycle_s": 1.408,
+          "latency_s": 0.457,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 513.1
+          },
+          "prompt_tokens": 2334,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.227,
+          "gen_s": 0.652,
+          "ack_s": 1.869,
+          "cycle_s": 2.747,
+          "latency_s": 0.469,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1792.8
+          },
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.278,
+          "gen_s": 0.631,
+          "ack_s": 1.798,
+          "cycle_s": 2.707,
+          "latency_s": 0.481,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1789.5
+          },
+          "prompt_tokens": 2352,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.161,
+          "gen_s": 0.677,
+          "ack_s": 1.741,
+          "cycle_s": 2.578,
+          "latency_s": 0.479,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1731.3
+          },
+          "prompt_tokens": 2375,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.319,
+          "gen_s": 0.612,
+          "ack_s": 0.513,
+          "cycle_s": 1.443,
+          "latency_s": 0.465,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 494.5
+          },
+          "prompt_tokens": 2370,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 2.051,
+        "cycle_median_s": 2.265,
+        "wait_mean_s": 0.213,
+        "gen_mean_s": 0.633,
+        "ack_mean_s": 1.206,
+        "model_latency_mean_s": 0.468,
+        "gen_overhead_mean_s": 0.165
+      }
+    },
+    {
+      "config": {
+        "name": "fps2",
+        "fps": 2.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-46fa44-101",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1560.9,
+          "latency_s": 0.469,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 286.1,
+          "latency_s": 0.464,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 516.2,
+          "latency_s": 0.456,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1801.0,
+          "latency_s": 0.467,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1787.5,
+          "latency_s": 0.476,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1740.9,
+          "latency_s": 0.482,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 487.7,
+          "latency_s": 0.466,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 373.0,
+          "latency_s": 0.459,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269186.4344316,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.129,
+        0.131,
+        0.132,
+        0.121,
+        0.123,
+        0.124,
+        0.123,
+        0.133
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 30,
+        "frame_bytes": 4214635,
+        "last_latency_s": 0.466,
+        "last_prompt_tokens": 2370,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.143,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "313ef6acb709",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.469,
+          "wait_s": 0.0,
+          "gen_s": 0.608,
+          "select_s": 0.0,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269186.473,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269189.0062163,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1560.7
+          },
+          "ack_s": 1.571,
+          "cycle_s": 2.178,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "0cde9ba91e61",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.464,
+          "wait_s": 0.23,
+          "gen_s": 0.605,
+          "select_s": 0.0,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269189.052,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269190.1379359,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 285.8
+          },
+          "ack_s": 0.296,
+          "cycle_s": 1.132,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "7963b00aa572",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.456,
+          "wait_s": 0.594,
+          "gen_s": 0.599,
+          "select_s": 0.0,
+          "prompt_tokens": 2334,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269190.601,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269191.8578718,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 516.0
+          },
+          "ack_s": 0.526,
+          "cycle_s": 1.719,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "e41b97d3a434",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.467,
+          "wait_s": 0.413,
+          "gen_s": 0.598,
+          "select_s": 0.0,
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269192.138,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269194.67994,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1800.8
+          },
+          "ack_s": 1.811,
+          "cycle_s": 2.822,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "52f88db57eeb",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.476,
+          "wait_s": 0.14,
+          "gen_s": 0.61,
+          "select_s": 0.001,
+          "prompt_tokens": 2352,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269194.711,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269197.2270198,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1787.3
+          },
+          "ack_s": 1.797,
+          "cycle_s": 2.547,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "0402fbfb2a85",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.482,
+          "wait_s": 0.209,
+          "gen_s": 0.616,
+          "select_s": 0.0,
+          "prompt_tokens": 2375,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269197.272,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269199.8028736,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1740.7
+          },
+          "ack_s": 1.751,
+          "cycle_s": 2.576,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "48d99bcbf38b",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.466,
+          "wait_s": 0.143,
+          "gen_s": 0.599,
+          "select_s": 0.0,
+          "prompt_tokens": 2370,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269199.818,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269201.0423696,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 487.2
+          },
+          "ack_s": 0.497,
+          "cycle_s": 1.24,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 16.313,
+      "repeat": 1,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.608,
+          "ack_s": 1.571,
+          "cycle_s": 2.178,
+          "latency_s": 0.469,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1560.7
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.23,
+          "gen_s": 0.605,
+          "ack_s": 0.296,
+          "cycle_s": 1.132,
+          "latency_s": 0.464,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 285.8
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.594,
+          "gen_s": 0.599,
+          "ack_s": 0.526,
+          "cycle_s": 1.719,
+          "latency_s": 0.456,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 516.0
+          },
+          "prompt_tokens": 2334,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.413,
+          "gen_s": 0.598,
+          "ack_s": 1.811,
+          "cycle_s": 2.822,
+          "latency_s": 0.467,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1800.8
+          },
+          "prompt_tokens": 2349,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.14,
+          "gen_s": 0.61,
+          "ack_s": 1.797,
+          "cycle_s": 2.547,
+          "latency_s": 0.476,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1787.3
+          },
+          "prompt_tokens": 2352,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.209,
+          "gen_s": 0.616,
+          "ack_s": 1.751,
+          "cycle_s": 2.576,
+          "latency_s": 0.482,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1740.7
+          },
+          "prompt_tokens": 2375,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.143,
+          "gen_s": 0.599,
+          "ack_s": 0.497,
+          "cycle_s": 1.24,
+          "latency_s": 0.466,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 487.2
+          },
+          "prompt_tokens": 2370,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 2.031,
+        "cycle_median_s": 2.178,
+        "wait_mean_s": 0.247,
+        "gen_mean_s": 0.605,
+        "ack_mean_s": 1.178,
+        "model_latency_mean_s": 0.469,
+        "gen_overhead_mean_s": 0.136
+      }
+    },
+    {
+      "config": {
+        "name": "fps15",
+        "fps": 15.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-c703ab-102",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1561.9,
+          "latency_s": 0.483,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 285.4,
+          "latency_s": 0.477,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 520.0,
+          "latency_s": 0.447,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1799.4,
+          "latency_s": 0.471,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1782.3,
+          "latency_s": 0.478,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1737.7,
+          "latency_s": 0.485,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 484.7,
+          "latency_s": 0.468,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 365.0,
+          "latency_s": 0.454,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269202.7481742,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.124,
+        0.125,
+        0.123,
+        0.135,
+        0.128,
+        0.122,
+        0.127,
+        0.128
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 185,
+        "frame_bytes": 25918468,
+        "last_latency_s": 0.468,
+        "last_prompt_tokens": 2369,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.134,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "0131d4be1e57",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.483,
+          "wait_s": 0.0,
+          "gen_s": 0.633,
+          "select_s": 0.0,
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269202.934,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269205.3349013,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1561.6
+          },
+          "ack_s": 1.569,
+          "cycle_s": 2.202,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "a4bcb0059cb0",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.477,
+          "wait_s": 0.203,
+          "gen_s": 0.612,
+          "select_s": 0.0,
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269205.385,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269206.4425628,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 285.2
+          },
+          "ack_s": 0.292,
+          "cycle_s": 1.107,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "75072400d4fd",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.447,
+          "wait_s": 0.186,
+          "gen_s": 0.577,
+          "select_s": 0.0,
+          "prompt_tokens": 2333,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269206.508,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269207.731932,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 519.8
+          },
+          "ack_s": 0.527,
+          "cycle_s": 1.289,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "1048fdca2d51",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.471,
+          "wait_s": 0.26,
+          "gen_s": 0.613,
+          "select_s": 0.0,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269207.866,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269210.411045,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1799.3
+          },
+          "ack_s": 1.821,
+          "cycle_s": 2.694,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "b0b2cf019b3a",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.478,
+          "wait_s": 0.29,
+          "gen_s": 0.614,
+          "select_s": 0.001,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269210.556,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269213.1198537,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1782.1
+          },
+          "ack_s": 1.8,
+          "cycle_s": 2.705,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "fe5965a01f16",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.485,
+          "wait_s": 0.195,
+          "gen_s": 0.615,
+          "select_s": 0.001,
+          "prompt_tokens": 2374,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269213.179,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269215.6862702,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1737.6
+          },
+          "ack_s": 1.759,
+          "cycle_s": 2.569,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "85eebc4a6097",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.468,
+          "wait_s": 0.237,
+          "gen_s": 0.603,
+          "select_s": 0.0,
+          "prompt_tokens": 2369,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269215.76,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269217.031964,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 484.5
+          },
+          "ack_s": 0.492,
+          "cycle_s": 1.332,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 15.741,
+      "repeat": 1,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.633,
+          "ack_s": 1.569,
+          "cycle_s": 2.202,
+          "latency_s": 0.483,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1561.6
+          },
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.203,
+          "gen_s": 0.612,
+          "ack_s": 0.292,
+          "cycle_s": 1.107,
+          "latency_s": 0.477,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 285.2
+          },
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.186,
+          "gen_s": 0.577,
+          "ack_s": 0.527,
+          "cycle_s": 1.289,
+          "latency_s": 0.447,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 519.8
+          },
+          "prompt_tokens": 2333,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.26,
+          "gen_s": 0.613,
+          "ack_s": 1.821,
+          "cycle_s": 2.694,
+          "latency_s": 0.471,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1799.3
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.29,
+          "gen_s": 0.614,
+          "ack_s": 1.8,
+          "cycle_s": 2.705,
+          "latency_s": 0.478,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1782.1
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.195,
+          "gen_s": 0.615,
+          "ack_s": 1.759,
+          "cycle_s": 2.569,
+          "latency_s": 0.485,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1737.6
+          },
+          "prompt_tokens": 2374,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.237,
+          "gen_s": 0.603,
+          "ack_s": 0.492,
+          "cycle_s": 1.332,
+          "latency_s": 0.468,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 484.5
+          },
+          "prompt_tokens": 2369,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 1.985,
+        "cycle_median_s": 2.202,
+        "wait_mean_s": 0.196,
+        "gen_mean_s": 0.61,
+        "ack_mean_s": 1.18,
+        "model_latency_mean_s": 0.473,
+        "gen_overhead_mean_s": 0.137
+      }
+    },
+    {
+      "config": {
+        "name": "ctx_push",
+        "fps": 8.0,
+        "context_delay_s": 0.0,
+        "context_mode": "push",
+        "steps": 8,
+        "options": {
+          "history_frames": 0,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-e1fbb8-103",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1566.0,
+          "latency_s": 0.464,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 281.3,
+          "latency_s": 0.472,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 512.1,
+          "latency_s": 0.45,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1792.7,
+          "latency_s": 0.467,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1788.0,
+          "latency_s": 0.487,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1739.1,
+          "latency_s": 0.492,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 480.4,
+          "latency_s": 0.464,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 361.8,
+          "latency_s": 0.475,
+          "window_tokens": 448,
+          "history_frames": 0
+        }
+      ],
+      "t0": 1798269218.4905066,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 0,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 109,
+        "frame_bytes": 15261616,
+        "last_latency_s": 0.464,
+        "last_prompt_tokens": 2369,
+        "last_multimodal_tokens": 360,
+        "last_completion_tokens": 7,
+        "last_history_frames": 0,
+        "last_history_tokens": 0,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.111,
+        "last_select_s": 0.001,
+        "last_history_prefetched": 0
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "c48c29293904",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.464,
+          "wait_s": 0.0,
+          "gen_s": 0.474,
+          "select_s": 0.0,
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269218.672,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269220.9379585,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1565.8
+          },
+          "ack_s": 1.606,
+          "cycle_s": 2.081,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "b668a22340ae",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.472,
+          "wait_s": 0.269,
+          "gen_s": 0.487,
+          "select_s": 0.0,
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269220.999,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269222.0112123,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 281.0
+          },
+          "ack_s": 0.379,
+          "cycle_s": 1.135,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "f12db45ef631",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.45,
+          "wait_s": 0.242,
+          "gen_s": 0.471,
+          "select_s": 0.0,
+          "prompt_tokens": 2333,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269222.137,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269223.333293,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 511.9
+          },
+          "ack_s": 0.548,
+          "cycle_s": 1.261,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "d60e8accae9e",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.467,
+          "wait_s": 0.326,
+          "gen_s": 0.56,
+          "select_s": 0.002,
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269223.398,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269226.0489705,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1792.4
+          },
+          "ack_s": 1.845,
+          "cycle_s": 2.731,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "b5ac2d0e345e",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.487,
+          "wait_s": 0.316,
+          "gen_s": 0.587,
+          "select_s": 0.0,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269226.12,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269228.7920785,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1787.8
+          },
+          "ack_s": 1.854,
+          "cycle_s": 2.757,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "2c90fb3d570a",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.492,
+          "wait_s": 0.305,
+          "gen_s": 0.502,
+          "select_s": 0.0,
+          "prompt_tokens": 2374,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269228.898,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269231.4043179,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1738.9
+          },
+          "ack_s": 1.779,
+          "cycle_s": 2.586,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "c99b1f729071",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.464,
+          "wait_s": 0.263,
+          "gen_s": 0.488,
+          "select_s": 0.0,
+          "prompt_tokens": 2369,
+          "multimodal_tokens": 360,
+          "completion_tokens": 7,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269231.498,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269232.6754208,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 480.2
+          },
+          "ack_s": 0.555,
+          "cycle_s": 1.306,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 15.77,
+      "repeat": 1,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.474,
+          "ack_s": 1.606,
+          "cycle_s": 2.081,
+          "latency_s": 0.464,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1565.8
+          },
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.269,
+          "gen_s": 0.487,
+          "ack_s": 0.379,
+          "cycle_s": 1.135,
+          "latency_s": 0.472,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 281.0
+          },
+          "prompt_tokens": 2350,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.242,
+          "gen_s": 0.471,
+          "ack_s": 0.548,
+          "cycle_s": 1.261,
+          "latency_s": 0.45,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 511.9
+          },
+          "prompt_tokens": 2333,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.326,
+          "gen_s": 0.56,
+          "ack_s": 1.845,
+          "cycle_s": 2.731,
+          "latency_s": 0.467,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1792.4
+          },
+          "prompt_tokens": 2348,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.316,
+          "gen_s": 0.587,
+          "ack_s": 1.854,
+          "cycle_s": 2.757,
+          "latency_s": 0.487,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1787.8
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.305,
+          "gen_s": 0.502,
+          "ack_s": 1.779,
+          "cycle_s": 2.586,
+          "latency_s": 0.492,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1738.9
+          },
+          "prompt_tokens": 2374,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.263,
+          "gen_s": 0.488,
+          "ack_s": 0.555,
+          "cycle_s": 1.306,
+          "latency_s": 0.464,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 480.2
+          },
+          "prompt_tokens": 2369,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 1.98,
+        "cycle_median_s": 2.081,
+        "wait_mean_s": 0.246,
+        "gen_mean_s": 0.51,
+        "ack_mean_s": 1.224,
+        "model_latency_mean_s": 0.471,
+        "gen_overhead_mean_s": 0.039
+      }
+    },
+    {
+      "config": {
+        "name": "hist1",
+        "fps": 8.0,
+        "context_delay_s": 0.12,
+        "context_mode": "pull",
+        "steps": 8,
+        "options": {
+          "history_frames": 1,
+          "max_tokens": 32,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-06d8ab-104",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1576.1,
+          "latency_s": 0.478,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 293.3,
+          "latency_s": 0.53,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "exec_ms": 20.6,
+          "latency_s": 0.533,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1791.8,
+          "latency_s": 0.533,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "exec_ms": 1735.8,
+          "latency_s": 0.541,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1734.9,
+          "latency_s": 0.544,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "exec_ms": 494.1,
+          "latency_s": 0.529,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 368.4,
+          "latency_s": 0.504,
+          "window_tokens": 512,
+          "history_frames": 1
+        }
+      ],
+      "t0": 1798269234.2611878,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 1,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 32,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "ctx_wait_local": [
+        0.124,
+        0.134,
+        0.13,
+        0.129,
+        0.132,
+        0.122,
+        0.135,
+        0.121
+      ],
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 107,
+        "frame_bytes": 14997201,
+        "last_latency_s": 0.529,
+        "last_prompt_tokens": 2750,
+        "last_multimodal_tokens": 720,
+        "last_completion_tokens": 7,
+        "last_history_frames": 1,
+        "last_history_tokens": 64,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 0.138,
+        "last_select_s": 0.001,
+        "last_history_prefetched": 1
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "5802183f17a2",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.478,
+          "wait_s": 0.0,
+          "gen_s": 0.614,
+          "select_s": 0.0,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269234.451,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269236.859694,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1575.9
+          },
+          "ack_s": 1.588,
+          "cycle_s": 2.202,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "620a706e669d",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.53,
+          "wait_s": 0.322,
+          "gen_s": 0.676,
+          "select_s": 0.0,
+          "prompt_tokens": 2732,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269236.967,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269238.1631541,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 293.0
+          },
+          "ack_s": 0.305,
+          "cycle_s": 1.303,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "a1ff2acaa37d",
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "answer": "note 厨余垃圾袋",
+          "latency_s": 0.533,
+          "wait_s": 0.241,
+          "gen_s": 0.675,
+          "select_s": 0.0,
+          "prompt_tokens": 2715,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269238.221,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269239.1121075,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 20.4
+          },
+          "ack_s": 0.033,
+          "cycle_s": 0.949,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "de302080439e",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.533,
+          "wait_s": 0.196,
+          "gen_s": 0.675,
+          "select_s": 0.0,
+          "prompt_tokens": 2729,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269239.203,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269241.7878892,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1791.6
+          },
+          "ack_s": 1.804,
+          "cycle_s": 2.675,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "9ebd9f7f93fb",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "answer": "hold W 1730",
+          "latency_s": 0.541,
+          "wait_s": 0.265,
+          "gen_s": 0.686,
+          "select_s": 0.0,
+          "prompt_tokens": 2732,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269241.844,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269244.4869015,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1735.5
+          },
+          "ack_s": 1.749,
+          "cycle_s": 2.7,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "3320da890fc5",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.544,
+          "wait_s": 0.295,
+          "gen_s": 0.679,
+          "select_s": 0.0,
+          "prompt_tokens": 2755,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269244.608,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269247.2083278,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1734.7
+          },
+          "ack_s": 1.747,
+          "cycle_s": 2.72,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "da06a1a5bdbe",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "answer": "hold D 480",
+          "latency_s": 0.529,
+          "wait_s": 0.177,
+          "gen_s": 0.677,
+          "select_s": 0.001,
+          "prompt_tokens": 2750,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269247.209,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269248.5687625,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 493.8
+          },
+          "ack_s": 0.506,
+          "cycle_s": 1.361,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 15.78,
+      "repeat": 1,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.614,
+          "ack_s": 1.588,
+          "cycle_s": 2.202,
+          "latency_s": 0.478,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1575.9
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.322,
+          "gen_s": 0.676,
+          "ack_s": 0.305,
+          "cycle_s": 1.303,
+          "latency_s": 0.53,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 293.0
+          },
+          "prompt_tokens": 2732,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "wait_s": 0.241,
+          "gen_s": 0.675,
+          "ack_s": 0.033,
+          "cycle_s": 0.949,
+          "latency_s": 0.533,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 20.4
+          },
+          "prompt_tokens": 2715,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.196,
+          "gen_s": 0.675,
+          "ack_s": 1.804,
+          "cycle_s": 2.675,
+          "latency_s": 0.533,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1791.6
+          },
+          "prompt_tokens": 2729,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1730
+          },
+          "wait_s": 0.265,
+          "gen_s": 0.686,
+          "ack_s": 1.749,
+          "cycle_s": 2.7,
+          "latency_s": 0.541,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1735.5
+          },
+          "prompt_tokens": 2732,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.295,
+          "gen_s": 0.679,
+          "ack_s": 1.747,
+          "cycle_s": 2.72,
+          "latency_s": 0.544,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1734.7
+          },
+          "prompt_tokens": 2755,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 480
+          },
+          "wait_s": 0.177,
+          "gen_s": 0.677,
+          "ack_s": 0.506,
+          "cycle_s": 1.361,
+          "latency_s": 0.529,
+          "exec": {
+            "ms": 480.0,
+            "exec_ms": 493.8
+          },
+          "prompt_tokens": 2750,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 1.987,
+        "cycle_median_s": 2.202,
+        "wait_mean_s": 0.214,
+        "gen_mean_s": 0.669,
+        "ack_mean_s": 1.105,
+        "model_latency_mean_s": 0.527,
+        "gen_overhead_mean_s": 0.142
+      }
+    },
+    {
+      "config": {
+        "name": "combined",
+        "fps": 15.0,
+        "context_delay_s": 0.0,
+        "context_mode": "push",
+        "steps": 8,
+        "options": {
+          "history_frames": 1,
+          "max_tokens": 16,
+          "post_settle_s": 0.0,
+          "fresh_timeout_s": 3.5,
+          "recent_steps": 4
+        }
+      },
+      "session": "vloop-67fbb0-105",
+      "steps": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "exec_ms": 1565.6,
+          "latency_s": 0.48,
+          "window_tokens": 448,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "exec_ms": 287.8,
+          "latency_s": 0.529,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "exec_ms": 519.7,
+          "latency_s": 0.525,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "exec_ms": 1799.8,
+          "latency_s": 0.538,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "exec_ms": 1793.5,
+          "latency_s": 0.567,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "exec_ms": 1739.6,
+          "latency_s": 0.563,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "exec_ms": 107.1,
+          "latency_s": 0.549,
+          "window_tokens": 512,
+          "history_frames": 1
+        },
+        {
+          "step": 8,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 360
+          },
+          "exec_ms": 361.7,
+          "latency_s": 0.544,
+          "window_tokens": 512,
+          "history_frames": 1
+        }
+      ],
+      "t0": 1798269250.041815,
+      "hello": "hello_ack",
+      "ready_config": {
+        "frame_tokens": 448,
+        "history_frames": 1,
+        "history_tokens": 64,
+        "history_span_s": 30.0,
+        "max_tokens": 16,
+        "recent_steps": 4,
+        "max_stale_retries": 5,
+        "stale_thresh": 0.03,
+        "stale_global_thresh": 0.06,
+        "stale_tile_thresh": 0.2,
+        "fresh_grace_s": 0.0,
+        "fresh_timeout_s": 3.5,
+        "action_timeout_s": 30.0,
+        "post_settle_s": 0.0,
+        "post_change_thresh": 0.012,
+        "post_global_thresh": 0.05,
+        "post_tile_thresh": 0.04
+      },
+      "sidecar_stats": {
+        "prompt_calls": 8,
+        "stale_drops": 0,
+        "invalid_outputs": 0,
+        "actions_sent": 7,
+        "actions_executed": 7,
+        "action_failures": 0,
+        "frames_received": 445,
+        "frame_bytes": 61498322,
+        "last_latency_s": 0.549,
+        "last_prompt_tokens": 2751,
+        "last_multimodal_tokens": 720,
+        "last_completion_tokens": 7,
+        "last_history_frames": 1,
+        "last_history_tokens": 64,
+        "repeat_stops": 0,
+        "repeat_blocks": 0,
+        "completion_audits": 0,
+        "done_rejections": 0,
+        "last_audit_latency_s": null,
+        "plan_calls": 0,
+        "plan_skipped": 1,
+        "last_plan_latency_s": null,
+        "last_context_wait_s": 1.457,
+        "last_select_s": 0.0,
+        "last_history_prefetched": 1,
+        "context_timeouts": 5
+      },
+      "sidecar_steps": [
+        {
+          "step": 1,
+          "task_id": 1,
+          "action_id": "0da0b4970f48",
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "answer": "hold W 1560",
+          "latency_s": 0.48,
+          "wait_s": 0.0,
+          "gen_s": 0.605,
+          "select_s": 0.001,
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "completion_tokens": 8,
+          "history_frames": 0,
+          "window_tokens": 448,
+          "snapshot_ts": 1798269250.314,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269252.6558828,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1565.3
+          },
+          "ack_s": 2.319,
+          "cycle_s": 2.924,
+          "post_reason": "change",
+          "post_score": 0.3679,
+          "post_delta": 0.3684,
+          "post_global": 0.1129,
+          "post_tile": 0.3684,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 2,
+          "task_id": 1,
+          "action_id": "1bb7fc59f3c7",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "answer": "hold D 280",
+          "latency_s": 0.529,
+          "wait_s": 0.203,
+          "gen_s": 1.352,
+          "select_s": 0.001,
+          "prompt_tokens": 2732,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269253.382,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269255.2520814,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 287.7
+          },
+          "ack_s": 1.548,
+          "cycle_s": 3.103,
+          "post_reason": "change",
+          "post_score": 0.606,
+          "post_delta": 0.606,
+          "post_global": 0.1713,
+          "post_tile": 0.606,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 3,
+          "task_id": 1,
+          "action_id": "4fe5e9c1bc51",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "answer": "hold A 510",
+          "latency_s": 0.525,
+          "wait_s": 0.247,
+          "gen_s": 1.984,
+          "select_s": 0.001,
+          "prompt_tokens": 2715,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269256.529,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269259.2622554,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 519.4
+          },
+          "ack_s": 2.326,
+          "cycle_s": 4.556,
+          "post_reason": "change",
+          "post_score": 0.5634,
+          "post_delta": 0.5637,
+          "post_global": 0.1475,
+          "post_tile": 0.5637,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 4,
+          "task_id": 1,
+          "action_id": "00bc42838c2d",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "answer": "hold A 1790",
+          "latency_s": 0.538,
+          "wait_s": 0.229,
+          "gen_s": 2.039,
+          "select_s": 0.0,
+          "prompt_tokens": 2730,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269260.399,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269265.1389604,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1799.6
+          },
+          "ack_s": 4.669,
+          "cycle_s": 6.937,
+          "post_reason": "change",
+          "post_score": 0.4031,
+          "post_delta": 0.4037,
+          "post_global": 0.0896,
+          "post_tile": 0.4037,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 5,
+          "task_id": 1,
+          "action_id": "444970dbbf8e",
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "answer": "hold A 1780",
+          "latency_s": 0.567,
+          "wait_s": 0.239,
+          "gen_s": 2.075,
+          "select_s": 0.0,
+          "prompt_tokens": 2733,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269266.468,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269272.1135485,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1793.4
+          },
+          "ack_s": 5.267,
+          "cycle_s": 7.581,
+          "post_reason": "change",
+          "post_score": 0.3538,
+          "post_delta": 0.3542,
+          "post_global": 0.0621,
+          "post_tile": 0.3542,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 6,
+          "task_id": 1,
+          "action_id": "88ec87a1b9b0",
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "answer": "hold D 1730",
+          "latency_s": 0.563,
+          "wait_s": 0.208,
+          "gen_s": 2.064,
+          "select_s": 0.001,
+          "prompt_tokens": 2756,
+          "multimodal_tokens": 720,
+          "completion_tokens": 8,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269273.709,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269279.599255,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1739.4
+          },
+          "ack_s": 4.676,
+          "cycle_s": 6.948,
+          "post_reason": "change",
+          "post_score": 0.2414,
+          "post_delta": 0.2417,
+          "post_global": 0.1058,
+          "post_tile": 0.2417,
+          "post_region": null,
+          "post_changed": true
+        },
+        {
+          "step": 7,
+          "task_id": 1,
+          "action_id": "5cbd83aa47a1",
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "answer": "note 厨余垃圾袋",
+          "latency_s": 0.549,
+          "wait_s": 0.213,
+          "gen_s": 2.05,
+          "select_s": 0.0,
+          "prompt_tokens": 2751,
+          "multimodal_tokens": 720,
+          "completion_tokens": 7,
+          "history_frames": 1,
+          "window_tokens": 512,
+          "snapshot_ts": 1798269280.73,
+          "progress": "",
+          "executed": true,
+          "error": "",
+          "action_ts": 1798269284.8232262,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 24.4
+          },
+          "ack_s": 3.509,
+          "cycle_s": 5.773,
+          "post_reason": "change",
+          "post_score": 0.1804,
+          "post_delta": 0.1809,
+          "post_global": 0.0538,
+          "post_tile": 0.1809,
+          "post_region": null,
+          "post_changed": true
+        }
+      ],
+      "ctx_wait_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "final_error": "URLError('unknown url type: ws')",
+      "wall_s": 44.38,
+      "repeat": 1,
+      "steps_summary": [
+        {
+          "step": 1,
+          "action": {
+            "action": "hold",
+            "key": "W",
+            "ms": 1560
+          },
+          "wait_s": 0.0,
+          "gen_s": 0.605,
+          "ack_s": 2.319,
+          "cycle_s": 2.924,
+          "latency_s": 0.48,
+          "exec": {
+            "ms": 1560.0,
+            "exec_ms": 1565.3
+          },
+          "prompt_tokens": 2351,
+          "multimodal_tokens": 360,
+          "history_frames": 0
+        },
+        {
+          "step": 2,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 280
+          },
+          "wait_s": 0.203,
+          "gen_s": 1.352,
+          "ack_s": 1.548,
+          "cycle_s": 3.103,
+          "latency_s": 0.529,
+          "exec": {
+            "ms": 280.0,
+            "exec_ms": 287.7
+          },
+          "prompt_tokens": 2732,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 3,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 510
+          },
+          "wait_s": 0.247,
+          "gen_s": 1.984,
+          "ack_s": 2.326,
+          "cycle_s": 4.556,
+          "latency_s": 0.525,
+          "exec": {
+            "ms": 510.0,
+            "exec_ms": 519.4
+          },
+          "prompt_tokens": 2715,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 4,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1790
+          },
+          "wait_s": 0.229,
+          "gen_s": 2.039,
+          "ack_s": 4.669,
+          "cycle_s": 6.937,
+          "latency_s": 0.538,
+          "exec": {
+            "ms": 1790.0,
+            "exec_ms": 1799.6
+          },
+          "prompt_tokens": 2730,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 5,
+          "action": {
+            "action": "hold",
+            "key": "A",
+            "ms": 1780
+          },
+          "wait_s": 0.239,
+          "gen_s": 2.075,
+          "ack_s": 5.267,
+          "cycle_s": 7.581,
+          "latency_s": 0.567,
+          "exec": {
+            "ms": 1780.0,
+            "exec_ms": 1793.4
+          },
+          "prompt_tokens": 2733,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 6,
+          "action": {
+            "action": "hold",
+            "key": "D",
+            "ms": 1730
+          },
+          "wait_s": 0.208,
+          "gen_s": 2.064,
+          "ack_s": 4.676,
+          "cycle_s": 6.948,
+          "latency_s": 0.563,
+          "exec": {
+            "ms": 1730.0,
+            "exec_ms": 1739.4
+          },
+          "prompt_tokens": 2756,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        },
+        {
+          "step": 7,
+          "action": {
+            "action": "note",
+            "text": "厨余垃圾袋"
+          },
+          "wait_s": 0.213,
+          "gen_s": 2.05,
+          "ack_s": 3.509,
+          "cycle_s": 5.773,
+          "latency_s": 0.549,
+          "exec": {
+            "ms": 20.0,
+            "exec_ms": 24.4
+          },
+          "prompt_tokens": 2751,
+          "multimodal_tokens": 720,
+          "history_frames": 1
+        }
+      ],
+      "summary": {
+        "n": 7,
+        "cycle_mean_s": 5.403,
+        "cycle_median_s": 5.773,
+        "wait_mean_s": 0.191,
+        "gen_mean_s": 1.738,
+        "ack_mean_s": 3.473,
+        "model_latency_mean_s": 0.536,
+        "gen_overhead_mean_s": 1.203
+      }
+    }
+  ]
+}

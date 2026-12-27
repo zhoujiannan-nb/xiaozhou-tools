@@ -1,0 +1,4512 @@
+{
+ "generated_at": "2026-12-26 01:36:42",
+ "mode": "headless",
+ "backend": {
+  "kind": "sim",
+  "supports_ground_truth": true,
+  "gt_verify": true,
+  "hardware_agnostic": "supervisor core only uses RobotBackend telemetry (pose/lidar/joints/gripper/lift/held); no __SIM__ in the control loop"
+ },
+ "pipeline": "omni_robot_7501.py (supervisor: RobotBackend telemetry + 2D lidar → HomeMap; backend=sim) ↔ 7501 → 9022 engine → isolated Chrome CDP:9333 → gpu8 sidecar:9012 (robot autonomy mode, context pull) → vLLM:9010 (Qwen3.8-27B-FP8)",
+ "autonomy": "non-verbatim: instruction = task description only; model sees FPV frame + spatial-memory brief and emits hold/key/note/wait/done itself",
+ "session_id": "omni-f3147c4a81",
+ "elapsed_s": 586.9,
+ "phases": [
+  {
+   "key": "task",
+   "name": "阶段2 TASK 02 丢垃圾",
+   "started_at": "2026-12-26 01:26:56",
+   "attempts": [
+    {
+     "attempt": 1,
+     "instruction_head": "【机器人模式】阶段2 TASK 02：把 4F 厨房的厨余垃圾袋丢进 1F 街道层的绿色厨余桶。",
+     "tid": 1,
+     "wall_s": 586.3,
+     "steps": 70,
+     "outcome": "max_steps",
+     "summary": "",
+     "error": "",
+     "final_tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.747,
+      "z": 8.257,
+      "yawDeg": -114.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     }
+    }
+   ],
+   "records": [
+    {
+     "step": 1,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1560
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.8,
+      "z": -2.054,
+      "yawDeg": -180.0,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1560",
+     "wall_s": 8.8
+    },
+    {
+     "step": 2,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 570
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.8,
+      "z": -2.054,
+      "yawDeg": 126.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 570",
+     "wall_s": 16.8
+    },
+    {
+     "step": 3,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1510
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.353,
+      "z": -2.457,
+      "yawDeg": 126.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1510",
+     "wall_s": 26.1
+    },
+    {
+     "step": 4,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 420
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.353,
+      "z": -2.457,
+      "yawDeg": 86.0,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 420",
+     "wall_s": 33.9
+    },
+    {
+     "step": 5,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 4000
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.149,
+      "z": -2.333,
+      "yawDeg": 86.0,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 4000",
+     "wall_s": 45.7
+    },
+    {
+     "step": 6,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1690
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.908,
+      "z": -2.28,
+      "yawDeg": 86.0,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1690",
+     "wall_s": 55.2
+    },
+    {
+     "step": 7,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 910
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.908,
+      "z": -2.28,
+      "yawDeg": -1.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 910",
+     "wall_s": 61.3
+    },
+    {
+     "step": 8,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 610
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": 0.0,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 610",
+     "wall_s": 66.8
+    },
+    {
+     "step": 9,
+     "action": {
+      "action": "hold",
+      "key": "E",
+      "ms": 780
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold E 780",
+     "wall_s": 72.8
+    },
+    {
+     "step": 10,
+     "action": {
+      "action": "hold",
+      "key": "K",
+      "ms": 20
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "shoulder_pan",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold K 20",
+     "wall_s": 78.0
+    },
+    {
+     "step": 11,
+     "action": {
+      "action": "key",
+      "key": "2",
+      "repeat": 1
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "shoulder_lift",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "key 2",
+     "wall_s": 83.1
+    },
+    {
+     "step": 12,
+     "action": {
+      "action": "hold",
+      "key": "J",
+      "ms": 2020,
+      "progress": "夹取中 4/17 步"
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "shoulder_lift",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold J 2020",
+     "wall_s": 94.7
+    },
+    {
+     "step": 13,
+     "action": {
+      "action": "key",
+      "key": "3",
+      "repeat": 1
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "elbow_flex",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "key 3",
+     "wall_s": 99.9
+    },
+    {
+     "step": 14,
+     "action": {
+      "action": "hold",
+      "key": "K",
+      "ms": 1260
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "elbow_flex",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold K 1260",
+     "wall_s": 107.1
+    },
+    {
+     "step": 15,
+     "action": {
+      "action": "key",
+      "key": "4",
+      "repeat": 1
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "wrist_flex",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "key 4",
+     "wall_s": 112.2
+    },
+    {
+     "step": 16,
+     "action": {
+      "action": "hold",
+      "key": "J",
+      "ms": 160
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "wrist_flex",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold J 160",
+     "wall_s": 117.9
+    },
+    {
+     "step": 17,
+     "action": {
+      "action": "key",
+      "key": "6",
+      "repeat": 1
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.57,
+      "held": [],
+      "trash": "todo",
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "key 6",
+     "wall_s": 123.0
+    },
+    {
+     "step": 18,
+     "action": {
+      "action": "hold",
+      "key": "K",
+      "ms": 580
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -1.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold K 580",
+     "wall_s": 129.1
+    },
+    {
+     "step": 19,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 1040
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.903,
+      "z": -2.01,
+      "yawDeg": -99.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold D 1040",
+     "wall_s": 138.6
+    },
+    {
+     "step": 20,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 580
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.642,
+      "z": -2.054,
+      "yawDeg": -99.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold W 580",
+     "wall_s": 147.2
+    },
+    {
+     "step": 21,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 580
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.642,
+      "z": -2.054,
+      "yawDeg": -44.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold A 580",
+     "wall_s": 155.7
+    },
+    {
+     "step": 22,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 3440
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.554,
+      "z": -0.951,
+      "yawDeg": -44.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold W 3440",
+     "wall_s": 167.2
+    },
+    {
+     "step": 23,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 420
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.554,
+      "z": -0.951,
+      "yawDeg": -4.5,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold A 420",
+     "wall_s": 175.3
+    },
+    {
+     "step": 24,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2690
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.459,
+      "z": 0.259,
+      "yawDeg": -4.5,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold W 2690",
+     "wall_s": 186.3
+    },
+    {
+     "step": 25,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1890
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.392,
+      "z": 1.039,
+      "yawDeg": -4.5,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold W 1890",
+     "wall_s": 196.5
+    },
+    {
+     "step": 26,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 3130
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.282,
+      "z": 2.445,
+      "yawDeg": -4.5,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold W 3130",
+     "wall_s": 208.0
+    },
+    {
+     "step": 27,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 210
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.282,
+      "z": 2.445,
+      "yawDeg": 16.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold A 210",
+     "wall_s": 216.3
+    },
+    {
+     "step": 28,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 3020
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.661,
+      "z": 3.755,
+      "yawDeg": 16.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold W 3020",
+     "wall_s": 227.7
+    },
+    {
+     "step": 29,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 240
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.661,
+      "z": 3.755,
+      "yawDeg": -7.4,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+     },
+     "line": "hold D 240",
+     "wall_s": 235.7
+    },
+    {
+     "step": 30,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 3130
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "closing",
+      "view": "fpv",
+      "x": 3.51,
+      "z": 4.921,
+      "yawDeg": -7.4,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 3130",
+     "wall_s": 246.6
+    },
+    {
+     "step": 31,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 510
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.495,
+      "z": 5.317,
+      "yawDeg": 0.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 510",
+     "wall_s": 254.7
+    },
+    {
+     "step": 32,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 6780
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.495,
+      "z": 8.375,
+      "yawDeg": 0.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 6780",
+     "wall_s": 269.0
+    },
+    {
+     "step": 33,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 800
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.495,
+      "z": 8.375,
+      "yawDeg": -75.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 800",
+     "wall_s": 276.7
+    },
+    {
+     "step": 34,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 3310
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.05,
+      "z": 8.745,
+      "yawDeg": -75.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 3310",
+     "wall_s": 286.9
+    },
+    {
+     "step": 35,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 650
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.05,
+      "z": 8.745,
+      "yawDeg": -137.5,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 650",
+     "wall_s": 294.5
+    },
+    {
+     "step": 36,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.05,
+      "z": 8.745,
+      "yawDeg": -166.8,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 300",
+     "wall_s": 302.0
+    },
+    {
+     "step": 37,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 810
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.05,
+      "z": 8.745,
+      "yawDeg": -90.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold A 810",
+     "wall_s": 310.1
+    },
+    {
+     "step": 38,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 510
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.818,
+      "z": 8.745,
+      "yawDeg": -90.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 510",
+     "wall_s": 317.6
+    },
+    {
+     "step": 39,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 510
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.586,
+      "z": 8.745,
+      "yawDeg": -90.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 510",
+     "wall_s": 325.0
+    },
+    {
+     "step": 40,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.586,
+      "z": 8.745,
+      "yawDeg": -118.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 300",
+     "wall_s": 332.2
+    },
+    {
+     "step": 41,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.586,
+      "z": 8.745,
+      "yawDeg": -147.3,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 300",
+     "wall_s": 339.5
+    },
+    {
+     "step": 42,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.586,
+      "z": 8.745,
+      "yawDeg": -175.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 300",
+     "wall_s": 346.7
+    },
+    {
+     "step": 43,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.586,
+      "z": 8.745,
+      "yawDeg": 155.4,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 300",
+     "wall_s": 354.1
+    },
+    {
+     "step": 44,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 510
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.682,
+      "z": 8.534,
+      "yawDeg": 155.4,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 510",
+     "wall_s": 361.6
+    },
+    {
+     "step": 45,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.682,
+      "z": 8.534,
+      "yawDeg": 125.6,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 300",
+     "wall_s": 368.7
+    },
+    {
+     "step": 46,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 300
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.682,
+      "z": 8.534,
+      "yawDeg": 97.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 300",
+     "wall_s": 376.2
+    },
+    {
+     "step": 47,
+     "action": {
+      "action": "hold",
+      "key": "G",
+      "ms": 350
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.682,
+      "z": 8.534,
+      "yawDeg": 97.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold G 350",
+     "wall_s": 383.8
+    },
+    {
+     "step": 48,
+     "action": {
+      "action": "hold",
+      "key": "G",
+      "ms": 350
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.682,
+      "z": 8.534,
+      "yawDeg": 97.0,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold G 350",
+     "wall_s": 391.1
+    },
+    {
+     "step": 49,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 1860
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 1.682,
+      "z": 8.534,
+      "yawDeg": -87.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold A 1860",
+     "wall_s": 400.2
+    },
+    {
+     "step": 50,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 10530
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -3.052,
+      "z": 8.773,
+      "yawDeg": -87.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 10530",
+     "wall_s": 418.0
+    },
+    {
+     "step": 51,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 980
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -3.052,
+      "z": 8.773,
+      "yawDeg": -179.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold D 980",
+     "wall_s": 424.6
+    },
+    {
+     "step": 52,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 510
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -3.052,
+      "z": 8.541,
+      "yawDeg": -179.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "hold W 510",
+     "wall_s": 430.5
+    },
+    {
+     "step": 53,
+     "action": {
+      "action": "key",
+      "key": "6",
+      "repeat": 1
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -3.052,
+      "z": 8.541,
+      "yawDeg": -179.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 0.51,
+      "held": [
+       "Food waste bag / 06"
+      ],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+     },
+     "line": "key 6",
+     "wall_s": 435.6
+    },
+    {
+     "step": 54,
+     "action": {
+      "action": "hold",
+      "key": "J",
+      "ms": 540
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -3.052,
+      "z": 8.541,
+      "yawDeg": -179.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "carry",
+      "done": false,
+      "binned": false,
+      "toast": "松手 · 厨余垃圾袋 正落入绿色厨余桶 …"
+     },
+     "line": "hold J 540",
+     "wall_s": 441.7
+    },
+    {
+     "step": 55,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 1710
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -3.052,
+      "z": 8.541,
+      "yawDeg": 17.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold D 1710",
+     "wall_s": 450.7
+    },
+    {
+     "step": 56,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 730
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -2.95,
+      "z": 8.857,
+      "yawDeg": 17.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 730",
+     "wall_s": 458.4
+    },
+    {
+     "step": 57,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 820
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -2.95,
+      "z": 8.857,
+      "yawDeg": 95.8,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold A 820",
+     "wall_s": 466.0
+    },
+    {
+     "step": 58,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -1.753,
+      "z": 8.735,
+      "yawDeg": 95.8,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2670",
+     "wall_s": 475.7
+    },
+    {
+     "step": 59,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -0.557,
+      "z": 8.613,
+      "yawDeg": 95.8,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2670",
+     "wall_s": 485.3
+    },
+    {
+     "step": 60,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 1220
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -0.557,
+      "z": 8.613,
+      "yawDeg": -19.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold D 1220",
+     "wall_s": 493.6
+    },
+    {
+     "step": 61,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -0.966,
+      "z": 9.744,
+      "yawDeg": -19.9,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2670",
+     "wall_s": 503.2
+    },
+    {
+     "step": 62,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 1160
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": -0.966,
+      "z": 9.744,
+      "yawDeg": 90.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold A 1160",
+     "wall_s": 511.3
+    },
+    {
+     "step": 63,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2710
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 0.258,
+      "z": 9.742,
+      "yawDeg": 90.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2710",
+     "wall_s": 520.7
+    },
+    {
+     "step": 64,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 5530
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 2.749,
+      "z": 9.738,
+      "yawDeg": 90.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 5530",
+     "wall_s": 532.9
+    },
+    {
+     "step": 65,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 3.954,
+      "z": 9.736,
+      "yawDeg": 90.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2670",
+     "wall_s": 542.3
+    },
+    {
+     "step": 66,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 5.157,
+      "z": 9.734,
+      "yawDeg": 90.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2670",
+     "wall_s": 551.9
+    },
+    {
+     "step": 67,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 580
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 5.157,
+      "z": 9.734,
+      "yawDeg": 145.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold A 580",
+     "wall_s": 559.2
+    },
+    {
+     "step": 68,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 5.845,
+      "z": 8.747,
+      "yawDeg": 145.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2670",
+     "wall_s": 568.5
+    },
+    {
+     "step": 69,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 1060
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 5.845,
+      "z": 8.747,
+      "yawDeg": -114.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold A 1060",
+     "wall_s": 576.5
+    },
+    {
+     "step": 70,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 2670
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "street",
+      "phase": "idle",
+      "view": "fpv",
+      "x": 4.747,
+      "z": 8.257,
+      "yawDeg": -114.1,
+      "lift": -0.197,
+      "sel": "gripper",
+      "grip": 1.49,
+      "held": [],
+      "trash": "done",
+      "done": true,
+      "binned": true,
+      "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+     },
+     "line": "hold W 2670",
+     "wall_s": 586.3
+    }
+   ],
+   "outcome": "max_steps",
+   "summary": "",
+   "steps": 70,
+   "error": "",
+   "wall_s": 586.8,
+   "landmarks_after": [
+    {
+     "name": "客厅",
+     "floor": "apt",
+     "x": 2.344,
+     "z": 0.762,
+     "category": "room"
+    },
+    {
+     "name": "走廊",
+     "floor": "apt",
+     "x": 3.838,
+     "z": -0.146,
+     "category": "passage"
+    }
+   ],
+   "final_tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.747,
+    "z": 8.257,
+    "yawDeg": -114.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   }
+  }
+ ],
+ "final": {
+  "done": true,
+  "binned": true,
+  "held": [],
+  "level": "street",
+  "x": 4.747,
+  "z": 8.257,
+  "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+ },
+ "memory": {
+  "file": "D:\\mini_code_work\\worker-project_ai\\xiaozhou-tools\\mini-code-omni\\build\\omni\\robot_memory_headless.json",
+  "summary": {
+   "version": 2,
+   "updated_at": "2026-12-26 01:36:42",
+   "floors": {
+    "apt": {
+     "free_cells": 2810,
+     "occ_cells": 1355,
+     "unknown_cells": 12475,
+     "free_m2": 28.1,
+     "occ_m2": 13.55,
+     "explored_m2": 41.65,
+     "total_m2": 166.4,
+     "scan_count": 277
+    },
+    "street": {
+     "free_cells": 5402,
+     "occ_cells": 624,
+     "unknown_cells": 2934,
+     "free_m2": 54.02,
+     "occ_m2": 6.24,
+     "explored_m2": 60.26,
+     "total_m2": 89.6,
+     "scan_count": 80
+    }
+   },
+   "landmarks": [
+    {
+     "name": "客厅",
+     "floor": "apt",
+     "x": 2.344,
+     "z": 0.762,
+     "category": "room",
+     "desc": "",
+     "source": "model_vision",
+     "observations": 2,
+     "steps": [
+      2,
+      41
+     ]
+    },
+    {
+     "name": "走廊",
+     "floor": "apt",
+     "x": 3.838,
+     "z": -0.146,
+     "category": "passage",
+     "desc": "",
+     "source": "model_vision",
+     "observations": 1,
+     "steps": [
+      32
+     ]
+    }
+   ],
+   "places": 38,
+   "edges": 71,
+   "trajectory_points": 58,
+   "scans_integrated": 357,
+   "total_travelled_m": 49.57
+  },
+  "ascii_maps": {
+   "apt": "??????????????????????????????.?????????\n?????????????????????????????##?????????\n???????????????####################?????\n???????????????#..#...###......####?????\n???????????????##.................#?????\n????????????????#....###.###....#.#?????\n????????????????#...???#.#?#....#.#?????\n???????????????????????#.#?#..########??\n???????????????????????#.#?#..#...####??\n???????????????????????#.#?#.........#??\n?????????????......????#.###.........#??\n????????????#........###.....##......#??\n????????????#...#..######....##......#??\n?????????????..##.#########..#########??\n?????????????????????...#....#?....?????\n?????????????????????#...##..#...#??????\n?????????????????????#####?#.....#??????\n???????????????????????...?#.....#??????\n???????????????????????#####..#.##??????\n??????????????????????????##.##.##??????\n??????????????????????????##.##?#???????\n???????????????????????????#.##?????????\n???????????????????????????#.##?????????\n???????????????????????????#.##?????????\n???????????????????????????####?????????\n????????????????????????????????????????",
+   "street": "?????????????##???#################?????\n?????????????..?..#######.##.##....????.\n????????????...?..........##.##...????..\n.???????????...??.........##..#.#?????..\n..??????????..????........##..####???...\n...#..??????..????...............#####..\n.......?????..??????....................\n........????..??#?????#.................\n..........??.#??#??#??#.................\n..........#############.##..............\n..........#..........#..##.....@........\n........#...............................\n........................................\n........................................"
+  }
+ },
+ "supervisor": {
+  "fpv_view_switches": 1,
+  "notes": [],
+  "qa": {
+   "pending": false,
+   "last_step": -99,
+   "last_xy": null,
+   "arrived": false,
+   "asked": 0,
+   "accepted": 0,
+   "rejected": 0,
+   "miss": 0,
+   "log": []
+  },
+  "skills": {
+   "names": [
+    "drop",
+    "pick"
+   ],
+   "log": [
+    {
+     "skill": "pick",
+     "event": "start",
+     "target": [
+      4.9,
+      -2.01
+     ]
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 1,
+     "action": "hold E 780"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 2,
+     "action": "hold K 20"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 3,
+     "action": "key 2"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 4,
+     "action": "hold J 2020"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 5,
+     "action": "key 3"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 6,
+     "action": "hold K 1260"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 7,
+     "action": "key 4"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 8,
+     "action": "hold J 160"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 9,
+     "action": "key 6"
+    },
+    {
+     "skill": "pick",
+     "event": "step",
+     "idx": 10,
+     "action": "hold K 580"
+    },
+    {
+     "skill": "drop",
+     "event": "start",
+     "target": [
+      -3.16,
+      8.54
+     ]
+    },
+    {
+     "skill": "drop",
+     "event": "step",
+     "idx": 1,
+     "action": "key 6"
+    },
+    {
+     "skill": "drop",
+     "event": "step",
+     "idx": 2,
+     "action": "hold J 540"
+    }
+   ]
+  },
+  "brief_chars_last": 713,
+  "context_requests_served": 70
+ },
+ "stats": {
+  "prompt_calls": 70,
+  "stale_drops": 0,
+  "invalid_outputs": 0,
+  "actions_sent": 70,
+  "actions_executed": 70,
+  "action_failures": 0,
+  "frames_received": 3939,
+  "frame_bytes": 136176750,
+  "last_latency_s": 6.556,
+  "last_prompt_tokens": 1862,
+  "last_multimodal_tokens": 0,
+  "last_completion_tokens": 8,
+  "last_history_frames": 0,
+  "last_history_tokens": 0,
+  "repeat_stops": 0,
+  "repeat_blocks": 0,
+  "completion_audits": 0,
+  "done_rejections": 0,
+  "last_audit_latency_s": null,
+  "plan_calls": 0,
+  "plan_skipped": 1,
+  "last_plan_latency_s": null,
+  "last_context_wait_s": 0.083,
+  "last_select_s": 0.001,
+  "last_history_prefetched": 0
+ },
+ "records": [
+  {
+   "step": 1,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1560
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.8,
+    "z": -2.054,
+    "yawDeg": -180.0,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1560",
+   "wall_s": 8.8,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 2,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 570
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.8,
+    "z": -2.054,
+    "yawDeg": 126.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 570",
+   "wall_s": 16.8,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 3,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1510
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.353,
+    "z": -2.457,
+    "yawDeg": 126.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1510",
+   "wall_s": 26.1,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 4,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 420
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.353,
+    "z": -2.457,
+    "yawDeg": 86.0,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 420",
+   "wall_s": 33.9,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 5,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 4000
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.149,
+    "z": -2.333,
+    "yawDeg": 86.0,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 4000",
+   "wall_s": 45.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 6,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1690
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.908,
+    "z": -2.28,
+    "yawDeg": 86.0,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1690",
+   "wall_s": 55.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 7,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 910
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.908,
+    "z": -2.28,
+    "yawDeg": -1.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 910",
+   "wall_s": 61.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 8,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 610
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": 0.0,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 610",
+   "wall_s": 66.8,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 9,
+   "action": {
+    "action": "hold",
+    "key": "E",
+    "ms": 780
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold E 780",
+   "wall_s": 72.8,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 10,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 20
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "shoulder_pan",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold K 20",
+   "wall_s": 78.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 11,
+   "action": {
+    "action": "key",
+    "key": "2",
+    "repeat": 1
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "shoulder_lift",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "key 2",
+   "wall_s": 83.1,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 12,
+   "action": {
+    "action": "hold",
+    "key": "J",
+    "ms": 2020,
+    "progress": "夹取中 4/17 步"
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "shoulder_lift",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold J 2020",
+   "wall_s": 94.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 13,
+   "action": {
+    "action": "key",
+    "key": "3",
+    "repeat": 1
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "elbow_flex",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "key 3",
+   "wall_s": 99.9,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 14,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 1260
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "elbow_flex",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold K 1260",
+   "wall_s": 107.1,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 15,
+   "action": {
+    "action": "key",
+    "key": "4",
+    "repeat": 1
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "wrist_flex",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "key 4",
+   "wall_s": 112.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 16,
+   "action": {
+    "action": "hold",
+    "key": "J",
+    "ms": 160
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "wrist_flex",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold J 160",
+   "wall_s": 117.9,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 17,
+   "action": {
+    "action": "key",
+    "key": "6",
+    "repeat": 1
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.57,
+    "held": [],
+    "trash": "todo",
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "key 6",
+   "wall_s": 123.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 18,
+   "action": {
+    "action": "hold",
+    "key": "K",
+    "ms": 580
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -1.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold K 580",
+   "wall_s": 129.1,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 19,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 1040
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.903,
+    "z": -2.01,
+    "yawDeg": -99.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold D 1040",
+   "wall_s": 138.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 20,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 580
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.642,
+    "z": -2.054,
+    "yawDeg": -99.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold W 580",
+   "wall_s": 147.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 21,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 580
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.642,
+    "z": -2.054,
+    "yawDeg": -44.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold A 580",
+   "wall_s": 155.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 22,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3440
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.554,
+    "z": -0.951,
+    "yawDeg": -44.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold W 3440",
+   "wall_s": 167.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 23,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 420
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.554,
+    "z": -0.951,
+    "yawDeg": -4.5,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold A 420",
+   "wall_s": 175.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 24,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2690
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.459,
+    "z": 0.259,
+    "yawDeg": -4.5,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold W 2690",
+   "wall_s": 186.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 25,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1890
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.392,
+    "z": 1.039,
+    "yawDeg": -4.5,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold W 1890",
+   "wall_s": 196.5,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 26,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3130
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.282,
+    "z": 2.445,
+    "yawDeg": -4.5,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold W 3130",
+   "wall_s": 208.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 27,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 210
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.282,
+    "z": 2.445,
+    "yawDeg": 16.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold A 210",
+   "wall_s": 216.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 28,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3020
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.661,
+    "z": 3.755,
+    "yawDeg": 16.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold W 3020",
+   "wall_s": 227.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 29,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 240
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.661,
+    "z": 3.755,
+    "yawDeg": -7.4,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "辅助夹持完成 · 已抓住 厨余垃圾袋"
+   },
+   "line": "hold D 240",
+   "wall_s": 235.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 30,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3130
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "closing",
+    "view": "fpv",
+    "x": 3.51,
+    "z": 4.921,
+    "yawDeg": -7.4,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 3130",
+   "wall_s": 246.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 31,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 510
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.495,
+    "z": 5.317,
+    "yawDeg": 0.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 510",
+   "wall_s": 254.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 32,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 6780
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.495,
+    "z": 8.375,
+    "yawDeg": 0.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 6780",
+   "wall_s": 269.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 33,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 800
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.495,
+    "z": 8.375,
+    "yawDeg": -75.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 800",
+   "wall_s": 276.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 34,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 3310
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.05,
+    "z": 8.745,
+    "yawDeg": -75.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 3310",
+   "wall_s": 286.9,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 35,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 650
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.05,
+    "z": 8.745,
+    "yawDeg": -137.5,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 650",
+   "wall_s": 294.5,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 36,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.05,
+    "z": 8.745,
+    "yawDeg": -166.8,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 300",
+   "wall_s": 302.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 37,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 810
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.05,
+    "z": 8.745,
+    "yawDeg": -90.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold A 810",
+   "wall_s": 310.1,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 38,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 510
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.818,
+    "z": 8.745,
+    "yawDeg": -90.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 510",
+   "wall_s": 317.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 39,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 510
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.586,
+    "z": 8.745,
+    "yawDeg": -90.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 510",
+   "wall_s": 325.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 40,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.586,
+    "z": 8.745,
+    "yawDeg": -118.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 300",
+   "wall_s": 332.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 41,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.586,
+    "z": 8.745,
+    "yawDeg": -147.3,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 300",
+   "wall_s": 339.5,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 42,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.586,
+    "z": 8.745,
+    "yawDeg": -175.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 300",
+   "wall_s": 346.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 43,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.586,
+    "z": 8.745,
+    "yawDeg": 155.4,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 300",
+   "wall_s": 354.1,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 44,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 510
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.682,
+    "z": 8.534,
+    "yawDeg": 155.4,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 510",
+   "wall_s": 361.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 45,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.682,
+    "z": 8.534,
+    "yawDeg": 125.6,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 300",
+   "wall_s": 368.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 46,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 300
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.682,
+    "z": 8.534,
+    "yawDeg": 97.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 300",
+   "wall_s": 376.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 47,
+   "action": {
+    "action": "hold",
+    "key": "G",
+    "ms": 350
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.682,
+    "z": 8.534,
+    "yawDeg": 97.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold G 350",
+   "wall_s": 383.8,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 48,
+   "action": {
+    "action": "hold",
+    "key": "G",
+    "ms": 350
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.682,
+    "z": 8.534,
+    "yawDeg": 97.0,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold G 350",
+   "wall_s": 391.1,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 49,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 1860
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 1.682,
+    "z": 8.534,
+    "yawDeg": -87.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold A 1860",
+   "wall_s": 400.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 50,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 10530
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -3.052,
+    "z": 8.773,
+    "yawDeg": -87.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 10530",
+   "wall_s": 418.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 51,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 980
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -3.052,
+    "z": 8.773,
+    "yawDeg": -179.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold D 980",
+   "wall_s": 424.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 52,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 510
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -3.052,
+    "z": 8.541,
+    "yawDeg": -179.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "hold W 510",
+   "wall_s": 430.5,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 53,
+   "action": {
+    "action": "key",
+    "key": "6",
+    "repeat": 1
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -3.052,
+    "z": 8.541,
+    "yawDeg": -179.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 0.51,
+    "held": [
+     "Food waste bag / 06"
+    ],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "电梯下行 · 前往 1F 街道层 垃圾分类点"
+   },
+   "line": "key 6",
+   "wall_s": 435.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 54,
+   "action": {
+    "action": "hold",
+    "key": "J",
+    "ms": 540
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -3.052,
+    "z": 8.541,
+    "yawDeg": -179.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "carry",
+    "done": false,
+    "binned": false,
+    "toast": "松手 · 厨余垃圾袋 正落入绿色厨余桶 …"
+   },
+   "line": "hold J 540",
+   "wall_s": 441.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 55,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 1710
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -3.052,
+    "z": 8.541,
+    "yawDeg": 17.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold D 1710",
+   "wall_s": 450.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 56,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 730
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -2.95,
+    "z": 8.857,
+    "yawDeg": 17.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 730",
+   "wall_s": 458.4,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 57,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 820
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -2.95,
+    "z": 8.857,
+    "yawDeg": 95.8,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold A 820",
+   "wall_s": 466.0,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 58,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -1.753,
+    "z": 8.735,
+    "yawDeg": 95.8,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2670",
+   "wall_s": 475.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 59,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -0.557,
+    "z": 8.613,
+    "yawDeg": 95.8,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2670",
+   "wall_s": 485.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 60,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 1220
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -0.557,
+    "z": 8.613,
+    "yawDeg": -19.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold D 1220",
+   "wall_s": 493.6,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 61,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -0.966,
+    "z": 9.744,
+    "yawDeg": -19.9,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2670",
+   "wall_s": 503.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 62,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 1160
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": -0.966,
+    "z": 9.744,
+    "yawDeg": 90.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold A 1160",
+   "wall_s": 511.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 63,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2710
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 0.258,
+    "z": 9.742,
+    "yawDeg": 90.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2710",
+   "wall_s": 520.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 64,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 5530
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 2.749,
+    "z": 9.738,
+    "yawDeg": 90.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 5530",
+   "wall_s": 532.9,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 65,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 3.954,
+    "z": 9.736,
+    "yawDeg": 90.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2670",
+   "wall_s": 542.3,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 66,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 5.157,
+    "z": 9.734,
+    "yawDeg": 90.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2670",
+   "wall_s": 551.9,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 67,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 580
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 5.157,
+    "z": 9.734,
+    "yawDeg": 145.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold A 580",
+   "wall_s": 559.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 68,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 5.845,
+    "z": 8.747,
+    "yawDeg": 145.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2670",
+   "wall_s": 568.5,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 69,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 1060
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 5.845,
+    "z": 8.747,
+    "yawDeg": -114.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold A 1060",
+   "wall_s": 576.5,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 70,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 2670
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "street",
+    "phase": "idle",
+    "view": "fpv",
+    "x": 4.747,
+    "z": 8.257,
+    "yawDeg": -114.1,
+    "lift": -0.197,
+    "sel": "gripper",
+    "grip": 1.49,
+    "held": [],
+    "trash": "done",
+    "done": true,
+    "binned": true,
+    "toast": "厨余垃圾已投入 绿色厨余桶 · 任务完成 ✓"
+   },
+   "line": "hold W 2670",
+   "wall_s": 586.3,
+   "phase": "task",
+   "attempt": 1
+  }
+ ]
+}

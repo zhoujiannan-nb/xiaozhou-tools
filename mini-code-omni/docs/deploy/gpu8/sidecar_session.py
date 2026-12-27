@@ -64,15 +64,48 @@ LITERAL_DIRECTIVE_MARKERS = ("数字逐位照抄", "只输出这一行", "照抄
 # skips the planning call and stale-drop, and its `done` is accepted as-is.
 ROBOT_DIRECTIVE_MARKERS = ("【机器人模式】", "[机器人模式]")
 
-ROBOT_GUIDED_REGEX = (
-    r'^(?:hold [A-Za-z][A-Za-z0-9+]*(?: [0-9]{1,5})?'
+# Robot mode may batch 1-3 deterministic consecutive actions in one response
+# (one action per line, executed in order).  `done` must be the only line.
+_ROBOT_ACTION_LINE = (
+    r'(?:hold [A-Za-z][A-Za-z0-9+]* [0-9]{1,5}'
     r'|key [A-Za-z0-9+_-]{1,24}(?: [0-9]{1,2})?'
     r'|[A-Z][0-9A-Z]{2}'
     r'|note [^\n]{1,40}'
-    r'|wait'
+    r'|wait)'
+)
+ROBOT_GUIDED_REGEX = (
+    r'^(?:' + _ROBOT_ACTION_LINE +
+    r'(?:\n' + _ROBOT_ACTION_LINE + r'){0,2}'
     r'|done [^\n]{1,200})'
     r'(?:\nprogress [^\n]{1,80})?$'
 )
+ROBOT_GUIDED_RE = re.compile(ROBOT_GUIDED_REGEX)
+
+
+def robot_early_stop(text: str) -> bool:
+    """Early-return predicate for streamed robot answers.
+
+    Only stops when the grammar guarantees no further token can change the
+    parsed action: a full batch of 3 actions whose last line is ``wait`` or a
+    fixed-width 3-char shorthand (``W30``) — neither can be extended by more
+    digits.  A ``hold X 50`` line is NOT stopped early because the model may
+    still be streaming the remaining digits (``hold X 500``); a ``done`` line is
+    NOT stopped early because its summary text is still streaming.
+    """
+    t = (text or "").strip()
+    if not t or not ROBOT_GUIDED_RE.fullmatch(t):
+        return False
+    actions = parse_compact_actions(t)
+    if not actions or len(actions) < 3:
+        return False
+    if actions[0].get("action") == "done":
+        return False
+    last = actions[-1]
+    if last.get("action") == "wait":
+        return True
+    last_line = t.splitlines()[-1].strip()
+    return bool(re.fullmatch(r"[A-Z][0-9A-Z]{2}", last_line))
+
 
 ACTION_GUIDED_REGEX = (
     r'^(?:(?:click|double_click|right_click) (?:1000|[0-9]{1,3}) (?:1000|[0-9]{1,3})'
@@ -230,7 +263,7 @@ LITERAL_SYSTEM = (
 # prefix cache makes it nearly free, while every *question* token costs prefill.
 ROBOT_SYSTEM = (
     "你是家用移动机器人 LENEO L-01 的视觉自主控制模块。看最后一张[当前画面]（第一视角，云台可转）"
-    "和【空间记忆与本体状态】简报（真实位姿/地标/通行建议/雷达/本体状态），只输出一行简短动作，不要解释。\n"
+    "和【空间记忆与本体状态】简报（真实位姿/地标/通行建议/雷达/本体状态），输出 1~3 行简短动作（默认 1 行），不要解释。\n"
     "动作：hold 按键 毫秒（例 hold W 1200）；hold 键+键 毫秒 同时按（例 hold W+J 500）；key 按键；"
     "note 地点名；wait；done 简短结果。也可写 3 字符简写：按键+两位 0-9/A-Z（36 进制×20ms，如 W30 = hold W 2160）。\n"
     "按键：W/S 前进/后退 0.45m/s；A/D 左/右转 1.65rad/s（90°≈950ms，30°≈300ms，掉头≈1900ms）；Z/X 镜头左/右；"
@@ -238,13 +271,15 @@ ROBOT_SYSTEM = (
     "Q/E 升降桅杆 ±0.25m/s；key 1..6 选关节（1肩转 2肩抬 3肘 4腕俯仰 5腕滚转 6夹爪），"
     "J 正向/K 反向 1.8rad/s（选 6 时 K 闭合夹取、J 张开释放）；H 回 HOME。\n"
     "规则：\n"
-    "1) 每次只输出一个动作，等新画面再决定。\n"
+    "1) 默认输出 1 个动作；若提示写「一次输出连续 N 步」或「请一次输出前 2 行」，就一次输出 N 行（每行一个动作，最多 3 行），"
+    "系统按顺序执行；需要看画面确认结果时只输出 1 行。\n"
     "2) 看简报「雷达[前 左前 左 左后 后 右后 右 右前]」：某方向 <0.5 就是墙/障碍，别往那边前进；前方 ≥1.0 才 hold W。"
     "撞墙或被挡（最近动作显示 未执行 / 画面无明显变化 / 雷达前方<0.5）不要重复原动作：先转向或后退。"
     "前方 <0.5 要转向时：看雷达，转 90°（hold A 950 或 hold D 950）到「左」或「右」显示「空」的一侧；两侧都堵就掉头 hold A 1900。\n"
     "3) 有「通行建议」或「探索建议」就照它走：它是空间记忆按地图 A* 算的路线，已写成相对你当前朝向的动作+毫秒，"
-    "格式如「右转50°≈hold D 530 → 前进0.7m≈hold W 1560 → …」。每步只做第一项（右转50°就输出 hold D 530，"
-    "前进0.7m 就输出 hold W 1560，照抄毫秒、不用换算），做完看新简报再走下一项；到达后建议会自动换下一段/下一处。"
+    "格式如「右转50°≈hold D 530 → 前进0.7m≈hold W 1560 → …」。若建议里写「请一次输出前 2 行」，就一次输出前 2 行"
+    "（每行一个动作，照抄毫秒）；否则只做第一项（右转50°就输出 hold D 530，前进0.7m 就输出 hold W 1560，照抄毫秒、不用换算），"
+    "做完看新简报再走下一项；到达后建议会自动换下一段/下一处。"
     "若执行后简要建议没变（没走动/被挡），别重复原动作：按规则2转向或后退；雷达前方 <0.5 时不前进。"
     "地图 . 可走 # 障碍 ? 未探索：只沿 . 走，不要开进 ?。\n"
     "4) 边走边看：看到可辨认的房间/家具/物体/通道立刻 note 名称（厨房、厨余垃圾袋、餐桌、电梯口、绿色厨余桶、1F电梯口）；"
@@ -273,20 +308,11 @@ def _clamp_coord(value: Any) -> int:
     return max(0, min(1000, n))
 
 
-def parse_compact_action(text: str) -> dict[str, Any] | None:
-    """Parse the one-line action grammar (``click 392 331`` etc.)."""
-    t = (text or "").strip()
-    if not t:
+def _parse_compact_line(first: str) -> dict[str, Any] | None:
+    """Parse one compact action line (``click 392 331`` etc.)."""
+    first = (first or "").strip()
+    if not first:
         return None
-    lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
-    if not lines:
-        return None
-    first = lines[0]
-    progress = ""
-    for ln in lines[1:]:
-        low = ln.lower()
-        if low.startswith("progress"):
-            progress = ln[len("progress"):].strip(" :：\t")
     parts = first.split()
     if not parts:
         return None
@@ -360,9 +386,56 @@ def parse_compact_action(text: str) -> dict[str, Any] | None:
         body = first[len(parts[0]):].lstrip(" ")
         if body:
             obj = {"action": "done", "summary": body}
-    if obj is not None and progress:
-        obj["progress"] = progress
     return obj
+
+
+def parse_compact_actions(text: str, max_actions: int = 3) -> list[dict[str, Any]]:
+    """Parse 1..N compact action lines (robot mode batching).
+
+    ``progress`` lines are metadata, not actions; ``done`` is only valid as the
+    sole action line (it truncates any batch).  Returns [] when nothing parses.
+    """
+    t = (text or "").strip()
+    if not t:
+        return []
+    lines = [ln.strip() for ln in t.splitlines() if ln.strip()]
+    actions: list[dict[str, Any]] = []
+    progress = ""
+    for ln in lines:
+        low = ln.lower()
+        if low.startswith("progress"):
+            progress = ln[len("progress"):].strip(" :：\t")
+            continue
+        obj = _parse_compact_line(ln)
+        if obj is None:
+            continue
+        if obj.get("action") == "done":
+            if not actions:
+                if progress:
+                    obj["progress"] = progress
+                return [obj]
+            break
+        actions.append(obj)
+        if len(actions) >= max_actions:
+            break
+    if actions and progress:
+        actions[-1]["progress"] = progress
+    return actions
+
+
+def parse_compact_action(text: str) -> dict[str, Any] | None:
+    """Parse the first compact action line (``click 392 331`` etc.)."""
+    actions = parse_compact_actions(text)
+    return actions[0] if actions else None
+
+
+def parse_actions(text: str, max_actions: int = 3) -> list[dict[str, Any]]:
+    """Parse one or more actions (compact multi-line first, JSON fallback)."""
+    actions = parse_compact_actions(text, max_actions=max_actions)
+    if actions:
+        return actions
+    obj = parse_action(text)
+    return [obj] if obj is not None else []
 
 
 def parse_action(text: str) -> dict[str, Any] | None:
@@ -580,7 +653,12 @@ class ActionSession:
         self._robot_ctx_seq = 0
         self._robot_ctx_applied = 0
         self._robot_ctx_fut: asyncio.Future | None = None
-        self.robot_context_timeout_s = 1.5
+        # R12: 1.5 s was too tight for the honest supervisor (scan-matching
+        # odometry + map brief); a timeout makes the model act on the previous
+        # brief (2-step-stale → pick fine-alignment oscillated, run9: 162/202
+        # timeouts).  The supervisor now drains sensor samples between steps so
+        # the ack normally arrives in < 0.2 s; 3.0 s is only a safety net.
+        self.robot_context_timeout_s = 3.0
 
         self.events: deque[dict[str, Any]] = deque(maxlen=160)
         self._event_seq = 0
@@ -1254,7 +1332,7 @@ class ActionSession:
                     else:
                         line += "；已执行"
                 lines.append(line)
-        lines.append("按最后一张[当前画面]和空间记忆决定下一步，只输出一行动作。")
+        lines.append("按最后一张[当前画面]和空间记忆决定下一步，输出 1~3 行动作（默认 1 行；确定的连续动作可一次给出多行，每行一个动作）。")
         return "\n".join(lines)
 
     def _question(self) -> str:
@@ -1348,41 +1426,64 @@ class ActionSession:
             system_prompt, guided_regex = ROBOT_SYSTEM, ROBOT_GUIDED_REGEX
         else:
             system_prompt, guided_regex = SESSION_SYSTEM, ACTION_GUIDED_REGEX
+        is_robot = self._is_robot()
         try:
-            res = await asyncio.to_thread(
-                ask_with_frames, question, specs,
-                system_prompt=system_prompt,
-                max_tokens=self.max_tokens,
-                guided_regex=guided_regex, timeout=120.0,
-            )
+            if is_robot:
+                # Robot mode: stream tokens and return early once the answer is
+                # a complete terminal response (done / full 3-action batch).
+                res = await asyncio.to_thread(
+                    ask_with_frames, question, specs,
+                    system_prompt=system_prompt,
+                    max_tokens=self.max_tokens,
+                    guided_regex=guided_regex, timeout=120.0,
+                    stream=True, early_stop=robot_early_stop,
+                )
+            else:
+                res = await asyncio.to_thread(
+                    ask_with_frames, question, specs,
+                    system_prompt=system_prompt,
+                    max_tokens=self.max_tokens,
+                    guided_regex=guided_regex, timeout=120.0,
+                )
         except Exception as e:
             self.last_error = "model: %s: %s" % (type(e).__name__, e)
             return {"kind": "error", "error": self.last_error}
         latency = time.perf_counter() - t0
         if self.task_id != tid:
             return {"kind": "preempted"}
+        raw = getattr(res, "raw", None) or {}
         self.stats["last_latency_s"] = round(latency, 3)
         self.stats["last_prompt_tokens"] = int(getattr(res, "prompt_tokens", 0) or 0)
         self.stats["last_multimodal_tokens"] = int(getattr(res, "multimodal_tokens", 0) or 0)
         self.stats["last_completion_tokens"] = int(getattr(res, "completion_tokens", 0) or 0)
+        self.stats["last_streamed"] = bool(raw.get("_streamed"))
+        self.stats["last_stopped_early"] = bool(raw.get("_stopped_early"))
         self.stats["last_history_frames"] = ctxmeta["history_sent"]
         self.stats["last_history_tokens"] = ctxmeta["history_tokens"]
         self.stats["last_history_prefetched"] = ctxmeta.get("history_prefetched", 0)
-        action = parse_action(getattr(res, "answer", ""))
+        answer = getattr(res, "answer", "")
+        if is_robot:
+            actions = parse_actions(answer)
+            action = actions[0] if actions else None
+        else:
+            actions = []
+            action = parse_action(answer)
         if action is None:
-            return {"kind": "invalid", "answer": getattr(res, "answer", ""),
+            return {"kind": "invalid", "answer": answer,
                     "latency": latency, "snap": snap}
         # Literal directives copy a fixed line and do not depend on pixel
         # positions, so a frame that changed while the model was thinking
         # must not discard the answer (re-generating costs a full model call).
-        stale, metrics = ((False, None) if (self._is_literal() or self._is_robot())
+        stale, metrics = ((False, None) if (self._is_literal() or is_robot)
                           else self._stale_check(snap, action))
         if stale:
             return {"kind": "stale", "snap": snap, "latency": latency,
-                    "answer": getattr(res, "answer", ""), "action": action,
+                    "answer": answer, "action": action,
                     "metrics": metrics}
         return {
-            "kind": "action", "action": action, "answer": getattr(res, "answer", ""),
+            "kind": "action", "action": action,
+            "actions": actions if is_robot else [action],
+            "answer": answer,
             "latency": latency, "select_s": select_s, "snap": snap, "ctx": ctxmeta,
             "prompt_tokens": int(getattr(res, "prompt_tokens", 0) or 0),
             "multimodal_tokens": int(getattr(res, "multimodal_tokens", 0) or 0),
@@ -1645,6 +1746,11 @@ class ActionSession:
                             repeat_blocked = 0
                         elif last_action_name == "wait":
                             pass
+                        elif last_action_name == "note" and self._is_robot():
+                            # v6.3: a robot `note` is a pure labelling action; it
+                            # never moves the base, so it must not arm the repeat
+                            # guard for the next step (run10: note 厨房 → blocked).
+                            pass
                         elif action_was_repeat:
                             no_change_streak += 1
                         else:
@@ -1719,18 +1825,76 @@ class ActionSession:
                 stale = 0
                 invalid = 0
                 self._invalid_note = ""
-                action = out["action"]
+                actions_list = out.get("actions") or [out["action"]]
+                if not isinstance(actions_list, list) or not actions_list:
+                    actions_list = [out["action"]]
                 snap = out["snap"]
-                step_no = len(self.steps) + 1
-                if action.get("action") == "done":
-                    proposed_progress = str(action.get("progress") or "").strip()[:800]
-                    summary = str(action.get("summary") or "已完成")
-                    if self._is_robot():
-                        # Robot autonomy mode: `done` closes the phase immediately.
-                        # The local supervisor checks the real world state (telemetry),
-                        # not the model's claim; no second model call is paid here.
+                batch_size = len(actions_list)
+                for batch_idx, action in enumerate(actions_list):
+                    if self.task_id != tid or not self.task_active:
+                        return
+                    step_no = len(self.steps) + 1
+                    if action.get("action") == "done":
+                        proposed_progress = str(action.get("progress") or "").strip()[:800]
+                        summary = str(action.get("summary") or "已完成")
+                        if self._is_robot():
+                            # Robot autonomy mode: `done` closes the phase immediately.
+                            # The local supervisor checks the real world state (telemetry),
+                            # not the model's claim; no second model call is paid here.
+                            if proposed_progress:
+                                self._progress = proposed_progress
+                            self.steps.append({
+                                "step": step_no, "task_id": tid,
+                                "action": action, "action_id": uuid.uuid4().hex[:12],
+                                "answer": out.get("answer", "")[:600],
+                                "latency_s": round(float(out.get("latency", 0.0)), 3),
+                                "prompt_tokens": out.get("prompt_tokens"),
+                                "multimodal_tokens": out.get("multimodal_tokens"),
+                                "completion_tokens": out.get("completion_tokens"),
+                                "history_frames": out["ctx"].get("history_sent"),
+                                "window_tokens": out["ctx"].get("window_tokens"),
+                                "snapshot_ts": round(snap.ts, 3),
+                                "audit_reason": "robot-mode: accepted without model audit (supervisor verifies world state)",
+                            })
+                            self._event("done", summary)
+                            self.task_active = False
+                            self.busy = False
+                            await self._emit({"type": "task_done", "task_id": tid,
+                                              "summary": summary, "steps": len(self.steps)})
+                            return
+                        audit = await self._audit_completion(tid, summary, proposed_progress)
+                        if self.task_id != tid or audit is None:
+                            return
+                        if audit.get("verdict") != "complete":
+                            self.stats["done_rejections"] = int(
+                                self.stats.get("done_rejections", 0)) + 1
+                            self._audit_rejections += 1
+                            reason = str(audit.get("reason") or "没有通过完成验收")
+                            self._audit_note = (
+                                "你刚才提交的 done 没有生效，验收未通过。"
+                                "缺少/问题：" + reason +
+                                " 请继续操作补齐。只有把用户要求的全部动作和数量都完成后才能再次 done；"
+                                "不要只重复 done，也不要把部分完成说成完成。"
+                            )
+                            self._event("done_rejected",
+                                        "完成验收未通过（%d/3）：%s"
+                                        % (self._audit_rejections, reason))
+                            if self._audit_rejections >= 3:
+                                self._task_error(
+                                    tid, "Agent 连续 3 次宣布完成但未通过验收：%s" % reason)
+                                return
+                            await asyncio.sleep(0.15)
+                            continue
                         if proposed_progress:
+                            if not self._plan:
+                                self._plan = proposed_progress
                             self._progress = proposed_progress
+                        proposed_plan = str(action.get("plan") or "").strip()[:800]
+                        if proposed_plan:
+                            self._plan = proposed_plan
+                        self._audit_note = ""
+                        self._event("audit", "完成验收通过：" +
+                                    str(audit.get("reason") or ""))
                         self.steps.append({
                             "step": step_no, "task_id": tid,
                             "action": action, "action_id": uuid.uuid4().hex[:12],
@@ -1742,37 +1906,70 @@ class ActionSession:
                             "history_frames": out["ctx"].get("history_sent"),
                             "window_tokens": out["ctx"].get("window_tokens"),
                             "snapshot_ts": round(snap.ts, 3),
-                            "audit_reason": "robot-mode: accepted without model audit (supervisor verifies world state)",
+                            "audit_reason": str(audit.get("reason") or "")[:500],
                         })
                         self._event("done", summary)
                         self.task_active = False
                         self.busy = False
                         await self._emit({"type": "task_done", "task_id": tid,
-                                          "summary": summary, "steps": len(self.steps)})
+                                          "summary": summary,
+                                          "steps": len(self.steps)})
                         return
-                    audit = await self._audit_completion(tid, summary, proposed_progress)
-                    if self.task_id != tid or audit is None:
-                        return
-                    if audit.get("verdict") != "complete":
-                        self.stats["done_rejections"] = int(
-                            self.stats.get("done_rejections", 0)) + 1
-                        self._audit_rejections += 1
-                        reason = str(audit.get("reason") or "没有通过完成验收")
-                        self._audit_note = (
-                            "你刚才提交的 done 没有生效，验收未通过。"
-                            "缺少/问题：" + reason +
-                            " 请继续操作补齐。只有把用户要求的全部动作和数量都完成后才能再次 done；"
-                            "不要只重复 done，也不要把部分完成说成完成。"
-                        )
-                        self._event("done_rejected",
-                                    "完成验收未通过（%d/3）：%s"
-                                    % (self._audit_rejections, reason))
-                        if self._audit_rejections >= 3:
-                            self._task_error(
-                                tid, "Agent 连续 3 次宣布完成但未通过验收：%s" % reason)
-                            return
-                        await asyncio.sleep(0.15)
-                        continue
+
+                    action_id = uuid.uuid4().hex[:12]
+                    action_name = str(action.get("action") or "")
+                    action_key = action_signature(action)
+                    if action_name != "wait" and not (action_name == "note" and self._is_robot()):
+                        same_gesture = action_key == last_action_key
+                        nearby = near_click(action, last_action_obj)
+                        if (same_gesture or nearby) and no_change_streak >= 1:
+                            repeat_blocked += 1
+                            self.stats["repeat_blocks"] = int(self.stats.get("repeat_blocks", 0)) + 1
+                            self._event("repeat_rejected",
+                                        "重复/邻近动作未执行（%d/3）：%s"
+                                        % (repeat_blocked, describe_action(action)),
+                                        action_id=action_id)
+                            what = ("与上一步完全相同" if same_gesture
+                                    else "与上一步几乎点在同一个区域")
+                            if self._is_robot():
+                                self._repeat_note = (
+                                    "你刚才的 %s 与上一步相同且画面无明显变化，已被拦截、没有执行（不是任务完成）。"
+                                    "多半是撞到墙/家具被挡住了：改用 A 或 D 转向（约 0.2~0.3 秒 ≈ 20~30°）再走，"
+                                    "或用 S 后退、换别的按键；不要重复同一动作。"
+                                    % describe_action(action))
+                            else:
+                                self._repeat_note = (
+                                    "你刚才提出的 %s %s，且上一步执行后画面没有明显变化；"
+                                    "这次动作已被系统拦截、没有执行（不是任务完成）。"
+                                    "如果刚才点击的是输入框/文本区（只是获得焦点、画面无明显变化），"
+                                    "下一步直接 type 输入文字，不要反复点击；"
+                                    "需要等页面加载就用 wait；否则请重新核对目标，换控件/动作或滚动/返回，"
+                                    "不要只挪几个像素再点同一区域。"
+                                    "不要再次提交同一个/相邻坐标的同一动作。"
+                                    % (describe_action(action), what)
+                                )
+                            if repeat_blocked >= 3:
+                                self.stats["repeat_stops"] = int(self.stats.get("repeat_stops", 0)) + 1
+                                self._event("repeat_stopped",
+                                            "模型连续 3 次提交同一个/相邻的无效动作，已停止本轮任务")
+                                self._task_error(tid, "模型连续 3 次提交同一个/相邻区域的无效动作，已停止本轮任务；"
+                                                      "任务尚未完成，请重新发送指令或换个说法")
+                                return
+                            await asyncio.sleep(0.15)
+                            break
+                        repeat_blocked = 0
+                        self._repeat_note = ""
+                        action_was_repeat = action_key == last_action_key
+                        if not action_was_repeat:
+                            no_change_streak = 0
+                        last_action_key = action_key
+                        last_action_name = action_name
+                        last_action_obj = dict(action)
+                    else:
+                        action_was_repeat = False
+                        last_action_name = "wait"
+                        self._repeat_note = ""
+                    proposed_progress = str(action.get("progress") or "").strip()[:800]
                     if proposed_progress:
                         if not self._plan:
                             self._plan = proposed_progress
@@ -1780,184 +1977,105 @@ class ActionSession:
                     proposed_plan = str(action.get("plan") or "").strip()[:800]
                     if proposed_plan:
                         self._plan = proposed_plan
-                    self._audit_note = ""
-                    self._event("audit", "完成验收通过：" +
-                                str(audit.get("reason") or ""))
-                    self.steps.append({
-                        "step": step_no, "task_id": tid,
-                        "action": action, "action_id": uuid.uuid4().hex[:12],
-                        "answer": out.get("answer", "")[:600],
+                    rec = {
+                        "step": step_no, "task_id": tid, "action_id": action_id,
+                        "action": action, "answer": out.get("answer", "")[:600],
                         "latency_s": round(float(out.get("latency", 0.0)), 3),
+                        "wait_s": round(t_wait_done - t_cycle, 3) if batch_idx == 0 else 0.0,
+                        "gen_s": round(t_gen_done - t_wait_done, 3) if batch_idx == 0 else 0.0,
+                        "select_s": out.get("select_s"),
+                        "batch_index": batch_idx,
+                        "batch_size": batch_size,
                         "prompt_tokens": out.get("prompt_tokens"),
                         "multimodal_tokens": out.get("multimodal_tokens"),
                         "completion_tokens": out.get("completion_tokens"),
                         "history_frames": out["ctx"].get("history_sent"),
                         "window_tokens": out["ctx"].get("window_tokens"),
                         "snapshot_ts": round(snap.ts, 3),
-                        "audit_reason": str(audit.get("reason") or "")[:500],
+                        "progress": proposed_progress,
+                    }
+                    self.steps.append(rec)
+                    self.stats["actions_sent"] += 1
+
+                    fut = asyncio.get_running_loop().create_future()
+                    self._pending_future = fut
+                    self._pending_action = {"action_id": action_id, "snapshot": snap,
+                                            "step": rec, "task_id": tid}
+                    t_emit = time.perf_counter()
+                    await self._emit({
+                        "type": "action", "task_id": tid, "step": step_no,
+                        "action_id": action_id, "action": action,
+                        "snapshot_ts": snap.ts, "latency_s": rec["latency_s"],
+                        "window_tokens": rec["window_tokens"],
+                        "history_frames": rec["history_frames"],
+                        "batch_index": batch_idx, "batch_size": batch_size,
                     })
-                    self._event("done", summary)
-                    self.task_active = False
-                    self.busy = False
-                    await self._emit({"type": "task_done", "task_id": tid,
-                                      "summary": summary,
-                                      "steps": len(self.steps)})
-                    return
-
-                action_id = uuid.uuid4().hex[:12]
-                action_name = str(action.get("action") or "")
-                action_key = action_signature(action)
-                if action_name != "wait":
-                    same_gesture = action_key == last_action_key
-                    nearby = near_click(action, last_action_obj)
-                    if (same_gesture or nearby) and no_change_streak >= 1:
-                        repeat_blocked += 1
-                        self.stats["repeat_blocks"] = int(self.stats.get("repeat_blocks", 0)) + 1
-                        self._event("repeat_rejected",
-                                    "重复/邻近动作未执行（%d/3）：%s"
-                                    % (repeat_blocked, describe_action(action)),
-                                    action_id=action_id)
-                        what = ("与上一步完全相同" if same_gesture
-                                else "与上一步几乎点在同一个区域")
-                        if self._is_robot():
-                            self._repeat_note = (
-                                "你刚才的 %s 与上一步相同且画面无明显变化，已被拦截、没有执行（不是任务完成）。"
-                                "多半是撞到墙/家具被挡住了：改用 A 或 D 转向（约 0.2~0.3 秒 ≈ 20~30°）再走，"
-                                "或用 S 后退、换别的按键；不要重复同一动作。"
-                                % describe_action(action))
-                        else:
-                            self._repeat_note = (
-                                "你刚才提出的 %s %s，且上一步执行后画面没有明显变化；"
-                                "这次动作已被系统拦截、没有执行（不是任务完成）。"
-                                "如果刚才点击的是输入框/文本区（只是获得焦点、画面无明显变化），"
-                                "下一步直接 type 输入文字，不要反复点击；"
-                                "需要等页面加载就用 wait；否则请重新核对目标，换控件/动作或滚动/返回，"
-                                "不要只挪几个像素再点同一区域。"
-                                "不要再次提交同一个/相邻坐标的同一动作。"
-                                % (describe_action(action), what)
-                            )
-                        if repeat_blocked >= 3:
-                            self.stats["repeat_stops"] = int(self.stats.get("repeat_stops", 0)) + 1
-                            self._event("repeat_stopped",
-                                        "模型连续 3 次提交同一个/相邻的无效动作，已停止本轮任务")
-                            self._task_error(tid, "模型连续 3 次提交同一个/相邻区域的无效动作，已停止本轮任务；"
-                                                  "任务尚未完成，请重新发送指令或换个说法")
-                            return
-                        await asyncio.sleep(0.15)
-                        continue
-                    repeat_blocked = 0
-                    self._repeat_note = ""
-                    action_was_repeat = action_key == last_action_key
-                    if not action_was_repeat:
-                        no_change_streak = 0
-                    last_action_key = action_key
-                    last_action_name = action_name
-                    last_action_obj = dict(action)
-                else:
-                    action_was_repeat = False
-                    last_action_name = "wait"
-                    self._repeat_note = ""
-                proposed_progress = str(action.get("progress") or "").strip()[:800]
-                if proposed_progress:
-                    if not self._plan:
-                        self._plan = proposed_progress
-                    self._progress = proposed_progress
-                proposed_plan = str(action.get("plan") or "").strip()[:800]
-                if proposed_plan:
-                    self._plan = proposed_plan
-                rec = {
-                    "step": step_no, "task_id": tid, "action_id": action_id,
-                    "action": action, "answer": out.get("answer", "")[:600],
-                    "latency_s": round(float(out.get("latency", 0.0)), 3),
-                    "wait_s": round(t_wait_done - t_cycle, 3),
-                    "gen_s": round(t_gen_done - t_wait_done, 3),
-                    "select_s": out.get("select_s"),
-                    "prompt_tokens": out.get("prompt_tokens"),
-                    "multimodal_tokens": out.get("multimodal_tokens"),
-                    "completion_tokens": out.get("completion_tokens"),
-                    "history_frames": out["ctx"].get("history_sent"),
-                    "window_tokens": out["ctx"].get("window_tokens"),
-                    "snapshot_ts": round(snap.ts, 3),
-                    "progress": proposed_progress,
-                }
-                self.steps.append(rec)
-                self.stats["actions_sent"] += 1
-
-                fut = asyncio.get_running_loop().create_future()
-                self._pending_future = fut
-                self._pending_action = {"action_id": action_id, "snapshot": snap,
-                                        "step": rec, "task_id": tid}
-                await self._emit({
-                    "type": "action", "task_id": tid, "step": step_no,
-                    "action_id": action_id, "action": action,
-                    "snapshot_ts": snap.ts, "latency_s": rec["latency_s"],
-                    "window_tokens": rec["window_tokens"],
-                    "history_frames": rec["history_frames"],
-                })
-                try:
-                    result = await asyncio.wait_for(fut, timeout=self.action_timeout_s)
-                except asyncio.TimeoutError:
-                    rec["executed"] = False
-                    rec["error"] = "等待本地执行结果超时"
-                    self._task_error(tid, "等待本地执行结果超时")
-                    return
-                finally:
-                    self._pending_future = None
-                    self._pending_action = None
-                if self.task_id != tid or result.get("preempted"):
-                    return
-                rec["executed"] = bool(result.get("executed"))
-                rec["error"] = str(result.get("error") or "")
-                rec["action_ts"] = result.get("action_ts")
-                if result.get("exec") is not None:
-                    rec["exec"] = result.get("exec")
-                    self.stats["actions_executed"] += int(bool(result.get("executed")))
-                if result.get("executed"):
-                    self._exec_failure_streak = 0
-                    last_exec_action = dict(action)
-                    if snap is not None:
-                        if self._task_initial is None:
-                            self._task_initial = snap
-                        self._step_history.append(snap)
-                    self._last_action_before = snap
-                    self.last_action_before = snap
-                    self.last_action_ts = float(result.get("action_ts") or time.time())
-                    self._await_fresh_after = self.last_action_ts
-                    if self.runtime is not None:
-                        # Even an unchanged screen must produce a post-action
-                        # keyframe so the next decision sees an explicit
-                        # action result, rather than waiting for the gate's
-                        # keepalive interval to happen to fire.
-                        self.runtime.request_keyframe(
-                            self.last_action_ts + self.fresh_grace_s)
-                    self.epoch += 1
-                    self._event("action", "执行: %s" % describe_action(action),
-                                action_id=action_id)
-                else:
-                    self.stats["action_failures"] += 1
-                    exec_fail += 1
-                    no_change_streak = 0
-                    self._event("error", "本地未执行: %s"
-                                % (result.get("error") or describe_action(action)))
-                    if exec_fail >= 3:
-                        self._task_error(tid, "连续 3 次动作没有执行成功")
+                    try:
+                        result = await asyncio.wait_for(fut, timeout=self.action_timeout_s)
+                    except asyncio.TimeoutError:
+                        rec["executed"] = False
+                        rec["error"] = "等待本地执行结果超时"
+                        self._task_error(tid, "等待本地执行结果超时")
                         return
-                    await asyncio.sleep(0.1)
-                rec["ack_s"] = round(time.perf_counter() - t_gen_done, 3)
-                rec["cycle_s"] = round(time.perf_counter() - t_cycle, 3)
-                if result.get("executed") and self._is_literal() and not self._is_robot():
-                    # A literal directive is exactly ONE action: once it has
-                    # executed the task is complete.  Do not start another
-                    # model call (it would only copy the same line again and
-                    # keep the driver busy, delaying the next instruction).
-                    self.task_active = False
-                    self.busy = False
-                    self._event("done", "逐字动作已执行: " + describe_action(action),
-                                action_id=action_id)
-                    await self._emit({"type": "task_done", "task_id": tid,
-                                      "summary": "已执行 " + describe_action(action),
-                                      "steps": len(self.steps)})
-                    return
+                    finally:
+                        self._pending_future = None
+                        self._pending_action = None
+                    if self.task_id != tid or result.get("preempted"):
+                        return
+                    rec["executed"] = bool(result.get("executed"))
+                    rec["error"] = str(result.get("error") or "")
+                    rec["action_ts"] = result.get("action_ts")
+                    if result.get("exec") is not None:
+                        rec["exec"] = result.get("exec")
+                        self.stats["actions_executed"] += int(bool(result.get("executed")))
+                    if result.get("executed"):
+                        self._exec_failure_streak = 0
+                        last_exec_action = dict(action)
+                        if snap is not None:
+                            if self._task_initial is None:
+                                self._task_initial = snap
+                            if batch_idx == 0:
+                                self._step_history.append(snap)
+                        self._last_action_before = snap
+                        self.last_action_before = snap
+                        self.last_action_ts = float(result.get("action_ts") or time.time())
+                        self._await_fresh_after = self.last_action_ts
+                        if self.runtime is not None:
+                            # Even an unchanged screen must produce a post-action
+                            # keyframe so the next decision sees an explicit
+                            # action result, rather than waiting for the gate's
+                            # keepalive interval to happen to fire.
+                            self.runtime.request_keyframe(
+                                self.last_action_ts + self.fresh_grace_s)
+                        self.epoch += 1
+                        self._event("action", "执行: %s" % describe_action(action),
+                                    action_id=action_id)
+                    else:
+                        self.stats["action_failures"] += 1
+                        exec_fail += 1
+                        no_change_streak = 0
+                        self._event("error", "本地未执行: %s"
+                                    % (result.get("error") or describe_action(action)))
+                        if exec_fail >= 3:
+                            self._task_error(tid, "连续 3 次动作没有执行成功")
+                            return
+                        await asyncio.sleep(0.1)
+                        break
+                    rec["ack_s"] = round(time.perf_counter() - t_emit, 3)
+                    rec["cycle_s"] = round(time.perf_counter() - t_cycle, 3)
+                    if result.get("executed") and self._is_literal() and not self._is_robot():
+                        # A literal directive is exactly ONE action: once it has
+                        # executed the task is complete.  Do not start another
+                        # model call (it would only copy the same line again and
+                        # keep the driver busy, delaying the next instruction).
+                        self.task_active = False
+                        self.busy = False
+                        self._event("done", "逐字动作已执行: " + describe_action(action),
+                                    action_id=action_id)
+                        await self._emit({"type": "task_done", "task_id": tid,
+                                          "summary": "已执行 " + describe_action(action),
+                                          "steps": len(self.steps)})
+                        return
         finally:
             if self.task_id == tid:
                 self.busy = False

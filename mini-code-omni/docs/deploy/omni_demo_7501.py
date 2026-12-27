@@ -57,7 +57,7 @@ B36 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 # Token 26 (the 15.56 s straight in the 4F dining corridor) is handled by
 # corridor_apt_straight() instead of a fixed reference.
 REF_YAW = {1: -180.0, 3: 88.6, 5: 0.4, 24: -91.0, 28: 0.0,
-           30: -91.4, 31: -91.4, 33: 177.2}
+           30: -90.0, 31: -90.0, 33: 177.2}
 
 
 def shorthand(key, ms):
@@ -434,6 +434,71 @@ def corridor_apt_straight(sim, records):
     return True, s
 
 
+def street_west_run(sim, records, target_x=-2.50, z_lane=8.78):
+    """Closed-loop replacement for token 30 (W:13340) on the 1F sidewalk.
+
+    The 1F sidewalk is only ~0.9 m wide between the bollard row (colliders at
+    z 8.12..8.32, e.g. (2.06, 8.22, .1, .1)) and the north wall (z 10.61).  The
+    chassis radius is R_COLL=0.33 m, so the robot centre must stay at
+    z >= 8.32 + 0.33 = 8.65 m while passing the bollards; the old blind
+    13.34 s hold started at z=8.699 with yaw -92.26 deg and drifted south to
+    z=8.648 -> wedged on the bollard at x=2.198 (0.002 m short of the 0.33 m
+    clearance).  Drive it as short re-aimed segments along a lane at
+    z=8.78 m, steering at the waypoint each segment so lateral drift is
+    corrected instead of accumulating.
+    """
+    import math
+    s = sim.state()
+    if s["level"] != "street":
+        return True, s
+    print("   [街道西行] 起点 (%.3f, %.3f) yaw=%+.1f°" % (s["x"], s["z"], s["yawDeg"]), flush=True)
+    # 1) make sure the lane is north of the bollard clearance line (z >= 8.65)
+    if s["z"] < z_lane - 0.05:
+        ok, s = aim_yaw(sim, records, 0.0, -1.9, 1.9, "街道对准北")
+        if not ok:
+            print("   [街道西行] 对准北失败 yaw=%+.1f°" % s["yawDeg"], flush=True)
+            return False, s
+        ms = int(round((z_lane - s["z"]) / 0.45 * 1000.0 / 20.0)) * 20
+        ms = max(40, min(1200, ms))
+        ok, s, dt, line = literal_action(sim, records, "W", ms, kind="segment", tok="street_lane")
+        print("   [街道西行] 抬到车道 %s (%.0f ms) 步=%.2fs -> (%.3f, %.3f) yaw=%+.1f°" % (
+            line, ms, dt, s["x"], s["z"], s["yawDeg"]), flush=True)
+        if not ok:
+            return False, s
+    # 2) west in <=1.6 m segments, re-aimed at the waypoint each time
+    seg = 0
+    while seg < 8:
+        dx = target_x - s["x"]
+        dz = z_lane - s["z"]
+        dist = math.hypot(dx, dz)
+        if dx >= -0.06:
+            break
+        seg += 1
+        want = math.degrees(math.atan2(dx, dz))
+        # The sim runs at ~30 fps, so the shortest A/D pulse (20 ms) turns
+        # ~2.9 deg: a +-1.2 deg window can be unreachable and oscillate.
+        # +-1.9 deg is always reachable and still keeps the 1.6 m segment
+        # lateral drift <= 0.05 m (lane z=8.78 -> z >= 8.73 > 8.65).
+        ok, s = aim_yaw(sim, records, want, want - 1.9, want + 1.9,
+                        "街道对准%d" % seg, attempts=3)
+        if not ok:
+            print("   [街道西行] seg%d 对准失败 yaw=%+.1f° (目标 %+.1f°)" % (seg, s["yawDeg"], want), flush=True)
+            return False, s
+        step = min(1.6, max(0.15, dist))
+        ms = int(round(step / 0.45 * 1000.0 / 20.0)) * 20
+        ms = max(200, ms)
+        x0, z0 = s["x"], s["z"]
+        ok, s, dt, line = literal_action(sim, records, "W", ms, kind="segment", tok="street_west#%d" % seg)
+        print("   [街道西行 %d] %s (%.0f ms) 步=%.2fs -> (%.3f, %.3f) yaw=%+.1f°" % (
+            seg, line, ms, dt, s["x"], s["z"], s["yawDeg"]), flush=True)
+        if not ok:
+            return False, s
+        if math.hypot(s["x"] - x0, s["z"] - z0) < 0.05:
+            print("   [街道西行] seg%d 未移动（被挡）" % seg, flush=True)
+            return False, s
+    return True, s
+
+
 def main():
     global LAST_TID
     args = sys.argv[1:]
@@ -551,9 +616,20 @@ def main():
                 bad += 1
                 break
             continue
+        if i == 30 and tok.startswith("W:") and sim.state()["level"] == "street":
+            # The blind 13.34 s west hold on the 1F sidewalk drifts into the
+            # bollard row (collider (2.06, 8.22, .1, .1), clearance 0.33 m);
+            # drive it as short re-aimed segments along a safe lane instead.
+            ok_west, s_west = street_west_run(sim, records)
+            if not ok_west:
+                print("STOP after street split: 街道西行失败 (%.3f, %.3f) yaw=%+.1f°" % (
+                    s_west["x"], s_west["z"], s_west["yawDeg"]), flush=True)
+                bad += 1
+                break
+            continue
         if tok.startswith("W:") and i in REF_YAW:
             ref = REF_YAW[i]
-            ok_aim, s_aim = aim_yaw(sim, records, ref, ref - 1.2, ref + 1.2, "校正", attempts=2, kind="correction")
+            ok_aim, s_aim = aim_yaw(sim, records, ref, ref - 1.8, ref + 1.8, "校正", attempts=3, kind="correction")
             if not ok_aim and abs(wrap_deg(s_aim["yawDeg"] - ref)) > 2.6:
                 print("   [校正] 动作不符，继续按路线执行 (yaw=%+.1f°)" % s_aim["yawDeg"], flush=True)
         if tok.startswith("Digit"):

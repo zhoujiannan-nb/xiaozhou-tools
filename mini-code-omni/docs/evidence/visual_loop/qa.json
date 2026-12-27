@@ -1,0 +1,310 @@
+{
+  "generated_at": "2026-12-26 07:16:17",
+  "variants": [
+    {
+      "name": "qa_state_only_768",
+      "n": 5,
+      "ok": 3,
+      "acc": 0.6,
+      "latency_mean_s": 0.441,
+      "prompt_tokens_mean": 1660,
+      "mm_tokens_mean": 360,
+      "rows": [
+        {
+          "id": "f03",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.553,
+          "prompt_tokens": 1660,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f04",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨房",
+          "got": "厨房",
+          "ok": false,
+          "latency_s": 0.418,
+          "prompt_tokens": 1659,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f14",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.423,
+          "prompt_tokens": 1661,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f15",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨房",
+          "got": "厨房",
+          "ok": false,
+          "latency_s": 0.405,
+          "prompt_tokens": 1660,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f21",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.406,
+          "prompt_tokens": 1660,
+          "mm_tokens": 360
+        }
+      ]
+    },
+    {
+      "name": "qa_fullbrief_768",
+      "n": 5,
+      "ok": 3,
+      "acc": 0.6,
+      "latency_mean_s": 0.349,
+      "prompt_tokens_mean": 1660,
+      "mm_tokens_mean": 360,
+      "rows": [
+        {
+          "id": "f03",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.369,
+          "prompt_tokens": 1660,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f04",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨房",
+          "got": "厨房",
+          "ok": false,
+          "latency_s": 0.334,
+          "prompt_tokens": 1659,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f14",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.348,
+          "prompt_tokens": 1661,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f15",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨房",
+          "got": "厨房",
+          "ok": false,
+          "latency_s": 0.342,
+          "prompt_tokens": 1660,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f21",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.35,
+          "prompt_tokens": 1660,
+          "mm_tokens": 360
+        }
+      ]
+    },
+    {
+      "name": "qa_fullbrief_1280",
+      "n": 5,
+      "ok": 4,
+      "acc": 0.8,
+      "latency_mean_s": 0.558,
+      "prompt_tokens_mean": 2301,
+      "mm_tokens_mean": 1000,
+      "rows": [
+        {
+          "id": "f03",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.559,
+          "prompt_tokens": 2301,
+          "mm_tokens": 1000
+        },
+        {
+          "id": "f04",
+          "truth": "厨余垃圾袋",
+          "answer": "note 餐桌",
+          "got": "餐桌",
+          "ok": false,
+          "latency_s": 0.545,
+          "prompt_tokens": 2300,
+          "mm_tokens": 1000
+        },
+        {
+          "id": "f14",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.568,
+          "prompt_tokens": 2302,
+          "mm_tokens": 1000
+        },
+        {
+          "id": "f15",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.561,
+          "prompt_tokens": 2301,
+          "mm_tokens": 1000
+        },
+        {
+          "id": "f21",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.556,
+          "prompt_tokens": 2301,
+          "mm_tokens": 1000
+        }
+      ]
+    },
+    {
+      "name": "qa_fullbrief_512",
+      "n": 5,
+      "ok": 4,
+      "acc": 0.8,
+      "latency_mean_s": 0.357,
+      "prompt_tokens_mean": 1573,
+      "mm_tokens_mean": 273,
+      "rows": [
+        {
+          "id": "f03",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.364,
+          "prompt_tokens": 1573,
+          "mm_tokens": 273
+        },
+        {
+          "id": "f04",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨房",
+          "got": "厨房",
+          "ok": false,
+          "latency_s": 0.349,
+          "prompt_tokens": 1572,
+          "mm_tokens": 273
+        },
+        {
+          "id": "f14",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.358,
+          "prompt_tokens": 1574,
+          "mm_tokens": 273
+        },
+        {
+          "id": "f15",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.349,
+          "prompt_tokens": 1573,
+          "mm_tokens": 273
+        },
+        {
+          "id": "f21",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.365,
+          "prompt_tokens": 1573,
+          "mm_tokens": 273
+        }
+      ]
+    },
+    {
+      "name": "qa_fullbrief_768_short_sys",
+      "n": 5,
+      "ok": 4,
+      "acc": 0.8,
+      "latency_mean_s": 0.285,
+      "prompt_tokens_mean": 808,
+      "mm_tokens_mean": 360,
+      "rows": [
+        {
+          "id": "f03",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.289,
+          "prompt_tokens": 808,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f04",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨房",
+          "got": "厨房",
+          "ok": false,
+          "latency_s": 0.268,
+          "prompt_tokens": 807,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f14",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.289,
+          "prompt_tokens": 809,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f15",
+          "truth": "厨余垃圾袋",
+          "answer": "note 厨余垃圾袋",
+          "got": "厨余垃圾袋",
+          "ok": true,
+          "latency_s": 0.296,
+          "prompt_tokens": 808,
+          "mm_tokens": 360
+        },
+        {
+          "id": "f21",
+          "truth": "绿色厨余桶",
+          "answer": "note 绿色厨余桶",
+          "got": "绿色厨余桶",
+          "ok": true,
+          "latency_s": 0.285,
+          "prompt_tokens": 808,
+          "mm_tokens": 360
+        }
+      ]
+    }
+  ]
+}

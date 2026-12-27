@@ -1,0 +1,429 @@
+{
+ "generated_at": "2026-12-26 16:46:20",
+ "mode": "demo",
+ "honest": false,
+ "backend": {
+  "kind": "http",
+  "honest": false,
+  "supports_ground_truth": false,
+  "gt_verify": false,
+  "odom_frame": "sim world frame (legacy)",
+  "sensors": [
+   "sim telemetry (pose/scan/joints/gripper/lift/held)"
+  ],
+  "hardware_agnostic": "supervisor core only uses RobotBackend telemetry (pose/lidar/joints/gripper/lift/held); no __SIM__ in the control loop"
+ },
+ "pipeline": "omni_robot_7501.py (supervisor: RobotBackend telemetry + 2D lidar → HomeMap; backend=http) ↔ 7501 → 9022 engine → robot bridge http://127.0.0.1:8790 → gpu8 sidecar:9012 (robot autonomy mode, context pull) → vLLM (qwen3.8-flash-next @ gpu8:9007 (Qwen3.8-Flash-Next-W4A16-AutoRound, TP4xPP2+EP, MTP, enable_thinking=false))",
+ "autonomy": "non-verbatim: instruction = task description only; model sees FPV frame + spatial-memory brief and emits hold/key/note/wait/done itself",
+ "session_id": "omni-f285a6d3b8",
+ "elapsed_s": 3.4,
+ "phases": [
+  {
+   "key": "task",
+   "name": "阶段2 TASK 02 丢垃圾",
+   "started_at": "2026-12-26 16:46:16",
+   "attempts": [
+    {
+     "attempt": 1,
+     "instruction_head": "【机器人模式】阶段2 TASK 02：把 4F 厨房的厨余垃圾袋丢进 1F 街道层的绿色厨余桶。",
+     "tid": 1,
+     "wall_s": 2.9,
+     "steps": 4,
+     "outcome": "max_steps",
+     "summary": "",
+     "error": "",
+     "final_tel": {
+      "level": "apt",
+      "phase": "",
+      "view": "fpv",
+      "x": 0.384,
+      "z": 0.45,
+      "yawDeg": 40.5,
+      "lift": 0.0,
+      "sel": "joint1",
+      "grip": 0.0,
+      "held": [],
+      "trash": false,
+      "done": false,
+      "binned": false,
+      "toast": ""
+     }
+    }
+   ],
+   "records": [
+    {
+     "step": 1,
+     "action": {
+      "action": "hold",
+      "key": "A",
+      "ms": 1330
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "",
+      "view": "fpv",
+      "x": 0.0,
+      "z": 0.0,
+      "yawDeg": 119.7,
+      "lift": 0.0,
+      "sel": "joint1",
+      "grip": 0.0,
+      "held": [],
+      "trash": false,
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold A 1330",
+     "wall_s": 0.7
+    },
+    {
+     "step": 2,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 10020
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "",
+      "view": "fpv",
+      "x": 0.0,
+      "z": 0.0,
+      "yawDeg": 119.7,
+      "lift": 0.0,
+      "sel": "joint1",
+      "grip": 0.0,
+      "held": [],
+      "trash": false,
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 10020",
+     "wall_s": 1.5
+    },
+    {
+     "step": 3,
+     "action": {
+      "action": "hold",
+      "key": "D",
+      "ms": 880
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "",
+      "view": "fpv",
+      "x": 0.0,
+      "z": 0.0,
+      "yawDeg": 40.5,
+      "lift": 0.0,
+      "sel": "joint1",
+      "grip": 0.0,
+      "held": [],
+      "trash": false,
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold D 880",
+     "wall_s": 2.2
+    },
+    {
+     "step": 4,
+     "action": {
+      "action": "hold",
+      "key": "W",
+      "ms": 1690
+     },
+     "executed": true,
+     "error": "",
+     "tel": {
+      "level": "apt",
+      "phase": "",
+      "view": "fpv",
+      "x": 0.384,
+      "z": 0.45,
+      "yawDeg": 40.5,
+      "lift": 0.0,
+      "sel": "joint1",
+      "grip": 0.0,
+      "held": [],
+      "trash": false,
+      "done": false,
+      "binned": false,
+      "toast": ""
+     },
+     "line": "hold W 1690",
+     "wall_s": 2.9
+    }
+   ],
+   "outcome": "max_steps",
+   "summary": "",
+   "steps": 4,
+   "error": "",
+   "wall_s": 3.4,
+   "landmarks_after": [],
+   "final_tel": {
+    "level": "apt",
+    "phase": "",
+    "view": "fpv",
+    "x": 0.384,
+    "z": 0.45,
+    "yawDeg": 40.5,
+    "lift": 0.0,
+    "sel": "joint1",
+    "grip": 0.0,
+    "held": [],
+    "trash": false,
+    "done": false,
+    "binned": false,
+    "toast": ""
+   }
+  }
+ ],
+ "final": {
+  "done": false,
+  "binned": false,
+  "held": [],
+  "level": "apt",
+  "x": 0.384,
+  "z": 0.45,
+  "toast": ""
+ },
+ "memory": {
+  "file": "D:\\mini_code_work\\worker-project_ai\\xiaozhou-tools\\mini-code-omni\\build\\omni\\robot_memory_demo.json",
+  "summary": {
+   "version": 2,
+   "updated_at": "2026-12-26 16:46:20",
+   "floors": {
+    "apt": {
+     "free_cells": 4182,
+     "occ_cells": 180,
+     "unknown_cells": 12278,
+     "free_m2": 41.82,
+     "occ_m2": 1.8,
+     "explored_m2": 43.62,
+     "total_m2": 166.4,
+     "scan_count": 11
+    },
+    "street": {
+     "free_cells": 0,
+     "occ_cells": 0,
+     "unknown_cells": 10560,
+     "free_m2": 0.0,
+     "occ_m2": 0.0,
+     "explored_m2": 0.0,
+     "total_m2": 105.6,
+     "scan_count": 0
+    }
+   },
+   "landmarks": [],
+   "places": 1,
+   "edges": 0,
+   "rooms": [
+    {
+     "id": "R1",
+     "floor": "apt",
+     "label": "房间",
+     "area_m2": 41.8,
+     "centroid": [
+      -0.12,
+      -1.08
+     ],
+     "landmarks": [],
+     "views": 3,
+     "neighbors": []
+    }
+   ],
+   "topology": [],
+   "views": 3,
+   "trajectory_points": 2,
+   "scans_integrated": 11,
+   "total_travelled_m": 0.59
+  },
+  "ascii_maps": {
+   "apt": "????????........................????????\n???????..........................???????\n????????........................????????\n?????????......................?????????\n???????????..................???????????\n????????????#..............#????????????\n????????????#..............#????????????\n????????????#..............#????????????\n????????????#..............#????????????\n????????????#..............#????????????\n????????????#..............#????????????\n????????????#.......@......#????????????\n????????????#.........##...#????????????\n????????????#.........#??..#????????????\n????????????#..........???.#????????????\n????????????#...........????????????????\n????????????#............???????????????\n????????????#############???????????????\n????????????????????????????????????????\n????????????????????????????????????????\n????????????????????????????????????????\n????????????????????????????????????????\n????????????????????????????????????????\n????????????????????????????????????????\n????????????????????????????????????????\n????????????????????????????????????????"
+  }
+ },
+ "supervisor": {
+  "fpv_view_switches": 0,
+  "notes": [],
+  "qa": {
+   "pending": false,
+   "last_step": -99,
+   "last_xy": null,
+   "arrived": false,
+   "asked": 0,
+   "accepted": 0,
+   "rejected": 0,
+   "miss": 0,
+   "log": []
+  },
+  "agent": null,
+  "skills": {
+   "names": [
+    "drop",
+    "pick"
+   ],
+   "log": []
+  },
+  "brief_chars_last": 999,
+  "context_requests_served": 4
+ },
+ "stats": {
+  "prompt_calls": 4,
+  "stale_drops": 0,
+  "invalid_outputs": 0,
+  "actions_sent": 4,
+  "actions_executed": 4,
+  "action_failures": 0,
+  "frames_received": 31,
+  "frame_bytes": 452495,
+  "last_latency_s": 0.504,
+  "last_prompt_tokens": 2193,
+  "last_multimodal_tokens": 300,
+  "last_completion_tokens": 8,
+  "last_history_frames": 0,
+  "last_history_tokens": 0,
+  "repeat_stops": 0,
+  "repeat_blocks": 0,
+  "completion_audits": 0,
+  "done_rejections": 0,
+  "last_audit_latency_s": null,
+  "plan_calls": 0,
+  "plan_skipped": 1,
+  "last_plan_latency_s": null,
+  "last_context_wait_s": 0.072,
+  "last_select_s": 0.0,
+  "last_history_prefetched": 0
+ },
+ "records": [
+  {
+   "step": 1,
+   "action": {
+    "action": "hold",
+    "key": "A",
+    "ms": 1330
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "",
+    "view": "fpv",
+    "x": 0.0,
+    "z": 0.0,
+    "yawDeg": 119.7,
+    "lift": 0.0,
+    "sel": "joint1",
+    "grip": 0.0,
+    "held": [],
+    "trash": false,
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold A 1330",
+   "wall_s": 0.7,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 2,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 10020
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "",
+    "view": "fpv",
+    "x": 0.0,
+    "z": 0.0,
+    "yawDeg": 119.7,
+    "lift": 0.0,
+    "sel": "joint1",
+    "grip": 0.0,
+    "held": [],
+    "trash": false,
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 10020",
+   "wall_s": 1.5,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 3,
+   "action": {
+    "action": "hold",
+    "key": "D",
+    "ms": 880
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "",
+    "view": "fpv",
+    "x": 0.0,
+    "z": 0.0,
+    "yawDeg": 40.5,
+    "lift": 0.0,
+    "sel": "joint1",
+    "grip": 0.0,
+    "held": [],
+    "trash": false,
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold D 880",
+   "wall_s": 2.2,
+   "phase": "task",
+   "attempt": 1
+  },
+  {
+   "step": 4,
+   "action": {
+    "action": "hold",
+    "key": "W",
+    "ms": 1690
+   },
+   "executed": true,
+   "error": "",
+   "tel": {
+    "level": "apt",
+    "phase": "",
+    "view": "fpv",
+    "x": 0.384,
+    "z": 0.45,
+    "yawDeg": 40.5,
+    "lift": 0.0,
+    "sel": "joint1",
+    "grip": 0.0,
+    "held": [],
+    "trash": false,
+    "done": false,
+    "binned": false,
+    "toast": ""
+   },
+   "line": "hold W 1690",
+   "wall_s": 2.9,
+   "phase": "task",
+   "attempt": 1
+  }
+ ]
+}

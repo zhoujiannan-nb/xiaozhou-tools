@@ -1,0 +1,60 @@
+{
+  "generated_at": "2026-12-26 14:45:58",
+  "rtt": {
+    "engine_state": {
+      "url": "http://127.0.0.1:9022/live/session/state",
+      "n": 15,
+      "bytes": 45840,
+      "min_ms": 2.0,
+      "median_ms": 2.5,
+      "p95_ms": 21.9,
+      "max_ms": 35.0
+    },
+    "demo_state": {
+      "url": "http://127.0.0.1:7501/api/omni/state",
+      "n": 15,
+      "bytes": 188,
+      "min_ms": 1.6,
+      "median_ms": 1.9,
+      "p95_ms": 2.7,
+      "max_ms": 3.3
+    },
+    "sidecar_health": {
+      "url": "http://115.231.162.180:9012/health",
+      "n": 15,
+      "bytes": 147,
+      "min_ms": 18.2,
+      "median_ms": 24.2,
+      "p95_ms": 31.4,
+      "max_ms": 31.9
+    },
+    "sidecar_sessions": {
+      "url": "http://115.231.162.180:9012/sessions",
+      "n": 15,
+      "bytes": 22824,
+      "min_ms": 32.8,
+      "median_ms": 36.5,
+      "p95_ms": 45.7,
+      "max_ms": 52.6
+    },
+    "sim_page": {
+      "url": "http://127.0.0.1:8787/",
+      "n": 15,
+      "bytes": 2646801,
+      "min_ms": 6.2,
+      "median_ms": 6.8,
+      "p95_ms": 7.5,
+      "max_ms": 7.7
+    }
+  },
+  "brief": {
+    "n": 285,
+    "chars_mean": 975.1,
+    "chars_min": 803,
+    "chars_max": 1067,
+    "ms_mean": 89.6,
+    "ms_median": 6.3,
+    "ms_p95": 377.8,
+    "ms_max": 396.4
+  }
+}

@@ -1,0 +1,14 @@
+[
+ {"name":"baseline","fps":8.0,"context_delay_s":0.12,"context_mode":"pull","steps":8,
+  "options":{"history_frames":0,"max_tokens":32,"post_settle_s":0.0,"fresh_timeout_s":3.5,"recent_steps":4}},
+ {"name":"fps2","fps":2.0,"context_delay_s":0.12,"context_mode":"pull","steps":8,
+  "options":{"history_frames":0,"max_tokens":32,"post_settle_s":0.0,"fresh_timeout_s":3.5,"recent_steps":4}},
+ {"name":"fps15","fps":15.0,"context_delay_s":0.12,"context_mode":"pull","steps":8,
+  "options":{"history_frames":0,"max_tokens":32,"post_settle_s":0.0,"fresh_timeout_s":3.5,"recent_steps":4}},
+ {"name":"ctx_push","fps":8.0,"context_delay_s":0.0,"context_mode":"push","steps":8,
+  "options":{"history_frames":0,"max_tokens":32,"post_settle_s":0.0,"fresh_timeout_s":3.5,"recent_steps":4}},
+ {"name":"hist1","fps":8.0,"context_delay_s":0.12,"context_mode":"pull","steps":8,
+  "options":{"history_frames":1,"max_tokens":32,"post_settle_s":0.0,"fresh_timeout_s":3.5,"recent_steps":4}},
+ {"name":"combined","fps":15.0,"context_delay_s":0.0,"context_mode":"push","steps":8,
+  "options":{"history_frames":1,"max_tokens":16,"post_settle_s":0.0,"fresh_timeout_s":3.5,"recent_steps":4}}
+]

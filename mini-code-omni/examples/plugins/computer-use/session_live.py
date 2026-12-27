@@ -649,13 +649,18 @@ class SessionService:
     def start(self, body: dict[str, Any]) -> dict[str, Any]:
         raw_hwnd = body.get("hwnd")
         target_kind = str(body.get("target") or "").strip().lower()
-        browser = (body.get("browser") is True
-                   or target_kind in ("browser", "isolated_browser")
-                   or str(raw_hwnd).lower() in ("browser", "isolated", "virtual"))
-        screen = bool(body.get("screen")) or str(raw_hwnd).lower() in ("screen", "desktop", "0", "")
+        robot = (body.get("robot") is True or target_kind == "robot")
+        browser = (not robot) and (body.get("browser") is True
+                                   or target_kind in ("browser", "isolated_browser")
+                                   or str(raw_hwnd).lower() in ("browser", "isolated", "virtual"))
+        screen = (not robot) and (bool(body.get("screen")) or str(raw_hwnd).lower() in ("screen", "desktop", "0", ""))
         allow_system_input = body.get("allow_system_input") is True
         hwnd = raw_hwnd
-        if browser:
+        if robot:
+            screen = False
+            hwnd = 0
+            allow_system_input = False
+        elif browser:
             screen = False
             hwnd = 0
             allow_system_input = False
@@ -685,7 +690,18 @@ class SessionService:
                                    on_reader_error=lambda x: self._event("error", x))
             stream = None
             try:
-                if browser:
+                if robot:
+                    from robot_live import RobotStream
+                    stream = RobotStream(
+                        url=str(body.get("robot_url") or body.get("url") or ""),
+                        fps=float(body.get("fps") or 8.0),
+                        max_side=int(body.get("max_side") or 896),
+                        jpeg_quality=int(body.get("jpeg_quality") or 62),
+                        grid=body.get("grid", False) is not False,
+                        on_frame=None,
+                        on_fatal=lambda x: self._on_stream_fatal(x),
+                    )
+                elif browser:
                     from browser_live import BrowserStream, ensure_browser
                     # A dedicated Chrome process/profile, loopback CDP only.
                     # ensure_browser() returns quickly when it is already up;
@@ -746,11 +762,13 @@ class SessionService:
                             opts[_k] = float(body.get(_k))
                         except Exception:
                             pass
-                target_payload = ({"browser": True, "kind": "browser", "cdp": stream.cdp}
-                                  if browser else
-                                  {"hwnd": 0 if screen else hwnd, "screen": screen,
-                                   "input_mode": getattr(stream, "input_mode", ""),
-                                   "allow_system_input": bool(allow_system_input or screen)})
+                target_payload = ({"robot": True, "kind": "robot", "url": stream.url}
+                                  if robot else
+                                  ({"browser": True, "kind": "browser", "cdp": stream.cdp}
+                                   if browser else
+                                   {"hwnd": 0 if screen else hwnd, "screen": screen,
+                                    "input_mode": getattr(stream, "input_mode", ""),
+                                    "allow_system_input": bool(allow_system_input or screen)}))
                 client.send_json({
                     "type": "hello", "client": "minicode-omni",
                     "protocol": 1, "options": opts,

@@ -35,9 +35,41 @@ rx = re.compile(S.ROBOT_GUIDED_REGEX)
 for s, want in [("hold W 1200", True), ("hold W+J 500", True), ("key 1", True), ("W30", True),
                 ("note 厨房", True), ("note 绿色厨余桶", True), ("wait", True),
                 ("done 已投入绿桶", True), ("hold W 1200\nprogress 已到厨房门口", True),
-                ("click 100 200", False), ("hold 1200", False), ("note ", False), ("", False)]:
+                ("hold W 1200\nhold A 300", True),
+                ("hold W 1200\nhold A 300\nkey 6", True),
+                ("hold W 1200\nhold A 300\nkey 6\nhold J 500", False),
+                ("done 完成\nhold W 500", False),
+                ("click 100 200", False), ("hold 1200", False), ("hold W", False),
+                ("note ", False), ("", False)]:
     got = bool(rx.match(s))
     check("regex %r -> %s" % (s, want), got == want, got)
+
+# ---- multi-action parsing (batching)
+acts = S.parse_compact_actions("hold W 1200\nhold A 300")
+check("parse_compact_actions 2 lines", acts == [
+    {"action": "hold", "key": "W", "ms": 1200},
+    {"action": "hold", "key": "A", "ms": 300}], acts)
+acts = S.parse_compact_actions("hold W 1200\nhold A 300\nkey 6\nhold J 500")
+check("parse_compact_actions caps at 3", len(acts) == 3 and acts[2] == {"action": "key", "key": "6", "repeat": 1}, acts)
+acts = S.parse_compact_actions("hold W 1200\nhold A 300\nprogress 到门口")
+check("parse_compact_actions progress attaches to last",
+      acts[-1].get("progress") == "到门口" and len(acts) == 2, acts)
+acts = S.parse_compact_actions("done 已投入绿桶\nhold W 500")
+check("parse_compact_actions done truncates batch", acts == [{"action": "done", "summary": "已投入绿桶"}], acts)
+acts = S.parse_actions("hold W 1200\nhold A 300")
+check("parse_actions multi", len(acts) == 2 and acts[1]["key"] == "A", acts)
+acts = S.parse_actions('{"action":"click","x":10,"y":20}')
+check("parse_actions json fallback", acts == [{"action": "click", "x": 10, "y": 20}], acts)
+check("parse_compact_action still returns first",
+      S.parse_compact_action("hold W 1200\nhold A 300") == {"action": "hold", "key": "W", "ms": 1200})
+# ---- streaming early stop predicate (only when the grammar cannot extend)
+check("early_stop done not early (summary still streaming)", S.robot_early_stop("done 已") is False)
+check("early_stop 3 actions ending hold not early (digits may stream)", S.robot_early_stop("hold W 1200\nhold A 300\nhold J 50") is False)
+check("early_stop 3 actions ending wait", S.robot_early_stop("hold W 1200\nhold A 300\nwait") is True)
+check("early_stop 3 actions ending shorthand", S.robot_early_stop("hold W 1200\nhold A 300\nW30") is True)
+check("early_stop single action not early", S.robot_early_stop("hold W 1200") is False)
+check("early_stop partial not early", S.robot_early_stop("hold W 12") is False)
+check("early_stop 2 actions not early", S.robot_early_stop("hold W 1200\nhold A 300") is False)
 
 # ---- robot mode question / detection (no runtime needed: construct session with dummy encoder)
 class Dummy: pass
@@ -49,7 +81,7 @@ check("not literal", sess._is_literal() is False)
 q = sess._question()
 check("question has brief", "【空间记忆与本体状态】" in q and "当前位置：4F 公寓" in q, q[:120].replace("\n", " | "))
 check("question strips marker", "任务：阶段2" in q and "【机器人模式】" not in q)
-check("question asks robot action", "只输出一行动作" in q and "按最后一张[当前画面]和空间记忆决定下一步" in q)
+check("question asks robot action", "输出 1~3 行动作" in q and "按最后一张[当前画面]和空间记忆决定下一步" in q)
 sess.instruction = "普通屏幕任务：点开设置"
 check("robot flag off", sess._is_robot() is False and "空间记忆" not in sess._question())
 # context message handling is async but simple; verify method presence/state fields
