@@ -2299,9 +2299,24 @@ class Runner:
             if done_by_tel:
                 pass  # outcome/summary already set from telemetry
             elif str(last_act.get("action")) == "done" and (last.get("task_id") == sup.cur_tid or last.get("task_id") is None):
-                outcome = "done"
-                summary = str(last_act.get("summary") or "")
-                last_err = ""
+                tel_now = sup.last_tel or {}
+                tel_done = bool(tel_now.get("done")) or bool((tel_now.get("item") or {}).get("binned"))
+                if sup.honest and not tel_done:
+                    # R9.18: robot mode accepts the model's `done` without a model
+                    # audit (the supervisor is supposed to verify the world state).
+                    # demo fast run: the model claimed done at L1 (-1.97,2.91) while
+                    # still holding the bag 5.5 m from the bin -> do not end the
+                    # phase; retry with the continuation instruction.
+                    outcome = "false_done"
+                    summary = str(last_act.get("summary") or "")
+                    last_err = "模型输出 done 但遥测未完成（held=%s binned=%s level=%s）" % (
+                        tel_now.get("held") or [], (tel_now.get("item") or {}).get("binned"),
+                        tel_now.get("level"))
+                    self.log("   [监督器] %s → 不结束任务，继续第 %d 次尝试" % (last_err, attempt + 1))
+                else:
+                    outcome = "done"
+                    summary = str(last_act.get("summary") or "")
+                    last_err = ""
             elif stopped_reason in ("max_steps", "timeout", "targets_found"):
                 outcome = stopped_reason
                 last_err = ""

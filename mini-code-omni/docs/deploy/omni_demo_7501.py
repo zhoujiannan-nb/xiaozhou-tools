@@ -92,6 +92,75 @@ def launch_bat(name):
                    capture_output=True, text=True, timeout=60)
 
 
+# gpu8 model side (Qwen3.8-Flash-Next vision10fps sidecar :9012 -> vLLM :9007).
+# Override with OMNI_SIDECAR / OMNI_GPU8_SSH / OMNI_GPU8_SIDECAR_CT / OMNI_GPU8_VLLM_CT.
+SIDECAR = os.environ.get("OMNI_SIDECAR", "http://115.231.162.180:9012")
+GPU8_SSH = os.environ.get("OMNI_GPU8_SSH", "gpu8")
+GPU8_SIDECAR_CT = os.environ.get("OMNI_GPU8_SIDECAR_CT", "qwen-27b-sidecar")
+GPU8_VLLM_CT = os.environ.get("OMNI_GPU8_VLLM_CT", "qwen-vision10fps")
+GPU8_VLLM_START = os.environ.get(
+    "OMNI_GPU8_VLLM_START",
+    "/data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server-vision10fps/start_vllm_hi.sh")
+
+
+def sidecar_health(timeout=4):
+    """Return the sidecar /health dict when ok+encoder_ready, else None."""
+    try:
+        with urllib.request.urlopen(SIDECAR.rstrip("/") + "/health", timeout=timeout) as r:
+            d = json.loads(r.read().decode("utf-8", "replace"))
+        return d if (d.get("ok") and d.get("encoder_ready")) else None
+    except Exception:
+        return None
+
+
+def _ssh(cmd, timeout=30):
+    try:
+        p = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", GPU8_SSH, cmd],
+                           capture_output=True, text=True, timeout=timeout)
+        return p.returncode, ((p.stdout or "") + (p.stderr or "")).strip()
+    except Exception as e:
+        return 1, repr(e)
+
+
+def ensure_model_service():
+    """Check gpu8 sidecar :9012; if down, try to bring vLLM :9007 + sidecar back via ssh gpu8."""
+    h = sidecar_health()
+    if h:
+        print("[服务] gpu8 sidecar %s: 在线（model=%s, vllm=%s）" % (
+            SIDECAR, h.get("model"), h.get("vllm_url")), flush=True)
+        return True
+    print("[服务] gpu8 sidecar %s 未就绪 → 尝试 ssh %s 拉起" % (SIDECAR, GPU8_SSH), flush=True)
+    rc, out = _ssh("curl -s -m 4 http://127.0.0.1:9007/v1/models")
+    if '"qwen3.8-flash-next"' not in out:
+        print("[服务] gpu8 vLLM :9007 未就绪 → 启动 %s（MM_SHORT=262144，约 1–3 分钟）" % GPU8_VLLM_CT, flush=True)
+        rc, out = _ssh("MM_SHORT=262144 bash %s" % GPU8_VLLM_START, timeout=60)
+        print("[服务] start_vllm: rc=%s %s" % (rc, out[:200]), flush=True)
+        t0 = time.time()
+        while time.time() - t0 < 240:
+            rc, out = _ssh("curl -s -m 4 http://127.0.0.1:9007/v1/models")
+            if '"qwen3.8-flash-next"' in out:
+                break
+            time.sleep(3)
+        else:
+            print("[服务] gpu8 vLLM 启动超时（240s）", flush=True)
+            return False
+    rc, out = _ssh("docker restart %s" % GPU8_SIDECAR_CT, timeout=60)
+    print("[服务] docker restart %s: rc=%s %s" % (GPU8_SIDECAR_CT, rc, out[:120]), flush=True)
+    if rc != 0:
+        rc, out = _ssh("bash /data/models/deploy/qwen38-27b-vl/start_sidecar_27b.sh", timeout=60)
+        print("[服务] start_sidecar_27b.sh: rc=%s %s" % (rc, out[:200]), flush=True)
+    t0 = time.time()
+    while time.time() - t0 < 90:
+        h = sidecar_health()
+        if h:
+            print("[服务] gpu8 sidecar 已就绪（%.0fs）" % (time.time() - t0), flush=True)
+            return True
+        time.sleep(2)
+    print("[服务] gpu8 sidecar 重启后仍不可用：请检查 ssh %s 'docker logs --tail 50 %s'" % (
+        GPU8_SSH, GPU8_SIDECAR_CT), flush=True)
+    return False
+
+
 def ensure_services():
     ok = True
     if not http_ok(SIM):
@@ -116,6 +185,7 @@ def ensure_services():
         while time.time() - t0 < 40 and not http_ok(BASE + "/api/omni/session/state"):
             time.sleep(0.5)
     print("[服务] 7501 客户端: %s" % ("在线" if http_ok(BASE + "/api/omni/session/state") else "离线"), flush=True)
+    ok = ok and ensure_model_service()
     return ok and http_ok(BASE + "/api/omni/session/state")
 
 

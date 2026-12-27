@@ -1,8 +1,8 @@
 # 任务分解 agent 与工具化子任务上下文（R10）
 
 > 对应需求：`REQUIREMENTS.md` R10 / G1–G4。
-> 代码：`docs/deploy/task_agent.py`（`TaskAgent`）、`docs/deploy/omni_robot_7501.py`（`--agent` / `--task`）。
-> 证据：`docs/evidence/task_agent/offline_test.json`、`docs/evidence/honest_runs/run8_agent/`、`docs/evidence/honest_runs/run26_floor_gate/`（F4 达成：honest 全流程 `done=True binned=True`）。
+> 代码：`docs/deploy/task_agent.py`（`TaskAgent`）、`docs/deploy/omni_robot_7501.py`（`--agent` / `--task`）、`docs/deploy/omni_agent_demo.py` + `start_agent_demo.bat`（一键演示）。
+> 证据：`docs/evidence/task_agent/offline_test.json`、`docs/evidence/honest_runs/run8_agent/`、`docs/evidence/honest_runs/run26_floor_gate/`（F4 达成：honest 全流程 `done=True binned=True`）、`docs/evidence/honest_runs/demo_agent/`（一键演示实测）。
 
 ## 1. 目标
 
@@ -419,7 +419,28 @@ python -X utf8 docs\deploy\omni_robot_7501.py --headless --honest --fresh --agen
   - `brief` agent 分支：`context()` 为空且 `agent.all_done()` 时补「全部子任务已完成：输出 done 任务完成。」。
 - 离线验证：`test_r917.py` **13/13 通过**（run26 记忆下电梯厅 note 厨房被拒且不建地标、厨房房间 note 厨房接受、厨房房间 note 客厅被拒、未标注房间 note 厨房接受、旧标签支撑地标 >3 m 可纠正、drop 3/3 释放→wait 提示且无【换层】、done→无提示、drop idx=1→剩余 drop 步、4 次 wait 后回退 pick 换层、agent brief drop 3/3→wait 提示无【换层】、agent brief 全部完成→「全部子任务已完成」无【换层】）；`test_r913.py` / `test_r914.py` 回归通过。
 
+#### R9.18 假完成门控 + 一键演示（`omni_agent_demo.py` / `start_agent_demo.bat`）
+
+- **假完成门控**（`omni_robot_7501.py` `Runner.run_phase`）：机器人模式下 sidecar 对模型 `done` 不做模型验收（「由本地监督器校验世界状态」），但旧 `run_phase` 把模型 `done` 直接当作阶段完成。实测（`--fast` 第一次演示）模型在第 48 步、L1 `(-1.97,2.91)` 还拿着垃圾袋（距桶 5.5 m）就输出 `done 任务完成`，阶段以 `done` 结束但遥测 `done=False binned=False`。修复：honest 模式下模型 `done` 只有在遥测 `done=True` 或 `item.binned=True` 时才接受；否则记 `outcome="false_done"`、日志「模型输出 done 但遥测未完成（held=… binned=… level=…）→ 不结束任务，继续第 N 次尝试」，用 `AGENT_TASK_CONTINUE` 重发任务（`max_attempts=2`）。
+- **一键演示**：`docs/deploy/omni_agent_demo.py` + `start_agent_demo.bat`（双击即可）；`omni_demo_7501.ensure_services()` 增加 gpu8 sidecar `:9012` `/health` 检查（`ok`+`encoder_ready`），不可用时 `ssh gpu8` 拉起 vLLM `:9007`（`start_vllm_hi.sh`，`MM_SHORT=262144`）并 `docker restart qwen-27b-sidecar`（失败回退 `start_sidecar_27b.sh`）。默认演示 = 载入 run26 归档记忆 + 跳过探索，可见窗口（左 8787 仿真 FPV · 右 7501 Omni 会话页），证据输出 `docs/evidence/honest_runs/demo_agent_fast/`；`--full` 冷启动探索+任务（输出 `demo_agent_full/`）；`--route` 旧 TASK 02 逐字路线演示。
+- **实测（2026-12-27，默认演示，归档 `docs/evidence/honest_runs/demo_agent_fast/`）**：`done=True binned=True held=[] L1 (-6.682,3.402)`，任务阶段 68 步 / 147.3 s，53 次模型调用、68 动作 68 执行 0 失败、0 无效输出、0 stale、477 帧；子任务 7/7（去厨房 → 找厨余垃圾袋 → 夹取（第 21 步 `hold K 580` 夹住 `Food waste bag / 06`）→ 去电梯口 → 乘梯到 L1 → 去绿色厨余桶（第 62 步到投放位 `(-6.70,4.11)`）→ 投放（第 66–68 步 drop 技能 `key 6` / `hold J 540` / `wait`））；第 68 步模型在袋子下落中提前输出 `done`，遥测 `binned=False` → 监督器判 `false_done` 不结束，第 2 次尝试 0 步时遥测 `done=True` → 阶段 `done`。可见窗口保留最终画面。
+- 说明：`--full` 冷启动探索阶段有随机性——同日一次 `--full` 实测探索 80 步到 `max_steps`（未到 `targets_found`），模型把「电梯口」误记在 L0 `(4.24,-2.54)`、任务阶段 120 步未完成（`done=False binned=False`，该次失败证据未归档）；因此一键演示默认用 run26 归档记忆（稳定，约 2.5 分钟），`--full` 仅作冷启动演示/回归。
+
 ## 6. 复现
+
+### 6.1 一键演示（说「演示」就能直接拉起来）
+
+```powershell
+# 双击 docs\deploy\start_agent_demo.bat，或命令行（cwd = docs/deploy）：
+python -X utf8 omni_agent_demo.py                 # 默认演示：载入 run26 记忆，honest agent 任务阶段（约 2–4 分钟，可见窗口）
+python -X utf8 omni_agent_demo.py --full          # 冷启动：探索建图 + 任务（约 6–7 分钟，探索阶段有随机性）
+python -X utf8 omni_agent_demo.py --route         # 旧 TASK 02 逐字路线演示（约 1.5 分钟）
+python -X utf8 omni_agent_demo.py --headless      # 无头回归（不弹窗）
+```
+
+`omni_agent_demo.py` 会：① 检查 gpu8 sidecar `:9012`（`/health` 的 `ok`+`encoder_ready`），不可用时 `ssh gpu8` 拉起 vLLM `:9007`（`start_vllm_hi.sh`，`MM_SHORT=262144`）并 `docker restart qwen-27b-sidecar`（容器不存在时回退 `start_sidecar_27b.sh`）；② 检查/拉起 8787 仿真页、9022 engine、7501 客户端（`omni_demo_7501.ensure_services()`）；③ 以可见窗口运行 `omni_robot_7501.py --honest --agent --task "去厨房拿厨余垃圾袋丢进绿色厨余桶" --max-explore-steps 80 --max-task-steps 120 --out docs/evidence/honest_runs/demo_agent_fast/evidence_full.json`（`--full` 时 `--fresh` 并输出到 `demo_agent_full/`）：左窗口是隔离 Chrome 里的 8787 仿真 FPV 画面，右窗口是 7501 Omni 会话页（实时帧 + 动作步骤），控制台打印每步日志；④ 结束后保留最终画面并打印证据路径（同名 `.jpg` / `.map.txt` / `.svg`）。
+
+### 6.2 手动复现
 
 ```powershell
 # 离线：解析 + 工具 + 当前子任务上下文
