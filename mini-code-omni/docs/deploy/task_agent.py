@@ -589,7 +589,7 @@ class TaskAgent:
                             self._fr_target = None
                             self._fr_state = None
                             pref = None
-            fr = self.hm.frontier_route(pose, prefer_target=pref)
+            fr = self.hm.frontier_route(pose, prefer_target=pref, prefer_far=True)
             if fr.get("found"):
                 t = fr.get("target")
                 if t:

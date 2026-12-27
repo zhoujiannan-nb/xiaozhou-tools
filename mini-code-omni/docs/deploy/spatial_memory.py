@@ -1699,11 +1699,23 @@ class HomeMap:
     COVERAGE_DT_MIN = 1.2    # free cells closer than this to the trajectory count as seen
     COVERAGE_DT_CAP = 2.0    # beyond this, "far from trajectory" stops mattering
     COVERAGE_CLEAR_MIN = 4   # only suggest coverage cells with >= 0.4 m clearance
+    FAR_CAP = 10.0           # R9.12: prefer_far saturates at this many metres
 
     def frontier_route(self, pose: dict[str, Any], max_segments: int = 4,
                        prefer_target: tuple[float, float] | None = None,
-                       bias_target: tuple[float, float] | None = None) -> dict[str, Any]:
+                       bias_target: tuple[float, float] | None = None,
+                       prefer_far: bool = False) -> dict[str, Any]:
         """Route hint to the nearest *unexplored* spot of the current floor.
+
+        R9.12: with ``prefer_far=True`` the ranking is inverted — the FARTHEST
+        candidate (capped at ``FAR_CAP``) wins instead of the nearest one.
+        Nearest-first exploration moves in ~1.2 m hops along the boundary of
+        the explored blob, so a large hall (run23: L1 street hall 20 m x 6 m)
+        takes 50+ steps to cross and the robot ran out of task steps before
+        reaching the other half.  Far-first gives long multi-leg routes: the
+        robot drives to the far end of the floor, the lidar sweeps everything
+        on the way, and the next far candidate is the other end — the whole
+        floor is covered in ~25 steps instead of 60+.
 
         Two candidate families are merged and ranked together:
 
@@ -1842,6 +1854,11 @@ class HomeMap:
             return {"found": False, "text": "附近没有可到达的未探索区域"}
 
         cands.sort()
+        if prefer_far:
+            # R9.12: far-first sweep — farthest candidate (capped) wins; among
+            # candidates at/over the cap keep the original (nearest-first) score
+            # as the tie-break so the robot does not zig-zag between two far ends.
+            cands.sort(key=lambda c: (-min(float(c[1]), self.FAR_CAP), c[0]))
         sticky = None
         if prefer_target is not None:
             for cand in cands:
@@ -1985,7 +2002,7 @@ class HomeMap:
                 lines.append("探索建议（目标地标还没记到，先去未探明区域找）：" + fr["text"]
                              + _batch_note(fr["text"]))
         if explore_hint:
-            fr = self.frontier_route(pose, prefer_target=prefer_frontier)
+            fr = self.frontier_route(pose, prefer_target=prefer_frontier, prefer_far=True)
             if fr.get("found"):
                 lines.append("探索建议（去未探明/还没走到过的区域，按记忆地图 A*）：" + fr["text"]
                              + _batch_note(fr["text"]))

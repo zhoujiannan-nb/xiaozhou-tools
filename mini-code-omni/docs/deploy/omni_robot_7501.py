@@ -1212,7 +1212,7 @@ class Supervisor:
             tgt_floor = sk.get("floor")
             if tgt_floor and norm_floor(tgt_floor) != floor:
                 return self._floor_change_hint(pose, norm_floor(tgt_floor), what)
-            fr = self.hm.frontier_route(pose)
+            fr = self.hm.frontier_route(pose, prefer_far=True)
             hint = ("【找%s】还没看到/记下%s的位置：先在本层探索（看到就 note %s；"
                     "物体需要相机检测器看到才会记录）。" % (what, what, what))
             if fr.get("found"):
