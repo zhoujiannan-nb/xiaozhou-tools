@@ -325,6 +325,39 @@ class TaskAgent:
             out["rel_deg"] = round(rel, 1)
         return self._log_tool("ride_elevator", {"floor": fl}, out)
 
+    # R9.11: object landmarks are recorded at the object centre, which is
+    # inside the object collider.  A go_to to such a landmark must route to the
+    # skill's approach pose (landmark + offset), not to the centre: run22
+    # routed go_to(绿色厨余桶) through the gaps between bins into the bin
+    # interior and the robot was wedged against the bin for 40 steps.
+    OBJECT_LANDMARK = {"Food waste bag": "厨余垃圾袋", "foodBin": "绿色厨余桶"}
+
+    def _skill_for_landmark(self, target: Any) -> tuple[str | None, dict[str, Any] | None]:
+        for name, sk in (self.skills or {}).items():
+            if not isinstance(sk, dict):
+                continue
+            lm_name = sk.get("landmark") or self.OBJECT_LANDMARK.get(str(sk.get("object") or ""))
+            if lm_name and str(lm_name) == str(target):
+                return str(name), sk
+        return None, None
+
+    def _approach_pose(self, target: Any) -> dict[str, Any] | None:
+        """Approach (skill) pose for an object landmark: landmark + skill offset."""
+        name, sk = self._skill_for_landmark(target)
+        if not sk:
+            return None
+        lm = self.hm.find_landmark(target)
+        if lm is None:
+            return None
+        off = sk.get("offset") or [0.0, 0.0]
+        try:
+            ox, oz = float(off[0]), float(off[1])
+        except Exception:
+            ox, oz = 0.0, 0.0
+        return {"x": float(lm["x"]) + ox, "z": float(lm["z"]) + oz,
+                "yaw": float(sk.get("yaw") or 0.0), "skill": name,
+                "floor": lm.get("floor")}
+
     def call(self, tool: str, **kw: Any) -> Any:
         """Dispatch a tool by name (for tests / external callers)."""
         fn = getattr(self, "tool_" + str(tool), None)
@@ -380,33 +413,56 @@ class TaskAgent:
         if kind == "go_to":
             lines.append("【子任务 %d/%d】去「%s」｜现在在 %s (%.2f, %.2f)" % (
                 self.idx + 1, len(self.subtasks), target, where, here["x"], here["z"]))
-            r = self.tool_route_to(pose, target)
-            if r.get("found") and r.get("routable"):
-                lines.append("路线（每步只做第一项、照抄毫秒）：" + str(r.get("text") or ""))
-                if r.get("via_unknown"):
-                    lines.append("（目标还没完全探明，边走边扫）")
-            else:
-                lm = self.hm.find_landmark(target)
-                lm_fl = norm_floor(lm.get("floor")) if lm is not None else None
-                cur_fl = norm_floor(pose.get("floor"))
-                if lm is not None and lm_fl and lm_fl != cur_fl:
-                    # R12: the target is already known on another floor (run10:
-                    # the robot started the task on L1 while 厨房 is on L0; the
-                    # brief said "还没记到位置：先探索" and the model wandered on
-                    # L1, noted a bogus 厨房 there and the agent marked go_to
-                    # done).  Tell it to change floors instead.
-                    lines.append("「%s」记在 %s 层，当前在 %s 层：先坐电梯换层。" % (
-                        target, lm_fl, cur_fl))
-                    if sup is not None:
-                        try:
-                            hint = sup._floor_change_hint(pose, lm_fl, target)
-                        except Exception:
-                            hint = []
-                        if hint:
-                            lines.extend(hint)
+            cur_fl = norm_floor(pose.get("floor"))
+            ap = self._approach_pose(target)
+            r = None
+            if ap is not None and norm_floor(ap.get("floor")) == cur_fl:
+                # R9.11: route to the skill's approach pose (the object itself
+                # is a collider; its centre is not walkable)
+                r = self.tool_route_to(pose, (ap["x"], ap["z"]))
+                if r.get("found") and r.get("routable"):
+                    label = "夹取位" if ap.get("skill") == "pick" else "投放位"
+                    lm = self.hm.find_landmark(target)
+                    lines.append("「%s」在 (%.2f, %.2f)；%s在 (%.2f, %.2f) 朝 yaw %.0f°（物体本身是障碍，走到%s即可）：" % (
+                        target, float(lm["x"]), float(lm["z"]), label,
+                        ap["x"], ap["z"], ap["yaw"], label))
+                    lines.append("路线（每步只做第一项、照抄毫秒）：" + str(r.get("text") or ""))
+                    if r.get("via_unknown"):
+                        lines.append("（目标还没完全探明，边走边扫）")
+            if r is None or not (r.get("found") and r.get("routable")):
+                r = self.tool_route_to(pose, target)
+                if r.get("found") and r.get("routable"):
+                    lines.append("路线（每步只做第一项、照抄毫秒）：" + str(r.get("text") or ""))
+                    if r.get("via_unknown"):
+                        lines.append("（目标还没完全探明，边走边扫）")
                 else:
-                    lines.append("「%s」还没记到位置：先探索。%s" % (
-                        target, self._frontier_text(pose)))
+                    lm = self.hm.find_landmark(target)
+                    lm_fl = norm_floor(lm.get("floor")) if lm is not None else None
+                    if lm is not None and lm_fl and lm_fl != cur_fl:
+                        # R12: the target is already known on another floor (run10:
+                        # the robot started the task on L1 while 厨房 is on L0; the
+                        # brief said "还没记到位置：先探索" and the model wandered on
+                        # L1, noted a bogus 厨房 there and the agent marked go_to
+                        # done).  Tell it to change floors instead.
+                        lines.append("「%s」记在 %s 层，当前在 %s 层：先坐电梯换层。" % (
+                            target, lm_fl, cur_fl))
+                        if sup is not None:
+                            try:
+                                hint = sup._floor_change_hint(pose, lm_fl, target)
+                            except Exception:
+                                hint = []
+                            if hint:
+                                lines.extend(hint)
+                    elif lm is not None and lm_fl == cur_fl:
+                        # R9.11: the landmark IS remembered on this floor, but
+                        # the map has no walkable path to it (entrance not yet
+                        # explored / blocked).  run22 step 119 said "还没记到位置"
+                        # although the bin was noted at (-7.02, 2.97).
+                        lines.append("「%s」记在 (%.2f, %.2f)，但地图上还没有可通行路径（入口未探明或被挡）：先探索过去。%s" % (
+                            target, float(lm["x"]), float(lm["z"]), self._frontier_text(pose)))
+                    else:
+                        lines.append("「%s」还没记到位置：先探索。%s" % (
+                            target, self._frontier_text(pose)))
         elif kind == "find_object":
             lines.append("【子任务 %d/%d】找「%s」｜现在在 %s (%.2f, %.2f)" % (
                 self.idx + 1, len(self.subtasks), target, where, here["x"], here["z"]))
@@ -573,6 +629,15 @@ class TaskAgent:
                 if lm is not None and norm_floor(lm.get("floor")) == fl:
                     if math.hypot(x - float(lm["x"]), z - float(lm["z"])) <= 0.9:
                         ok = True
+                if not ok:
+                    # R9.11: an object landmark's centre is inside the object
+                    # collider (the bin is 1.03 m deep, the drop pose is 1.09 m
+                    # from its centre) → also accept reaching the skill's
+                    # approach pose.
+                    ap = self._approach_pose(target)
+                    if ap is not None and norm_floor(ap.get("floor")) == fl:
+                        if math.hypot(x - float(ap["x"]), z - float(ap["z"])) <= 0.8:
+                            ok = True
                 if not ok and (lm is None or norm_floor(lm.get("floor")) == fl):
                     # R12: the room-label shortcut must not fire when the
                     # landmark is known on ANOTHER floor (run10: a bogus 厨房

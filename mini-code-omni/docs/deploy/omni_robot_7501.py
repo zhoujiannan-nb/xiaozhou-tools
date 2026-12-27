@@ -216,6 +216,10 @@ HONEST_ALIASES = {"l0": "L0", "l1": "L1", "0": "L0", "1": "L1"}
 SKILLS_HONEST = {
     "pick": {
         "object": "Food waste bag",
+        # R9.11: the landmark name the task agent records for this object; the
+        # go_to subtask routes to the skill's approach pose (landmark + offset)
+        # instead of the object centre (which is inside the object collider).
+        "landmark": "厨余垃圾袋",
         "floor": "L0",
         "offset": [0.151, 0.387],
         "yaw": 180.0,
@@ -223,6 +227,7 @@ SKILLS_HONEST = {
     },
     "drop": {
         "object": "foodBin",
+        "landmark": "绿色厨余桶",
         "floor": "L1",
         # R9.2: the L1 frame is anchored at the elevator arrival (origin = car
         # centre, yaw 0 = facing the street door).  The bin is at (-6.96, 2.42)

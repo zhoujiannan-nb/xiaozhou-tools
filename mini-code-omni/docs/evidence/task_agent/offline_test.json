@@ -115,43 +115,29 @@
  "tools": {
   "list_rooms": [
    {
-    "id": "R8",
+    "id": "R12",
     "floor": "L0",
     "label": "电梯厅",
-    "area_m2": 9.94,
+    "area_m2": 17.18,
     "landmarks": [
      "电梯口"
     ],
     "neighbors": [
-     "R6",
-     "R4",
-     "R2",
+     "R7",
      "R9"
     ]
    },
    {
-    "id": "R6",
+    "id": "R7",
     "floor": "L0",
     "label": "厨房",
-    "area_m2": 5.23,
-    "landmarks": [],
-    "neighbors": [
-     "R8",
-     "R4"
-    ]
-   },
-   {
-    "id": "R4",
-    "floor": "L0",
-    "label": "厨房",
-    "area_m2": 4.09,
+    "area_m2": 4.57,
     "landmarks": [
      "厨余垃圾袋",
      "厨房"
     ],
     "neighbors": [
-     "R6",
-     "R8",
+     "R12",
      "R2"
     ]
    },
@@ -159,23 +145,22 @@
     "id": "R2",
     "floor": "L0",
     "label": "房间",
-    "area_m2": 4.77,
+    "area_m2": 5.02,
     "landmarks": [],
     "neighbors": [
-     "R8",
-     "R4"
+     "R7"
     ]
    },
    {
     "id": "R9",
     "floor": "L1",
     "label": "电梯厅",
-    "area_m2": 104.94,
+    "area_m2": 72.9,
     "landmarks": [
      "电梯口"
     ],
     "neighbors": [
-     "R8"
+     "R12"
     ]
    }
   ],
@@ -184,99 +169,71 @@
    "x": -2.0,
    "z": -0.5,
    "yawDeg": 0.0,
-   "room": "R4",
+   "room": "R7",
    "room_label": "厨房"
   },
   "route_to": {
    "found": true,
    "routable": true,
    "name": "厨余垃圾袋",
-   "distance_m": 1.9,
-   "text": "约1.9m：右转45°≈hold D 480 → 前进0.9m≈hold W 2040 → 右转90°≈hold D 950 → 前进0.4m≈hold W 930 → 左转45°≈hold A 480 → 前进0.3m≈hold W 670 → 左转88°≈hold A 930 → 前进0.2m≈hold W 530",
+   "distance_m": 1.5,
+   "text": "约1.5m：右转56°≈hold D 590 → 前进1.1m≈hold W 2560 → 右转34°≈hold D 360 → 前进0.3m≈hold W 710",
    "via_unknown": false,
    "legs": [
     {
-     "len": 0.92,
-     "heading": -45.0,
+     "len": 1.15,
+     "heading": -55.6,
      "turn": null,
      "start": [
       -2.0,
       -0.5
      ],
      "end": [
-      -2.65,
+      -2.95,
       0.15
      ]
     },
     {
-     "len": 0.42,
-     "heading": -135.0,
-     "turn": -90.0,
+     "len": 0.32,
+     "heading": -89.3,
+     "turn": -33.7,
      "start": [
-      -2.65,
+      -2.95,
       0.15
      ],
      "end": [
-      -2.95,
-      -0.15
-     ]
-    },
-    {
-     "len": 0.3,
-     "heading": -90.0,
-     "turn": 45.0,
-     "start": [
-      -2.95,
-      -0.15
-     ],
-     "end": [
-      -3.25,
-      -0.15
-     ]
-    },
-    {
-     "len": 0.24,
-     "heading": -1.9,
-     "turn": 88.1,
-     "start": [
-      -3.25,
-      -0.15
-     ],
-     "end": [
-      -3.26,
-      0.09
+      -3.27,
+      0.15
      ]
     }
    ]
   },
   "describe_room": {
-   "id": "R8",
+   "id": "R12",
    "floor": "L0",
    "label": "电梯厅",
-   "area_m2": 9.94,
+   "area_m2": 17.18,
    "centroid": [
-    -1.55,
-    -3.68
+    -1.14,
+    -2.75
    ],
    "landmarks": [
     "电梯口"
    ],
    "views": 16,
    "neighbors": [
-    "R6",
-    "R4",
-    "R2",
+    "R7",
     "R9"
    ]
   },
   "find_object": {
    "name": "厨余垃圾袋",
    "floor": "L0",
-   "x": -3.258,
-   "z": 0.087,
+   "x": -3.266,
+   "z": 0.154,
    "source": "model_vision+detector",
-   "dist_m": 1.39,
-   "rel_deg": -65.0
+   "dist_m": 1.42,
+   "rel_deg": -62.7
   },
   "pick": {
    "skill": "pick",
@@ -303,14 +260,14 @@
   "ride_elevator": {
    "floor": "L0",
    "landmark": {
-    "x": -1.962,
-    "z": -6.571,
-    "yaw": 547.4,
+    "x": -1.677,
+    "z": -6.409,
+    "yaw": 0.5,
     "source": "elevator_ride",
     "verified": true
    },
-   "dist_m": 6.07,
-   "rel_deg": 179.6
+   "dist_m": 5.92,
+   "rel_deg": 176.9
   }
  },
  "progression": {
@@ -356,18 +313,22 @@
    },
    {
     "input": "go_to 绿色厨余桶",
-    "finished": [],
-    "idx": 5,
-    "progress": "任务进度 6/7：✓1.去厨房 ✓2.找厨余垃圾袋 ✓3.夹取厨余垃圾袋 ✓4.去电梯口 ✓5.乘电梯换层 ▶6.去绿色厨余桶 ·7.投放绿色厨余桶"
+    "finished": [
+     "去绿色厨余桶"
+    ],
+    "idx": 6,
+    "progress": "任务进度 7/7：✓1.去厨房 ✓2.找厨余垃圾袋 ✓3.夹取厨余垃圾袋 ✓4.去电梯口 ✓5.乘电梯换层 ✓6.去绿色厨余桶 ▶7.投放绿色厨余桶"
    },
    {
     "input": "drop (done)",
-    "finished": [],
-    "idx": 5,
-    "progress": "任务进度 6/7：✓1.去厨房 ✓2.找厨余垃圾袋 ✓3.夹取厨余垃圾袋 ✓4.去电梯口 ✓5.乘电梯换层 ▶6.去绿色厨余桶 ·7.投放绿色厨余桶"
+    "finished": [
+     "投放绿色厨余桶"
+    ],
+    "idx": 7,
+    "progress": "任务进度 7/7：✓1.去厨房 ✓2.找厨余垃圾袋 ✓3.夹取厨余垃圾袋 ✓4.去电梯口 ✓5.乘电梯换层 ✓6.去绿色厨余桶 ✓7.投放绿色厨余桶"
    }
   ],
-  "all_done": false,
+  "all_done": true,
   "summary": {
    "task": "去厨房拿厨余垃圾袋丢掉",
    "subtasks": [
@@ -379,8 +340,8 @@
      "status": "done",
      "done_at": {
       "floor": "L0",
-      "x": -3.13,
-      "z": 0.73
+      "x": -0.52,
+      "z": 1.02
      }
     },
     {
@@ -391,8 +352,8 @@
      "status": "done",
      "done_at": {
       "floor": "L0",
-      "x": -3.13,
-      "z": 0.73
+      "x": -0.52,
+      "z": 1.02
      }
     },
     {
@@ -403,8 +364,8 @@
      "status": "done",
      "done_at": {
       "floor": "L0",
-      "x": -3.13,
-      "z": 0.73
+      "x": -0.52,
+      "z": 1.02
      }
     },
     {
@@ -415,8 +376,8 @@
      "status": "done",
      "done_at": {
       "floor": "L0",
-      "x": -1.96,
-      "z": -6.57
+      "x": -1.68,
+      "z": -6.41
      }
     },
     {
@@ -436,20 +397,28 @@
      "kind": "go_to",
      "target": "绿色厨余桶",
      "label": "去绿色厨余桶",
-     "status": "pending",
-     "done_at": null
+     "status": "done",
+     "done_at": {
+      "floor": "L1",
+      "x": -7.02,
+      "z": 2.97
+     }
     },
     {
      "id": 7,
      "kind": "drop",
      "target": "绿色厨余桶",
      "label": "投放绿色厨余桶",
-     "status": "pending",
-     "done_at": null
+     "status": "done",
+     "done_at": {
+      "floor": "L1",
+      "x": 0.0,
+      "z": 0.0
+     }
     }
    ],
-   "idx": 5,
-   "done": false,
+   "idx": 7,
+   "done": true,
    "tool_calls": 0,
    "tools_used": []
   }

@@ -270,7 +270,30 @@ python -X utf8 docs\deploy\omni_robot_7501.py --headless --honest --fresh --agen
 - 根因：`_frontier_text` 每步调用 `hm.frontier_route(pose)` 不带 `prefer_target`，最近前沿在两个分数接近的候选间随地图更新/朝向互换 → 机器人在原地反复左右转（run21 第 73–78 步 6 步原地转，L1 72 步里约 30 步是转向）。
 - 修复：`TaskAgent` 记录 `_fr_target` / `_fr_state`；`_frontier_text` 把上次目标作为 `prefer_target` 传入（`frontier_route` 已有粘性逻辑：0.6 m 内保留）；到达目标（≤0.85 m）→ `mark_frontier_done` 并换下一个；原地 0.45 m 内连续 ≥4 次简报且 ≥12 s 无进展 → 放弃该目标（`mark_frontier_done`）换下一个；`start()` 重置。
 - 离线验证：`test_r910.py` 通过（run21 记忆 (4.96,0.97) 连续 6 个朝向 → 目标恒为 (4.95,2.25)；到达 ≤0.85 m → 标 done 并换新目标；原地 4 次/12 s → 放弃）。
-- run22（`docs/evidence/honest_runs/run22_sticky_frontier/`）：验证中。
+
+#### run22（`docs/evidence/honest_runs/run22_sticky_frontier/`，R9.10 实测）
+
+| 项 | 结果 |
+|---|---|
+| 探索 | 80 步 / 220.1 s（max_steps），L0 50.56 m² + L1 92.3 m²（R9 电梯厅 72.9 m²）；**模型自己乘梯 L0→L1→L0**（第 47–50 步） |
+| 任务 | 120 步 / 280.3 s（max_steps）；**5/7 子任务完成**：去厨房 ✓ → 找厨余垃圾袋 ✓ → **夹取 ✓**（第 29 步 `hold K 580` 夹住 `held=['Food waste bag / 06']`，pick 17/17 含收臂）→ 去电梯口 ✓ → **乘电梯换层 ✓**（第 47 步 `hold W 4000` → opening → L1；第 48 步 `hold W 1800` 出轿厢到 (-0.02,1.32)） |
+| 地标 | `厨余垃圾袋 L0 (-3.27,0.15) model_vision+detector obs=2`、`厨房 L0 (-0.52,1.02) obs=2`、`电梯口 L0 (-1.68,-6.41) elevator_ride obs=7`、`电梯口 L1 (-0.02,0.33) elevator_ride obs=3`、**`绿色厨余桶 L1 (-7.02,2.97) model_vision+detector obs=2 steps=[64,81]`**（R9.10 生效：机器人从电梯向西探索，第 64 步检测器看到桶（前方 4.6 m、左 -1.2 m）→ note 成功） |
+| 未完成原因 | ① **go_to 目标点选错**：`绿色厨余桶` 地标记在桶中心 (-7.02,2.97)，而桶本身是障碍（激光只扫到桶外壁，桶内 0.83 m² 是 UNKNOWN 小口袋）→ `route()` 用已知 FREE 格从第 80–120 步全部 `routable=False`；`tool_route_to` 回退 `allow_unknown=True` 后路线从桶与桶之间的缝隙钻进桶内（如 (-3.73,4.06)→(-3.75,3.05)→(-4.45,2.95)→(-5.05,2.65)→(-7.02,2.97)），机器人照走被挡 → `_stuck_check` 3 次 `hold S 450` + `add_avoid`，在 (-7.84,2.15)/(-7.77,2.15) 振荡约 10 步，又被 allow_unknown 路线带去东侧长绕行（第 100–106 步 x -6.04→-2.08）再折返，120 步耗尽；② 第 119 步简报误报「绿色厨余桶」还没记到位置：`context()` 的 else 分支在地标存在但不可路由时也输出该句；③ 实际投放位 = 桶 + offset [0.299,1.044] = (-6.72,4.02)（朝 yaw 180°），`route(pose, 投放位)` 在 run22 各姿态下全部 `routable=True`（终态约 3.0 m 直线），但 go_to 从未路由到它 |
+| 终态 | `done=False binned=False held=['Food waste bag / 06'] L1 (-3.727, 4.06) yaw -9.0`；142 次模型调用、201 动作 200 执行、0 失败 / 0 无效 / 0 repeat_block |
+
+#### R9.11 go_to 物体地标路由到技能接近位 + allow_unknown 小口袋保护 + 地标存在但不可路由的诚实提示
+
+- 根因 1：物体地标记在物体中心（桶内），go_to 直接路由到中心 → 不可达；`allow_unknown` 回退把路线带进桶内/缝隙。
+- 根因 2：go_to 完成判定 `hypot(pose - 地标) <= 0.9`，而投放位距桶中心 1.09 m（桶深 1.03 m），即使走到投放位也不会完成 go_to。
+- 根因 3：`context()` 的 else 分支把「地标存在但不可路由」也说成「还没记到位置」。
+- 修复：
+  - `SKILLS_HONEST` 增加 `landmark` 字段（pick→厨余垃圾袋，drop→绿色厨余桶）；`TaskAgent._skill_for_landmark` / `_approach_pose` 用 `地标 + offset` 算接近位（投放位 (-6.72,4.02) yaw 180°）。
+  - `TaskAgent.context()` go_to：目标有技能时先路由到接近位（输出「地标在 (x,z)；投放位在 (ax,az) 朝 yaw…（物体本身是障碍，走到投放位即可）」+ 路线），接近位不可路由再退回地标路由。
+  - `TaskAgent.update()` go_to：除 `<=0.9 m` 到地标外，到达接近位 `<=0.8 m` 也算完成（随后 drop 子任务用视觉伺服对准）。
+  - `spatial_memory.FloorGrid.unknown_component_size()` + `route(allow_unknown=True)`：目标格是 UNKNOWN 且其 UNKNOWN 连通块 < 250 格（2.5 m²）时拒绝走未知区（桶内 83 格；真正未探明区域数千格不受影响）。
+  - `context()` go_to：地标在本层但不可路由 → 「「X」记在 (x, z)，但地图上还没有可通行路径（入口未探明或被挡）：先探索过去」+ 探索路线。
+- 离线验证：`test_r911.py` 通过（run22 终态记忆：桶中心 allow_unknown 被拒；go_to 简报给出投放位 (-6.72,4.02) 路线「约3.0m：右转82°≈hold D 870 → 前进3.0m≈hold W 6640」；到达投放位 → go_to 完成并切到 drop；无技能时输出「记在 (-7.02,2.97)…还没有可通行路径」；清空 L1 外围后 allow_unknown 仍可路由到远处目标）。
+- run23（`docs/evidence/honest_runs/run23_approach_pose/`）：验证中。
 
 ## 6. 复现
 

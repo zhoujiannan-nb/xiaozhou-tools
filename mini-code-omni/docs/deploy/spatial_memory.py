@@ -516,6 +516,28 @@ class FloorGrid:
         return dist
 
     # ---- A*
+    def unknown_component_size(self, ix: int, iz: int, cap: int = 250) -> int:
+        """Size (cells) of the UNKNOWN connected component containing (ix, iz).
+
+        Stops counting once `cap` is reached (only "small pocket vs large
+        unexplored region" matters).  Returns 0 when the cell is not UNKNOWN.
+        """
+        if not (0 <= ix < self.w and 0 <= iz < self.h) or self.cells[iz][ix] != UNKNOWN:
+            return 0
+        seen = {(ix, iz)}
+        stack = [(ix, iz)]
+        while stack:
+            cx, cz = stack.pop()
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nx, nz = cx + dx, cz + dz
+                if 0 <= nx < self.w and 0 <= nz < self.h and (nx, nz) not in seen \
+                        and self.cells[nz][nx] == UNKNOWN:
+                    seen.add((nx, nz))
+                    if len(seen) >= cap:
+                        return len(seen)
+                    stack.append((nx, nz))
+        return len(seen)
+
     def _snap(self, ix: int, iz: int, radius: int = 14) -> tuple[int, int] | None:
         """Nearest walkable (FREE) cell within `radius` cells; None if none."""
         if 0 <= ix < self.w and 0 <= iz < self.h and self.cells[iz][ix] == FREE:
@@ -1621,6 +1643,20 @@ class HomeMap:
         g = self.grid(pfloor)
         # target cell may be inside a furniture collider (e.g. bin): A* snaps to the nearest walkable cell
         goal = (tx, tz)
+        if allow_unknown:
+            # R9.11: the unknown-space fallback must only head into a genuinely
+            # unexplored region, not into a small UNKNOWN pocket enclosed by
+            # obstacles.  run22: the bin landmark sits at the bin centre; the
+            # lidar mapped only the bin's outer faces → 0.83 m² of UNKNOWN
+            # inside the bin; the allow_unknown route sneaked through the gaps
+            # between bins and wedged the robot against the bin for 40 steps.
+            gix, giz = g._idx(tx, tz)
+            if gix is not None and giz is not None and g.cells[giz][gix] == UNKNOWN \
+                    and g.unknown_component_size(gix, giz, cap=250) < 250:
+                return {"name": tname, "found": True, "same_floor": True, "routable": False,
+                        "distance_m": round(dist_straight, 1),
+                        "text": "「%s」直线距离 %.1fm（%s），但目标在未探明的小区域里（可能是物体内部/被挡），地图上没有可通行路径" % (
+                            tname, dist_straight, relative_word(rel))}
         path = g.astar((float(pose["x"]), float(pose["z"])), goal,
                        allow_unknown=allow_unknown)
         if not path:
