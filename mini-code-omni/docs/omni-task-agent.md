@@ -436,7 +436,10 @@ python -X utf8 omni_agent_demo.py                 # 默认演示：载入 run26 
 python -X utf8 omni_agent_demo.py --full          # 冷启动：探索建图 + 任务（约 6–7 分钟，探索阶段有随机性）
 python -X utf8 omni_agent_demo.py --route         # 旧 TASK 02 逐字路线演示（约 1.5 分钟）
 python -X utf8 omni_agent_demo.py --headless      # 无头回归（不弹窗）
+python -X utf8 omni_agent_demo.py --check         # 只检查/拉起服务（8787/9022/7501/gpu8 sidecar），不跑演示
 ```
+
+`start_agent_demo.bat` 注释为纯 ASCII（cmd.exe 按系统代码页解码 bat，中文注释会乱码并被当成命令执行）；`--check` 实测 `exit=0`、无 cmd 报错。
 
 `omni_agent_demo.py` 会：① 检查 gpu8 sidecar `:9012`（`/health` 的 `ok`+`encoder_ready`），不可用时 `ssh gpu8` 拉起 vLLM `:9007`（`start_vllm_hi.sh`，`MM_SHORT=262144`）并 `docker restart qwen-27b-sidecar`（容器不存在时回退 `start_sidecar_27b.sh`）；② 检查/拉起 8787 仿真页、9022 engine、7501 客户端（`omni_demo_7501.ensure_services()`）；③ 以可见窗口运行 `omni_robot_7501.py --honest --agent --task "去厨房拿厨余垃圾袋丢进绿色厨余桶" --max-explore-steps 80 --max-task-steps 120 --out docs/evidence/honest_runs/demo_agent_fast/evidence_full.json`（`--full` 时 `--fresh` 并输出到 `demo_agent_full/`）：左窗口是隔离 Chrome 里的 8787 仿真 FPV 画面，右窗口是 7501 Omni 会话页（实时帧 + 动作步骤），控制台打印每步日志；④ 结束后保留最终画面并打印证据路径（同名 `.jpg` / `.map.txt` / `.svg`）。
 

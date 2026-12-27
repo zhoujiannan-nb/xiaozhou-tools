@@ -16,6 +16,7 @@
   python -X utf8 omni_agent_demo.py --headless      # 无头回归（不弹窗）
   python -X utf8 omni_agent_demo.py --no-viewer     # 不打开 7501 观看窗口
   python -X utf8 omni_agent_demo.py --out FILE      # 自定义证据 JSON 路径
+  python -X utf8 omni_agent_demo.py --check         # 只检查/拉起服务，不跑演示
   python -X utf8 omni_agent_demo.py --no-pause      # 忽略（给 start_agent_demo.bat 用）
 """
 import os
@@ -42,6 +43,7 @@ def main():
     no_viewer = "--no-viewer" in args
     full = "--full" in args
     route = "--route" in args
+    check = "--check" in args
     task = DEFAULT_TASK
     if "--task" in args:
         task = args[args.index("--task") + 1]
@@ -60,6 +62,9 @@ def main():
     if not demo.ensure_services():
         print("[演示] 服务未就绪，退出。", flush=True)
         return 2
+    if check:
+        print("[演示] 服务检查通过（--check，不跑演示）。", flush=True)
+        return 0
 
     if route:
         cmd = [sys.executable, "-X", "utf8", str(HERE / "omni_demo_7501.py")]
