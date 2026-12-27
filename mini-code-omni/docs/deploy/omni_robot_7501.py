@@ -2359,8 +2359,9 @@ class Runner:
 
 # ---------------------------------------------------------------------------
 # Battery saver: stop the omni session and close ONLY the omni isolated/viewer
-# Chrome processes (profile under mini_code_omni\build\omni\). Never touches
-# any other Chrome the user may have open.
+# Chrome processes (profile under mini_code_omni\build\omni\ or the
+# xiaozhou-tools clone layout mini-code-omni\build\omni\). Never touches any
+# other Chrome the user may have open.
 # ---------------------------------------------------------------------------
 def stop_omni_session():
     for url in (BASE + "/api/omni/session/stop", ENGINE + "/live/session/stop"):
@@ -2383,7 +2384,9 @@ def kill_omni_chrome():
     killed = 0
     for line in (out.stdout or "").splitlines():
         pid, _, cmd = line.partition("|")
-        if pid.strip().isdigit() and "mini_code_omni\\build\\omni\\" in cmd.lower():
+        low = cmd.lower()
+        if pid.strip().isdigit() and ("mini_code_omni\\build\\omni\\" in low
+                                      or "mini-code-omni\\build\\omni\\" in low):
             subprocess.run(["taskkill", "/PID", pid.strip(), "/F", "/T"], capture_output=True, text=True)
             killed += 1
     return killed

@@ -1,5 +1,8 @@
 # mini-code-omni · mini_code `omni` 分支源码快照
 
+> **2026-12-27 更新（R9.18c）**：本项目已升级——honest 去真值化 + 分层空间记忆 + 任务分解 agent；一键演示（`docs/deploy/start_agent_demo.bat` / `omni_agent_demo.py`）载入 run26 记忆后约 2 分钟完成 TASK 02（`done=True binned=True`，复现 52 步 / 103.0 s、归档 58 步 / 114.7 s）。
+> **下面正文是 2026-12-25 的 v6 快照描述**（其中「TASK 02 未自主完成」「vLLM:9010 / 27B」等已过时）。最新架构、端口、需求验收状态、证据索引、复现与限制请看仓库根目录 [`../HANDOVER.md`](../HANDOVER.md)、[`../REQUIREMENTS.md`](../REQUIREMENTS.md)、[`docs/omni-task-agent.md`](docs/omni-task-agent.md)。
+
 `mini_code_omni` 仓库 **`omni` 分支**（commit `850e00f`，外加当前工作区未提交的 v5/v6 改动：omni 插件、演示驱动与文档）的源码副本，2026-12-25 导出。
 原仓库：<https://github.com/zhoujiannan-nb/mini_code/tree/omni>（完整提交历史见那里）。
 
