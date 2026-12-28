@@ -8,10 +8,10 @@
       "unit": "meter",
       "x": "+x = 东",
       "z": "+z = 南",
-      "yaw": "0° = 面向南(+z)，+90° = 面向东(+x)，180° = 面向北(-z)，-90° = 面向西(-x)",
+      "heading": "罗盘朝向 heading_deg：0=北，90=东，180=南，270=西；D 右转使 heading 增大，A 左转使 heading 减小。以遥测 heading_deg 为准。",
       "floors": {"apt": "4F 公寓", "street": "1F 街面"}
     },
-    "start_pose": {"floor": "apt", "x": 1.8, "z": -1.35, "yaw_deg": -180, "note": "大致初始位姿；以遥测为准"},
+    "start_pose": {"floor": "apt", "x": 1.8, "z": -1.35, "heading_deg": 0, "note": "大致初始位姿（朝北）；以遥测为准"},
     "floors": {
       "apt": {
         "rooms": [

@@ -1991,6 +1991,7 @@ async function init() {
     computeFpvTargets(tmpPos, tmpLook);
     const fpvWorld = { x: +tmpPos.x.toFixed(3), y: +tmpPos.y.toFixed(3), z: +tmpPos.z.toFixed(3) };
     const fpvLook = { x: +tmpLook.x.toFixed(3), y: +tmpLook.y.toFixed(3), z: +tmpLook.z.toFixed(3) };
+    const tipW = robot.armWorldTip('left');
     return {
       view: currentView,
       mode: 'left', modeLabel: '单臂 · SINGLE ARM', device: 'left', singleArm: true,
@@ -2007,6 +2008,7 @@ async function init() {
       arm: at, armL: aL,
       joints: { ...rt.joints }, jointsDeg: [...rt.jointsDeg], targets: { ...rt.targets },
       tipLocal: { ...rt.tipLocal }, toolLocal: { ...rt.toolLocal }, gripper: rt.gripper,
+      tipWorld: { x: +tipW.x.toFixed(3), y: +tipW.y.toFixed(3), z: +tipW.z.toFixed(3) },
       holding: holding.map((h) => h.name),
       heldBy: { left: aL.holding },
       demo: demoSummary(),

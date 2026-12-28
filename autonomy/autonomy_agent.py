@@ -72,9 +72,15 @@ SYSTEM_PROMPT = """你是 LENEO L-01 单臂移动操作机器人的唯一决策�
 
 夹爪遥测：gripper_rad 张开≈1.57，闭合≈0.52；夹持成功显示 holding=<物品名>。夹爪必须在真实空间里套住物品并闭合才会夹住；不存在磁吸、半径吸附或自动对准。松开夹爪：选 6，按 J 让夹爪张开超过约 1.0 弧度，物品会落到下方表面。
 
-【坐标系】x 向东、z 向南（米）。yaw 0°=面向南(+z)，+90°=面向东(+x)，180°=面向北(-z)，-90°=面向西(-x)。楼层：apt=4F 公寓，street=1F 街面。遥测的 tip_local 是夹爪中心相对机器人底盘中心的位置；joints_deg 给出六个关节当前角度。
+【坐标系与朝向】x 向东、z 向南（米）。朝向只以遥测 heading_deg 为准（罗盘：0=北，90=东，180=南，270=西；facing 是文字方向）。D 是右转，使 heading_deg 增大；A 是左转，使 heading_deg 减小；转速约 94.5°/秒。要从当前朝向转到目标罗盘方向 B，先算 diff=(B-heading_deg+540)%360-180；diff>0 用 D（右转），diff<0 用 A（左转），毫秒≈|diff|/0.0945（以执行后的新遥测为准）。楼层：apt=4F 公寓，street=1F 街面。tip_local / tip_world 是夹爪中心相对底盘和世界的位置；joints_deg 给出六个关节当前角度。
 
 【六路摄像头】每步同一时刻的图，按顺序附在文字后：front 前视、left 左视、right 右视、rear 后视、arm 机械臂夹爪近景、overview 当前楼层俯视总览。arm 画面最适合对准夹爪与目标；overview 适合确认房间位置；四向机载画面适合看路和门。不要凭空猜测，用画面核对。
+
+【机械臂操作的关键提醒】
+- ACTION 2 800 只是选中 2 号关节（选关节只需 80~120ms），不会转动任何关节！选中后必须再输出 ACTION J <ms> 或 ACTION K <ms> 才会真的转动；每轮只有一个动作，所以流程是：ACTION 2 100 → 下一轮 ACTION J 400（或 K）。
+- 关节限位/方向可通过遥测 joints_deg 观察；每次 J/K 后看角度变化，判断该关节该用 J 还是 K。
+- 夹爪：ACTION 6 100 选中夹爪 → 下一轮 ACTION K 300~600 闭合（角度下降，套住物品才可能夹住）→ 看 holding 是否出现；放下时 ACTION 6 100 → ACTION J 300~600 张开（角度升过约 1.0 物品会落向下方表面），再看 holding 是否为空。
+- 关节与夹爪转动时不要同时按底盘键；每轮一个 ACTION 即可。夹爪/手臂动作后等下一轮遥测和 arm 画面再判断下一步。
 
 【空间简报】输入会给出当前简报 JSON：seed 是仓库提供的粗略先验（明确“待核实”）；model 是你自己维护的内容。你必须用下面的行记录/修正你实际探索到的空间知识（可与动作同一轮输出）：
 NOTE room:<房间名> = <补充观察/修正>
@@ -89,7 +95,7 @@ SET object:<物品名> = <覆盖原内容>
 SET link:<连接名> = <覆盖原内容>
 SET hazard = <覆盖该层A hazard列表>
 SET summary = <覆盖总结>
-运行器只解析并存储你的 NOTE/SET，不替你写空间内容。发现 seed 与实际不符时请用 SET 修正；每到一个区域、看到门/通道/物品/障碍，都应尽快记入。
+运行器只解析并存储你的 NOTE/SET，不替你写空间内容。发现 seed 与实际不符时请用 SET 修正；每到一个区域、看到门/通道/物品/障碍，都应尽快记入。不要重复写已有的相同 NOTE；只有新发现或修正时才写。
 
 【输出格式】只输出下列行，不要解释、不要 Markdown 代码块、不要编号：
 [可选若干行 NOTE/SET]
@@ -146,9 +152,9 @@ def qwen4(messages, max_tokens=360, timeout=180.0):
     return content.strip(), dt, r.get("usage", {}), r
 
 
-def compass(yaw_deg):
-    names = ["南", "东南", "东", "东北", "北", "西北", "西", "西南"]
-    idx = int(round(((yaw_deg % 360) / 45.0))) % 8
+def compass(heading_deg):
+    names = ["北", "东北", "东", "东南", "南", "西南", "西", "西北"]
+    idx = int(round(((heading_deg % 360) / 45.0))) % 8
     return names[idx]
 
 
@@ -157,6 +163,7 @@ def read_telemetry(page):
     r = raw.get("robot", {})
     yaw = float(r.get("yaw", 0.0))
     deg = math.degrees(yaw)
+    heading = (180.0 - deg) % 360.0
     holding = r.get("holding") or None
     if not holding:
         hs = raw.get("holding") or []
@@ -172,8 +179,9 @@ def read_telemetry(page):
         "level": raw.get("level"),
         "x": round(float(r.get("x", 0.0)), 3),
         "z": round(float(r.get("z", 0.0)), 3),
+        "heading_deg": round(heading, 1),
         "yaw_deg": round(deg, 1),
-        "facing": compass(deg),
+        "facing": compass(heading),
         "speed": round(float(r.get("speed", 0.0)), 3),
         "impact": round(float(r.get("impact", 0.0)), 2),
         "moving_blocked": bool(r.get("movingBlocked", False)),
@@ -183,8 +191,8 @@ def read_telemetry(page):
         "gripper_rad": round(float(r.get("gripper", 0.0)), 3),
         "holding": holding,
         "tip_local": {k: round(float(tip.get(k, 0.0)), 3) for k in ("x", "y", "z")} if tip else None,
-        "toast": (raw.get("toast") or "")[:200],
-        "keys": raw.get("keys") or [],
+        "tip_world": raw.get("tipWorld") or None,
+        "toast": ((raw.get("toast") or "")[:200] if raw.get("toastVisible") else ""),
     }
     return tel, raw
 
@@ -270,10 +278,29 @@ def apply_note(brief, tele, step, kind, name, text, replace):
     m = brief.setdefault("model", {})
     fls = m.setdefault("floors", {})
     fl = fls.setdefault(floor, {"rooms": {}, "objects": {}, "links": {}, "hazards": [], "notes": []})
+    # storage-level de-duplication of identical model notes (no content rewriting)
+    if not replace:
+        if kind in ("room", "object", "link") and name:
+            km = {"room": "rooms", "object": "objects", "link": "links"}[kind]
+            prev = fl.get(km, {}).get(name) or []
+            if prev and prev[-1].get("text") == text:
+                return None
+        elif kind == "hazard":
+            if fl.get("hazards") and fl["hazards"][-1].get("text") == text:
+                return None
+        elif kind == "task":
+            if m.get("task") and m["task"][-1].get("text") == text:
+                return None
+        elif kind == "summary":
+            if text in m.get("summary", ""):
+                return None
+        elif kind == "note":
+            if fl.get("notes") and fl["notes"][-1].get("text") == text:
+                return None
     entry = {
         "text": text,
         "step": step,
-        "pose": {"x": tele.get("x"), "z": tele.get("z"), "yaw_deg": tele.get("yaw_deg")},
+        "pose": {"x": tele.get("x"), "z": tele.get("z"), "heading_deg": tele.get("heading_deg"), "facing": tele.get("facing")},
         "floor": floor,
         "ts": ts,
     }
@@ -344,15 +371,46 @@ def parse_output(text):
     return {"notes": notes, "actions": actions, "waits": waits, "dones": dones, "unknown": unknown}
 
 
+def action_feedback(action, before, after):
+    """Plain execution feedback for the next prompt (no planning, no hints about what to choose)."""
+    if not action or "key" not in action:
+        return ""
+    k = action["key"]
+    ms = action["ms"]
+    if k in "123456":
+        idx = int(k) - 1
+        extra = "（选关节用了 %dms；选关节只需 80~120ms，之后才能按 J/K）" % ms if ms > 250 else ""
+        return "你只是选中了 %d 号关节 %s（选关节本身不会转动它！）%s；下一步请 ACTION J <ms> 或 ACTION K <ms>。" % (
+            int(k), JOINT_NAMES[idx], extra)
+    if k == "H":
+        return "已回 HOME：机械臂归位、升降归零、底盘停止。"
+    if k in ("J", "K"):
+        sel = after.get("selected", "")
+        jd = after.get("joints_deg", {})
+        hold = after.get("holding")
+        return "所选 %s；动作后 joints_deg=%s，gripper_rad=%s，holding=%s。" % (
+            sel, json.dumps(jd, ensure_ascii=False), after.get("gripper_rad"), hold)
+    if k in ("W", "S", "A", "D"):
+        return "动作后：x=%.2f z=%.2f heading_deg=%.1f（%s），speed=%.2f，moving_blocked=%s，impact=%s。" % (
+            after.get("x", 0), after.get("z", 0), after.get("heading_deg", 0), after.get("facing", ""),
+            after.get("speed", 0), after.get("moving_blocked"), after.get("impact"))
+    if k in ("Q", "E", "R", "F"):
+        return "动作后 lift_mm=%s。" % after.get("lift_mm")
+    if k == "SPACE":
+        return "已刹车。"
+    return ""
+
+
 def prompt_for(step, max_steps, budget_s, elapsed, tel, brief, history, last_feedback, invalid_streak, task):
     brief_txt = json.dumps(brief, ensure_ascii=False, indent=1)
     if len(brief_txt) > 18000:
         brief_txt = brief_txt[:18000] + "\n...（简报过长已截断）"
     hist = "\n".join(history[-10:]) if history else "（无）"
+    tel_prompt = {k: v for k, v in tel.items() if k not in ("yaw_deg", "keys")}
     text = (
         "【任务】%s\n"
         "【步数】第 %d / %d 步；已用 %.0fs／预算 %.0fs；连续无效输出 %d 次\n"
-        "【当前遥测】%s\n"
+        "【当前遥测（朝向看 heading_deg，不要用内部 yaw）】%s\n"
         "【上一轮执行结果】%s\n"
         "【最近动作历史】\n%s\n"
         "【当前空间简报 JSON（seed 是先验，model 是你自己维护的内容）】\n%s\n"
@@ -360,7 +418,7 @@ def prompt_for(step, max_steps, budget_s, elapsed, tel, brief, history, last_fee
         "请用画面核对位置，维护简报，然后只输出 NOTE/SET 行和一行 ACTION/WAIT/DONE。"
     ) % (
         task, step, max_steps, elapsed, budget_s, invalid_streak,
-        json.dumps(tel, ensure_ascii=False),
+        json.dumps(tel_prompt, ensure_ascii=False),
         last_feedback or "（首步，无）",
         hist, brief_txt,
     )
@@ -522,7 +580,9 @@ def main():
             applied_notes = []
             for op, kind, name, txt in parsed["notes"]:
                 try:
-                    applied_notes.append(apply_note(brief, tel, step, kind, name, txt, op == "SET"))
+                    r = apply_note(brief, tel, step, kind, name, txt, op == "SET")
+                    if r is not None:
+                        applied_notes.append(r)
                 except Exception as e:
                     log("NOTE parse error: %r (%r)" % (e, (op, kind, name, txt)), out_dir, run_fh)
             if applied_notes:
@@ -579,6 +639,10 @@ def main():
                 page.wait_for_timeout(300)
             # 6) observe result
             after, _ = read_telemetry(page)
+            if action and "key" in action:
+                fb = action_feedback(action, before, after)
+                if fb:
+                    result = result + " | " + fb
             rec = {
                 "step": step, "ts": now_iso(), "task": task, "model": MODEL_ID,
                 "model_latency_s": round(dt, 2), "usage": usage,
