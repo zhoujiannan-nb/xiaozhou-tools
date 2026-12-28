@@ -64,11 +64,17 @@ class KeyframeGate:
 
     @staticmethod
     def thumb(gray_bgr: np.ndarray, w: int = 64, h: int = 36) -> np.ndarray:
-        import cv2
+        # Pillow-only (the mll3 sidecar does not need opencv): BGR array ->
+        # grayscale -> box-filtered 64x36 thumbnail in [0, 1].
+        from PIL import Image
 
-        g = cv2.cvtColor(gray_bgr, cv2.COLOR_BGR2GRAY) if gray_bgr.ndim == 3 else gray_bgr
-        small = cv2.resize(g, (w, h), interpolation=cv2.INTER_AREA)
-        return small.astype(np.float32) / 255.0
+        arr = gray_bgr
+        if arr.ndim == 3:
+            arr = arr[:, :, ::-1]  # BGR -> RGB for PIL
+        img = Image.fromarray(np.ascontiguousarray(arr)).convert("L")
+        if img.size != (w, h):
+            img = img.resize((w, h), Image.BOX)
+        return np.asarray(img, dtype=np.float32) / 255.0
 
     def _scores(self, small: np.ndarray) -> tuple[float, float]:
         diff = np.abs(small - self._ref)  # type: ignore[operator]

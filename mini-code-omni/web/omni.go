@@ -23,8 +23,8 @@ import (
 //   * enumerates visible top-level windows on this desktop
 //   * captures the chosen application window (PrintWindow / screen grab)
 //   * asks the vision model (OpenAI-compatible /chat/completions, default the
-//     gpu8 Qwen3.8-Flash-Next vLLM behind the 19007 tunnel) for ONE tiny JSON
-//     control action
+//     mll3 Qwen4-35B-A3B Strata server behind the 18080 tunnel) for ONE tiny
+//     JSON control action
 //   * executes it for real with SendInput / SetCursorPos / mouse_event
 //
 // All endpoints below are thin JSON proxies to that engine, so the browser
@@ -43,9 +43,9 @@ type omniConfig struct {
 func omniDefaults() omniConfig {
 	return omniConfig{
 		EngineURL:  envOr("OMNI_ENGINE_URL", "http://127.0.0.1:9022"),
-		BaseURL:    envOr("OMNI_BASE_URL", "http://127.0.0.1:19007/v1"),
-		APIKey:     envOr("OMNI_API_KEY", "demo"),
-		Model:      envOr("OMNI_MODEL", "qwen3.8-flash-next"),
+		BaseURL:    envOr("OMNI_BASE_URL", "http://127.0.0.1:18080/v1"),
+		APIKey:     envOr("OMNI_API_KEY", "sk-mll3-qwen4-20261228"),
+		Model:      envOr("OMNI_MODEL", "qwen4-35b-a3b"),
 		MaxTokens:  envInt("OMNI_MAX_TOKENS", 160),
 		TimeoutSec: envInt("OMNI_TIMEOUT_SEC", 90),
 	}
@@ -287,8 +287,8 @@ func (s *server) handleOmniPage(w http.ResponseWriter, r *http.Request) {
 // ---------------------------------------------------------------------------
 // Live video-stream agent proxy (/api/omni/live/*)
 //
-// The engine keeps an always-on 10fps window stream pushed to the gpu8
-// vision sidecar.  The model is NOT called while idle: only a text instruction
+// The engine keeps an always-on 10fps window stream pushed to the vision
+// sidecar (mll3 via SSH tunnel).  The model is NOT called while idle: only a text instruction
 // (/api/omni/live/task) triggers the perceive -> decide -> act loop.  When the
 // task finishes (or before the first one) the engine keeps emitting a
 // "waiting" heartbeat whose KV cache is evicted in fixed 16-token groups.
@@ -380,7 +380,7 @@ func (s *server) handleOmniLiveFrame(w http.ResponseWriter, r *http.Request) {
 // Session WebSocket agent (/api/omni/session/*).
 //
 // Unlike the legacy /live/* HTTP ask loop, this keeps one bidirectional
-// WebSocket open between the local engine and the gpu8 sidecar.  JPEG frames
+// WebSocket open between the local engine and the mll3 sidecar.  JPEG frames
 // flow continuously and are gated/encoded on the sidecar; the model is only
 // called after a text task.  State is read from the local engine, which
 // mirrors the sidecar's latest state snapshot.

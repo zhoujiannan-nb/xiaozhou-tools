@@ -850,9 +850,11 @@ SCREEN_SYSTEM = (
 
 def default_cfg():
     return {
-        "base_url": os.environ.get("OMNI_BASE_URL") or "http://127.0.0.1:19007/v1",
-        "api_key": os.environ.get("OMNI_API_KEY") or "demo",
-        "model": os.environ.get("OMNI_MODEL") or "qwen3.8-flash-next",
+        # mll3 Strata (Qwen4-35B-A3B) through the local SSH forward; the old
+        # gpu8 vLLM (:9007 via tunnel :19007) is retired.
+        "base_url": os.environ.get("OMNI_BASE_URL") or "http://127.0.0.1:18080/v1",
+        "api_key": os.environ.get("OMNI_API_KEY") or "sk-mll3-qwen4-20261228",
+        "model": os.environ.get("OMNI_MODEL") or "qwen4-35b-a3b",
         "max_tokens": int(os.environ.get("OMNI_MAX_TOKENS") or 160),
         "timeout_sec": int(os.environ.get("OMNI_TIMEOUT_SEC") or 90),
     }

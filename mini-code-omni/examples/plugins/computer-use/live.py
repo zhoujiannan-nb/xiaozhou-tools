@@ -5,7 +5,7 @@
 Design (matches the product requirement):
 
   * A dedicated thread captures the user's own browser window with PrintWindow
-    at ~10 fps and pushes JPEG frames to the gpu8 vision sidecar
+    at ~10 fps and pushes JPEG frames to the vision sidecar (mll3 via SSH tunnel)
     (``POST /streams/{id}/frame``).  The sidecar gates redundant frames and
     keeps encoding visual embeddings, so the model always has a *fresh* frame.
   * The model is **not** called while the stream is idle: no text instruction ->
@@ -66,7 +66,9 @@ def _like_count_of(instruction):
         return None
     return _parse_count(m.group(1))
 
-SIDECAR_DEFAULT = os.environ.get("OMNI_SIDECAR") or "http://115.231.162.180:9011"
+# mll3 sidecar reached through the local SSH forward (see omni_live.ps1 /
+# docs/deploy/omni_tunnel.ps1); the old gpu8 address is retired.
+SIDECAR_DEFAULT = os.environ.get("OMNI_SIDECAR") or "http://127.0.0.1:9011"
 CHROME_EXE = os.environ.get("OMNI_CHROME") or r"C:\Program Files\Google\Chrome\Application\chrome.exe"
 CHROME_PROFILE = os.environ.get("OMNI_CHROME_PROFILE") or os.path.join(
     os.environ.get("LOCALAPPDATA") or os.path.expanduser(r"~\AppData\Local"),

@@ -4,7 +4,8 @@ The old ``LiveStream/LiveAgent`` pair pushes JPEGs over HTTP and makes one
 blocking sidecar /ask call per step.  This module is the session version:
 
 * local capture: one chosen window, or the whole virtual desktop
-* transport: one WebSocket to the gpu8 sidecar, carrying JPEG frames plus JSON
+* transport: one WebSocket to the vision sidecar (mll3 via SSH tunnel),
+  carrying JPEG frames plus JSON
   instructions/actions
 * execution: the local process is the only thing that touches the mouse and
   keyboard.  For every action it uses the geometry of the snapshot the model

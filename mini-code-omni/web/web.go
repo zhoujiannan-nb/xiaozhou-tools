@@ -155,7 +155,7 @@ func NewServer(be Backend) http.Handler {
 	mux.HandleFunc("POST /api/omni/live/abort", s.handleOmniLiveAbort)
 	mux.HandleFunc("POST /api/omni/live/browser", s.handleOmniLiveBrowser)
 	mux.HandleFunc("GET /api/omni/processes", s.handleOmniProcesses)
-	// session WebSocket agent: local window/desktop stream -> gpu8 sidecar over
+	// session WebSocket agent: local window/desktop stream -> mll3 sidecar over
 	// one bidirectional WebSocket; only a task triggers an LLM step.
 	mux.HandleFunc("GET /api/omni/session/state", s.handleOmniSessionState)
 	mux.HandleFunc("GET /api/omni/session/frame", s.handleOmniSessionFrame)

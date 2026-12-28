@@ -1,5 +1,6 @@
-"""FastAPI service: RTSP/video-stream sidecar for the
-Qwen3.8-Flash-Next-W4A16 vision-10fps stack.
+"""FastAPI service: screen/video-stream sidecar for the mll3 Qwen4-35B-A3B
+(Strata) stack.  Keyframes are resized locally and sent as native OpenAI
+``image_url`` parts; there is no separate vision tower in this process.
 
 Endpoints
 ---------
@@ -29,11 +30,11 @@ from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import vllm_client
-from .encoder import VisionEncoder
+from .encoder import VisionEncoder, describe as describe_preprocessor
 from .runtime import StreamRuntime
 from .session import SessionManager
 
-app = FastAPI(title="qwen3.8-flash-next vision 10fps", version="1.0")
+app = FastAPI(title="qwen4-35b-a3b (mll3 Strata) vision 10fps sidecar", version="1.1")
 
 _encoder: VisionEncoder | None = None
 _streams: dict[str, StreamRuntime] = {}
@@ -100,11 +101,17 @@ def _startup() -> None:
 def health() -> dict[str, Any]:
     return {
         "ok": True,
+        # Kept for the existing client/demo health probes: the keyframe
+        # preprocessor (resize/JPEG) is always initialised synchronously now.
         "encoder_ready": _encoder is not None,
         "streams": len(_streams),
         "sessions": len(_session_manager.sessions) if _session_manager is not None else 0,
         "vllm_url": vllm_client.VLLM_URL,
         "model": vllm_client.VLLM_MODEL,
+        "api_key_set": bool(vllm_client.VLLM_API_KEY),
+        "thinking": vllm_client.THINKING_MODE,
+        "vision": describe_preprocessor(),
+        "upstream": vllm_client.api_base(),
         "time": time.time(),
     }
 
@@ -382,7 +389,7 @@ def demo() -> str:
 
 
 _DEMO_HTML = r"""<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><title>Qwen3.8-Flash-Next 视频理解 10fps 控制台</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>Qwen4-35B-A3B（mll3 Strata）视觉 10fps 控制台</title>
 <style>
  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;background:#0f1218;color:#e6e9ef}
  header{padding:12px 18px;background:#161b24;border-bottom:1px solid #232a36;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -409,7 +416,7 @@ _DEMO_HTML = r"""<!doctype html>
  @media(max-width:1000px){.wrap{grid-template-columns:1fr}}
 </style></head><body>
 <header>
- <h1>Qwen3.8-Flash-Next · 视频理解 10fps 控制台</h1>
+ <h1>Qwen4-35B-A3B · mll3 Strata · 视觉 10fps 控制台</h1>
  <label>流来源 <select id="src">
    <option value="synthetic">合成演示流（本地生成，10fps）</option>
    <option value="custom">自定义 URL / 文件</option>

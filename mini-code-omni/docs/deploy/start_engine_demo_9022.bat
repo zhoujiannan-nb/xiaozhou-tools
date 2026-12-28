@@ -7,7 +7,7 @@ rem host pointer/keyboard/foreground window are never touched.
 setlocal
 set HERE=%~dp0
 set MINI_ROOT=%HERE%..\..
-set OMNI_SIDECAR=http://115.231.162.180:9012
+if not defined OMNI_SIDECAR set OMNI_SIDECAR=http://127.0.0.1:9011
 set OMNI_BROWSER_HEADLESS=0
 if not exist "%MINI_ROOT%\build\omni\logs" mkdir "%MINI_ROOT%\build\omni\logs"
 cd /d "%MINI_ROOT%\examples\plugins\computer-use"

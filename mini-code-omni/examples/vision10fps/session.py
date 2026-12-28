@@ -31,6 +31,7 @@ from collections import deque
 from typing import Any, Callable
 
 from .runtime import Keyframe, StreamRuntime
+from . import vllm_client
 from .vllm_client import FrameSpec, ask_with_frames
 
 PROTOCOL_VERSION = 1
@@ -399,8 +400,13 @@ class ActionSession:
             "last_audit_latency_s": None,
             "plan_calls": 0,
             "last_plan_latency_s": None,
+            # How often Strata rejected a structured-output sample (502
+            # structured_output_failed) and the call was retried unconstrained.
+            "format_fallbacks": 0,
         }
-        self._low_cache: dict[int, tuple[Any, list[int], int, float]] = {}
+        # keyed by (capture ts, history_tokens); values are the prepared
+        # low-res JPEG + geometry, not embeddings.
+        self._low_cache: dict[tuple[float, int], tuple[bytes, int, int, int]] = {}
         self._invalid_streak = 0
         self._exec_failure_streak = 0
         self._stale_streak = 0
@@ -766,18 +772,25 @@ class ActionSession:
         return False
 
     # ------------------------------------------------------------------ context/model
+    def _note_model_meta(self, res: Any) -> None:
+        """Record structured-output fallback telemetry from one model call."""
+        meta = (getattr(res, "raw", None) or {}).get("_omni_meta") or {}
+        if meta.get("format_fallback"):
+            self.stats["format_fallbacks"] = int(
+                self.stats.get("format_fallbacks", 0)) + 1
+
     def _get_lowres(self, kf: Keyframe):
-        key = id(kf)
+        key = (round(float(kf.ts), 6), int(self.history_tokens))
         hit = self._low_cache.get(key)
         if hit is not None:
             return hit
         if not kf.jpeg:
             return None
         try:
-            emb, grid, ms = self.encoder.encode_pil_bytes(kf.jpeg, self.history_tokens)
+            prep = self.encoder.encode_pil_bytes(kf.jpeg, self.history_tokens)
         except Exception:
             return None
-        val = (emb, grid, len(emb), float(ms))
+        val = (prep.jpeg, int(prep.width), int(prep.height), int(prep.tokens))
         self._low_cache[key] = val
         while len(self._low_cache) > 48:
             self._low_cache.pop(next(iter(self._low_cache)))
@@ -848,12 +861,13 @@ class ActionSession:
             else:
                 role = "历史步快照"
             specs.append(FrameSpec(
-                ts=-age, emb=low[0], grid=low[1],
+                ts=-age, jpeg=low[0], width=low[1], height=low[2], tokens=low[3],
                 label="%s t=-%.2fs 变化=%.2f" % (role, age, k.score),
             ))
-            hist_tokens += int(low[2])
+            hist_tokens += int(low[3])
         specs.append(FrameSpec(
-            ts=0.0, emb=latest.emb, grid=latest.grid,
+            ts=0.0, jpeg=latest.jpeg or b"", width=latest.width,
+            height=latest.height, tokens=int(latest.tokens),
             label="当前画面（最新，执行依据） t=0.00s 变化=%.2f" % latest.score,
         ))
         return specs, latest, {
@@ -940,6 +954,7 @@ class ActionSession:
             self.last_error = "model: %s: %s" % (type(e).__name__, e)
             return {"kind": "error", "error": self.last_error}
         latency = time.perf_counter() - t0
+        self._note_model_meta(res)
         if self.task_id != tid:
             return {"kind": "preempted"}
         self.stats["last_latency_s"] = round(latency, 3)
@@ -999,6 +1014,7 @@ class ActionSession:
             self._event("error", "任务规划调用失败：%s: %s" % (type(e).__name__, e))
             self.last_error = "plan: %s: %s" % (type(e).__name__, e)
             return
+        self._note_model_meta(res)
         if self.task_id != tid:
             return
         self.stats["last_plan_latency_s"] = round(time.perf_counter() - t0, 3)
@@ -1085,6 +1101,7 @@ class ActionSession:
             self.last_error = "audit: %s: %s" % (type(e).__name__, e)
             return {"verdict": "incomplete", "reason": "验收模型调用失败：" + self.last_error}
         latency = time.perf_counter() - t0
+        self._note_model_meta(res)
         if self.task_id != tid:
             return None
         self.stats["last_audit_latency_s"] = round(latency, 3)
@@ -1479,6 +1496,12 @@ class ActionSession:
             "events": list(self.events)[-60:],
             "last_error": self.last_error,
             "uptime_s": round(time.time() - self._server_started, 1),
+            "model": {
+                "url": vllm_client.api_base(),
+                "model": vllm_client.VLLM_MODEL,
+                "thinking": vllm_client.THINKING_MODE,
+                "vision_mode": "native_image_url",
+            },
         }
 
     async def _state_loop(self) -> None:
@@ -1530,7 +1553,7 @@ class SessionManager:
         except Exception as e:
             try:
                 await ws.send_text(json.dumps({"type": "error",
-                    "error": "encoder unavailable: %s: %s" % (type(e).__name__, e)}))
+                    "error": "frame preprocessor unavailable: %s: %s" % (type(e).__name__, e)}))
             finally:
                 try:
                     await ws.close(code=1011)

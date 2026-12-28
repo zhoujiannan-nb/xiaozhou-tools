@@ -1,81 +1,129 @@
-"""Vision encoder sidecar module: runs the model's own ViT (Qwen4ExpVisionModel)
-separately from the vLLM LLM engine, producing pre-computed image embeddings
-(what vLLM accepts as ``image_embeds`` with ``--enable-mm-embeds``).
+"""Keyframe image preprocessor for the sidecar (no separate vision tower).
 
-Only the visual tower weights are loaded (333 tensors, ~0.9 GB bf16), from the
-W4A16 checkpoint's shard. Everything else (LLM, MoE) stays in vLLM.
+The former gpu8 deployment loaded the model's ViT (Qwen4ExpVisionModel) inside
+this process and shipped pre-computed ``image_embeds`` to a vLLM server started
+with ``--enable-mm-embeds``.  The mll3 deployment talks to a Qwen4-35B-A3B
+Strata server that accepts native OpenAI ``image_url`` content parts, so there
+is no visual tower to load or warm up here: all we do is resize/re-encode each
+keyframe JPEG to a pixel budget and estimate its visual-token cost.
+
+Pixel budget mapping (keeps the old ``frame_tokens`` option meaningful):
+
+    max_side = sqrt(frame_tokens * 1024)
+
+e.g. 448 tokens -> ~677 px (current frame), 64 tokens -> 256 px (history).
+That is the same pixel area the old Qwen4 processor target represented.  The
+actual token count is decided by the server's image processor; the estimate
+(``(max_side / 32)^2``) is only used for context-budget telemetry.
+
+Environment overrides:
+    OMNI_MAX_SIDE     0 = derive max_side from frame_tokens (default)
+    OMNI_JPEG_QUALITY JPEG quality for the prepared current-frame image (80)
 """
 from __future__ import annotations
 
 import io
+import math
 import os
-import threading
 import time
+from dataclasses import dataclass
 from typing import Any
 
-import torch
 from PIL import Image
-from safetensors import safe_open
-from transformers import AutoProcessor, Qwen4ExpConfig
-from transformers.models.qwen4_exp.modeling_qwen4_exp import Qwen4ExpVisionModel
 
-MODEL_DIR = os.environ.get("MODEL_DIR", "/data/models/Qwen3.8-Flash-Next-W4A16-AutoRound")
-VISUAL_SHARD = os.environ.get("VISUAL_SHARD", "model-00015-of-00017.safetensors")
-ENCODE_GPU = os.environ.get("ENCODE_GPU", "0")
-
-
-def load_vision_model(model_dir: str = MODEL_DIR, shard: str = VISUAL_SHARD, device: str = "cuda:0"):
-    cfg = Qwen4ExpConfig.from_pretrained(model_dir)
-    model = Qwen4ExpVisionModel(cfg.vision_config).to(torch.bfloat16).to(device).eval()
-    sd = {}
-    with safe_open(os.path.join(model_dir, shard), framework="pt", device="cpu") as f:
-        for k in f.keys():
-            if k.startswith("model.visual."):
-                sd[k[len("model.visual."):]] = f.get_tensor(k)
-    model.load_state_dict(sd, strict=True)
-    return model
+# Hard override for every prepared frame (0 = derive from frame_tokens).
+MAX_SIDE_OVERRIDE = int(os.environ.get("OMNI_MAX_SIDE", "0") or "0")
+JPEG_QUALITY = int(os.environ.get("OMNI_JPEG_QUALITY", "80") or "80")
+# Qwen vision: patch 16 x spatial merge 2 -> 32 px per visual token along a side.
+PATCH_MERGE = 32
+MIN_SIDE = 224
+MAX_SIDE_LIMIT = 1280
 
 
-class VisionEncoder:
-    """Thread-safe wrapper. ``encode`` returns (embeds [n_tokens, 2560] bf16 cpu, grid [t,h,w], ms)."""
+@dataclass
+class PreparedFrame:
+    """One keyframe ready for an OpenAI ``image_url`` content part."""
 
-    def __init__(self):
-        self.device = torch.device(f"cuda:{ENCODE_GPU}")
-        self.proc = AutoProcessor.from_pretrained(MODEL_DIR, trust_remote_code=True)
-        self.model = load_vision_model(device=str(self.device))
-        self.lock = threading.Lock()
-        self.merge_size = int(self.model.spatial_merge_size)
-        # warm up CUDA kernels so the first real frame is not a cold start
-        try:
-            self.encode(Image.new("RGB", (224, 224), (64, 64, 64)), None)
-        except Exception as e:  # pragma: no cover
-            print(f"[warn] encoder warmup failed: {e}", flush=True)
+    jpeg: bytes
+    width: int
+    height: int
+    tokens: int
+    ms: float = 0.0
 
-    def _size_kwargs(self, frame_tokens: int | None) -> dict[str, Any]:
-        if not frame_tokens:
-            return {}
-        # pixel budget ~= tokens * merge^2 * patch^2 ; patch=16, merge=2 -> *1024
-        px = int(frame_tokens) * 1024
-        px = max(1024, px)
-        return {"size": {"shortest_edge": px, "longest_edge": px}}
 
-    def encode(self, image: Image.Image, frame_tokens: int | None = None) -> tuple[torch.Tensor, list[int], float]:
-        kw = self._size_kwargs(frame_tokens)
-        out = self.proc(images=[image], return_tensors="pt", **kw)
-        pv = out["pixel_values"].to(self.device, dtype=torch.bfloat16)
-        thw = out["image_grid_thw"].to(self.device)
+def max_side_for_tokens(frame_tokens: int | None) -> int:
+    if MAX_SIDE_OVERRIDE > 0:
+        return MAX_SIDE_OVERRIDE
+    t = int(frame_tokens or 448)
+    t = max(16, min(2048, t))
+    side = int(round(math.sqrt(t * 1024.0)))
+    return max(MIN_SIDE, min(MAX_SIDE_LIMIT, side))
+
+
+def estimate_tokens(width: int, height: int) -> int:
+    """Approximate Qwen4 visual tokens after the server's 32-px merge."""
+    n = max(1, int(math.ceil(max(width, height) / float(PATCH_MERGE))))
+    return max(1, n * n)
+
+
+class JpegFrameEncoder:
+    """Resize + JPEG-encode a PIL image to the pixel budget of ``frame_tokens``.
+
+    Thread-safe enough for the sidecar: Pillow operations on independent images
+    hold no shared mutable state (only a call counter).
+    """
+
+    def __init__(self) -> None:
+        self.quality = int(JPEG_QUALITY)
+        self.calls = 0
+        self.last_ms = 0.0
+
+    def prepare(self, image: Image.Image, frame_tokens: int | None = None) -> PreparedFrame:
         t0 = time.perf_counter()
-        with self.lock, torch.no_grad():
-            res = self.model(pv, grid_thw=thw)
-        dt = (time.perf_counter() - t0) * 1000.0
-        emb = res.pooler_output.detach().to("cpu", dtype=torch.bfloat16)
-        grid = [int(x) for x in thw[0].tolist()]
-        return emb, grid, dt
+        img = image.convert("RGB")
+        max_side = max_side_for_tokens(frame_tokens)
+        w, h = img.size
+        scale = min(1.0, max_side / float(max(w, h) or 1))
+        if scale < 1.0:
+            nw = max(1, int(round(w * scale)))
+            nh = max(1, int(round(h * scale)))
+            img = img.resize((nw, nh), Image.LANCZOS)
+        else:
+            nw, nh = w, h
+        buf = io.BytesIO()
+        img.save(buf, "JPEG", quality=self.quality)
+        ms = (time.perf_counter() - t0) * 1000.0
+        self.calls += 1
+        self.last_ms = ms
+        return PreparedFrame(
+            jpeg=buf.getvalue(),
+            width=int(nw),
+            height=int(nh),
+            tokens=estimate_tokens(nw, nh),
+            ms=ms,
+        )
 
-    def encode_pil_bytes(self, data: bytes, frame_tokens: int | None = None):
-        img = Image.open(io.BytesIO(data)).convert("RGB")
-        return self.encode(img, frame_tokens)
+    # Backwards-compatible method names used by runtime.py / session.py.
+    def encode(self, image: Image.Image, frame_tokens: int | None = None) -> PreparedFrame:
+        return self.prepare(image, frame_tokens)
 
-    def num_tokens(self, grid: list[int]) -> int:
-        m = self.merge_size
-        return int(grid[0] * grid[1] * grid[2]) // (m * m)
+    def encode_pil_bytes(self, data: bytes, frame_tokens: int | None = None) -> PreparedFrame:
+        img = Image.open(io.BytesIO(data))
+        img.load()
+        return self.prepare(img, frame_tokens)
+
+
+# ``VisionEncoder`` was the old tower loader's name.  app.py and
+# SessionManager still use it as the generic keyframe-preparer interface.
+VisionEncoder = JpegFrameEncoder
+
+
+def describe() -> dict[str, Any]:
+    """Small diagnostic dict for /health."""
+    return {
+        "mode": "native_image_url",
+        "max_side_override": MAX_SIDE_OVERRIDE,
+        "jpeg_quality": JPEG_QUALITY,
+        "current_max_side": max_side_for_tokens(448),
+        "history_max_side": max_side_for_tokens(64),
+    }

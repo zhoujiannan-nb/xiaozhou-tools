@@ -12,9 +12,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-import torch
 
-from .encoder import VisionEncoder
+from .encoder import JpegFrameEncoder
 from .keyframe import GateDecision, KeyframeGate
 from .source import Frame, OpenCVSource, PushSource, ReaderThread, SyntheticSource
 from .vllm_client import AskResult, FrameSpec, ask_with_frames, chat_text
@@ -24,12 +23,15 @@ from .vllm_client import AskResult, FrameSpec, ask_with_frames, chat_text
 class Keyframe:
     ts: float  # wall clock
     rel_t: float  # seconds since stream start
-    emb: torch.Tensor
-    grid: list[int]
+    # Prepared JPEG sent to the model as a native image_url part.  The old
+    # gpu8 sidecar stored image embeddings here; mll3 Qwen4/Strata takes the
+    # pixels directly.  ``tokens`` is now an estimate used for budgeting.
+    jpeg: bytes | None
+    width: int
+    height: int
     tokens: int
     score: float
     reason: str
-    jpeg: bytes | None = None
     g_score: float = 0.0
     l_score: float = 0.0
 
@@ -37,7 +39,7 @@ class Keyframe:
         d = {
             "ts": round(self.ts, 3),
             "rel_t": round(self.rel_t, 2),
-            "grid": self.grid,
+            "size": [self.width, self.height],
             "tokens": self.tokens,
             "score": round(self.score, 4),
             "g_score": round(self.g_score, 4),
@@ -66,11 +68,14 @@ class Event:
 
 
 def _encode_jpeg(bgr: np.ndarray, quality: int = 80) -> bytes | None:
+    """Encode a BGR frame with Pillow (no opencv dependency on the sidecar)."""
     try:
-        import cv2
+        from PIL import Image
 
-        ok, buf = cv2.imencode(".jpg", bgr, [cv2.IMWRITE_JPEG_QUALITY, quality])
-        return buf.tobytes() if ok else None
+        rgb = np.ascontiguousarray(bgr[:, :, ::-1]) if bgr.ndim == 3 else np.ascontiguousarray(bgr)
+        buf = io.BytesIO()
+        Image.fromarray(rgb).save(buf, "JPEG", quality=int(quality))
+        return buf.getvalue()
     except Exception:
         return None
 
@@ -94,7 +99,7 @@ class StreamRuntime:
         narration_interval: float = 0.0,
         keep_keyframes: int = 64,
         record_events: bool = True,
-        encoder: VisionEncoder | None = None,
+        encoder: JpegFrameEncoder | None = None,
     ) -> None:
         self.stream_id = stream_id
         self.url = url
@@ -209,12 +214,15 @@ class StreamRuntime:
         """
         if self._push_src is None:
             raise RuntimeError("stream is not a push stream")
-        import cv2
+        from PIL import Image
 
-        arr = np.frombuffer(data, dtype=np.uint8)
-        bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
-        if bgr is None:
+        try:
+            img = Image.open(io.BytesIO(data))
+            img.load()
+            rgb = np.asarray(img.convert("RGB"), dtype=np.uint8)
+        except Exception:
             raise ValueError("cannot decode jpeg frame")
+        bgr = np.ascontiguousarray(rgb[:, :, ::-1])
         return self._push_src.push(bgr, ts=ts)
 
     def request_keyframe(self, after_ts: float | None = None) -> None:
@@ -339,21 +347,20 @@ class StreamRuntime:
         pil = Image.fromarray(np.ascontiguousarray(rgb))
         t0 = time.perf_counter()
         try:
-            emb, grid, enc_ms = enc.encode(pil, self.frame_tokens)
+            prep = enc.prepare(pil, self.frame_tokens)
         except Exception as e:
             self.last_error = f"encode: {type(e).__name__}: {e}"
             return
         total_ms = (time.perf_counter() - t0) * 1000.0
-        ntok = len(emb)
         kf = Keyframe(
             ts=fr.ts,
             rel_t=fr.ts - (self._start_ts or fr.ts),
-            emb=emb,
-            grid=grid,
-            tokens=ntok,
+            jpeg=prep.jpeg,
+            width=int(prep.width),
+            height=int(prep.height),
+            tokens=int(prep.tokens),
             score=score,
             reason=reason,
-            jpeg=_encode_jpeg(fr.bgr, quality=82),
             g_score=g_score,
             l_score=l_score,
         )
@@ -452,8 +459,10 @@ class StreamRuntime:
         specs = [
             FrameSpec(
                 ts=kf.rel_t,
-                emb=kf.emb,
-                grid=kf.grid,
+                jpeg=kf.jpeg or b"",
+                width=kf.width,
+                height=kf.height,
+                tokens=kf.tokens,
                 label=f"t={kf.rel_t:.2f}秒 变化={kf.score:.2f}",
             )
             for kf in frames
@@ -505,7 +514,9 @@ class StreamRuntime:
                 if not frames:
                     continue
                 specs = [
-                    FrameSpec(ts=kf.rel_t, emb=kf.emb, grid=kf.grid, label=f"t={kf.rel_t:.2f}秒")
+                    FrameSpec(ts=kf.rel_t, jpeg=kf.jpeg or b"", width=kf.width,
+                              height=kf.height, tokens=kf.tokens,
+                              label=f"t={kf.rel_t:.2f}秒")
                     for kf in frames
                 ]
                 res = ask_with_frames(

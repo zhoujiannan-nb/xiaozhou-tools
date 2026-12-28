@@ -5,7 +5,7 @@ package web
 // engine through /api/omni/session/*.
 //
 // One session chooses either a window or the whole virtual desktop. Frames are
-// streamed to the gpu8 sidecar over a WebSocket; the model is called only for
+// streamed to the mll3 vision sidecar (SSH tunnel) over a WebSocket; the model is called only for
 // a text instruction. The page polls the engine for state, shows the local
 // capture view, the sidecar's latest keyframe/gating data, short action
 // history and events. It deliberately does not expose the old fake "waiting
@@ -217,7 +217,7 @@ async function startSession(){
   if(v === 'screen') body = {screen:true};
   else if(v === 'browser') body = {browser:true, browser_url:($('browserUrl').value||'').trim()};
   else body = {hwnd:Number(v), allow_system_input: !!($('allowSystemInput').checked)};
-  starting = true; notice(v === 'browser' ? '正在打开/连接隔离浏览器 → gpu8 sidecar…' : '正在建立本地画面 → gpu8 sidecar 的长连接…', false);
+  starting = true; notice(v === 'browser' ? '正在打开/连接隔离浏览器 → sidecar…' : '正在建立本地画面 → sidecar 的长连接…', false);
  try{
   const j = await jpost('/api/omni/session/start', body);
   if(!j.ok){ notice('开始会话失败: ' + (j.error||''), true); return; }

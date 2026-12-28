@@ -1,0 +1,26 @@
+{
+  "name": "habitat-04b-robot-home-sim",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "HABITAT / 04 - 115 m2 fourth-floor apartment and street-level sorting point built with three.js. LENEO L-01 single-arm mobile manipulator with direct key control, multi-direction observation cameras, and physical (non-assisted) gripper contact. Task decisions are made by an external multimodal model; this page only provides the physical simulator and low-level I/O.",
+  "scripts": {
+    "start": "node server.mjs",
+    "dev": "node server.mjs"
+  },
+  "keywords": [
+    "three.js",
+    "robot",
+    "simulation",
+    "home",
+    "webgl"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -1,26 +1,41 @@
 #!/bin/bash
-# Launch the vision10fps sidecar (encoder + RTSP/stream agent demo) on gpu8.
-# Uses the same vllm-sm89 image for torch/transformers/cv2/fastapi; shares GPU 0
-# with the vLLM engine (only the ~0.9GB visual tower + tiny per-frame activations).
+# Launch the vision10fps sidecar.
+#
+# 2026-12-28: no separate vision tower and no docker/gpu8 needed any more.
+# The sidecar only resizes keyframes (Pillow) and calls an OpenAI-compatible
+# server with native `image_url` parts.  Deployed on mll3 next to Strata:
+#
+#   VLLM_URL=http://127.0.0.1:8080 VLLM_MODEL=qwen4-35b-a3b \
+#   VLLM_API_KEY=sk-mll3-qwen4-20261228 PORT=9011 HOST=127.0.0.1 \
+#   bash start_sidecar.sh
+#
+# Works from the repo (examples/vision10fps/start_sidecar.sh) and from the
+# mll3 layout (/root/omni-sidecar/start_sidecar.sh + vision10fps/*.py).
+# Env: PORT=9011 HOST=127.0.0.1 VLLM_URL=http://127.0.0.1:8080
+#      VLLM_MODEL=qwen4-35b-a3b VLLM_API_KEY=... PYTHON=python3
+#      OMNI_THINKING=off OMNI_JPEG_QUALITY=80 OMNI_MAX_SIDE=0
 set -e
-NAME=${NAME:-qwen-vision10fps-sidecar}
-PORT=${PORT:-9011}
-GPU=${GPU:-0}
-BASE=/data/models/deploy/Qwen3.8-Flash-Next-W4A16-AutoRound-server-vision10fps
-MODEL=/data/models/Qwen3.8-Flash-Next-W4A16-AutoRound
-VLLM_URL=${VLLM_URL:-http://127.0.0.1:9007}
-IMAGE=vllm-sm89:0.33.0
+HERE=$(cd "$(dirname "$0")" && pwd)
+if [ -f "$HERE/__init__.py" ] && [ -f "$HERE/app.py" ]; then
+  PKG_DIR="$HERE"                       # started from inside the package
+else
+  PKG_DIR="$HERE/vision10fps"           # wrapper next to the package dir
+fi
+if [ ! -f "$PKG_DIR/app.py" ]; then
+  echo "cannot find app.py under $PKG_DIR" >&2
+  exit 1
+fi
+APP_DIR=$(dirname "$PKG_DIR")
+APP_MODULE=$(basename "$PKG_DIR").app:app
 
-docker rm -f "$NAME" >/dev/null 2>&1 || true
-docker run -d --name "$NAME" --gpus "device=$GPU" --ipc=host --shm-size=8g \
-  --network host --restart no \
-  -e VLLM_URL="$VLLM_URL" \
-  -e VLLM_MODEL=qwen3.8-flash-next \
-  -e MODEL_DIR="$MODEL" \
-  -e ENCODE_GPU=0 \
-  -e PYTHONUNBUFFERED=1 \
-  -v /data/models:/data/models \
-  -v "$BASE":/app/vision10fps:ro \
-  --entrypoint python3 "$IMAGE" \
-  -m uvicorn vision10fps.app:app --app-dir /app --host 0.0.0.0 --port "$PORT" --workers 1
-echo "sidecar started: $NAME port=$PORT vllm=$VLLM_URL"
+PORT=${PORT:-9011}
+HOST=${HOST:-127.0.0.1}
+PY=${PYTHON:-python3}
+export VLLM_URL=${VLLM_URL:-http://127.0.0.1:8080}
+export VLLM_MODEL=${VLLM_MODEL:-qwen4-35b-a3b}
+export VLLM_API_KEY=${VLLM_API_KEY:-sk-mll3-qwen4-20261228}
+export OMNI_THINKING=${OMNI_THINKING:-off}
+export PYTHONUNBUFFERED=1
+cd "$APP_DIR"
+echo "[sidecar] $(date '+%F %T') $APP_MODULE host=$HOST port=$PORT vllm=$VLLM_URL model=$VLLM_MODEL thinking=$OMNI_THINKING"
+exec "$PY" -m uvicorn "$APP_MODULE" --host "$HOST" --port "$PORT" --workers 1 --log-level "${LOG_LEVEL:-info}"

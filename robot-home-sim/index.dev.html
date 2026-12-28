@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f0d0b" />
+  <title>HABITAT / 04 — 虹缤之都 缤潮户型 115 m² · LENEO L–01 · Single-Arm SO-101 Mobile Manipulator</title>
+  <meta name="description" content="A high-fidelity 115 m² fourth-floor home robot sandbox in soft overcast daylight — calibrated to the owner's real-home photo — 虹缤之都 缤潮户型 4室2厅2卫. Drive the LENEO L–01 — a single-arm LeNeo SO-101 mobile manipulator (one 6-DOF arm on a 0.60 m lift mast) — with direct joint control: W/S/A/D to drive, Z/X to pan and T/G to tilt the onboard camera, Q/E and R/F for lift, 1–6 to select a joint, J/K to turn it, H to home, C for the transparent shell, V for follow view. Carry an orange from the PICK ZONE to the dining table, then take the private lift down and drop the food-waste bag into the green bin at street level." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171917'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23e6b06c' stroke-width='2'/%3E%3Ctext x='32' y='41' font-family='Georgia' font-size='28' font-style='italic' text-anchor='middle' fill='%23f4e5cd'%3EH%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" aria-label="3D scene of the fourth-floor 115 m² apartment and the street below"></div>
+
+  <!-- atmosphere layers above the canvas -->
+  <div class="fx-vignette" aria-hidden="true"></div>
+  <div class="fx-grain" aria-hidden="true"></div>
+  <div class="fx-frame" aria-hidden="true"></div>
+
+  <!-- ───────────────────────── loader ───────────────────────── -->
+  <div id="loader" role="status" aria-live="polite">
+    <div class="loader-bg" aria-hidden="true"></div>
+    <div class="loader-top">
+      <span class="brand-mini"><i>H</i> HABITAT <b>/</b> 04</span>
+      <span class="loader-top-meta">虹缤之都 · 缤潮户型 115 m² · 4室2厅2卫</span>
+    </div>
+    <div class="loader-center">
+      <div class="loader-kicker"><span></span> DAYLIGHT · 14:20 <span></span></div>
+      <h1 class="loader-title">Habitat <em>04</em></h1>
+      <p class="loader-sub">虹缤之都 · 缤潮户型 — 115 m², 4室2厅2卫, rendered in soft overcast daylight and calibrated to the owner's real-home photo. LeNeo single-arm SO-101, direct joint control.</p>
+      <div class="loader-progress"><div class="loader-track"><div id="loaderBar"></div></div><span id="loaderPct">00</span></div>
+      <div class="loader-status"><span class="pulse"></span><span id="loaderStatus">正在搭建四楼 · 115 m² …</span></div>
+    </div>
+    <div class="loader-bottom">
+      <div class="loader-meta"><span>4F + STREET LEVEL</span><span>115 M² · 4室2厅2卫</span><span>SINGLE ARM · SO-101 ×1</span><span>0.60 M LIFT STROKE</span><span>1 MOBILE MANIPULATOR</span></div>
+      <div class="loader-fine">WEBGL 2 · LENEO SINGLE-ARM GEOMETRY (APACHE-2.0, SIMPLIFIED) · CPU-BAKED LIGHT</div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────── top bar ───────────────────────── -->
+  <header class="topbar">
+    <nav class="views" aria-label="Camera views">
+      <button class="view-btn" data-view="overview" title="总览剖面"><span class="num">01</span><span class="vlabel">总览</span></button>
+      <button class="view-btn is-active" data-view="fpv" title="机载前向深度相机 · 第一视角"><span class="num">02</span><span class="vlabel">第一视角</span></button>
+      <button class="view-btn" data-view="bins" title="楼下垃圾分类点"><span class="num">03</span><span class="vlabel">垃圾点</span></button>
+    </nav>
+
+    <div class="env env-mini" title="环境 · 楼层">
+      <span class="env-chip"><span class="env-sun" aria-hidden="true"></span>14:20 · 19°</span>
+      <span class="env-chip"><span id="env-floor">4F</span></span>
+    </div>
+  </header>
+
+  <!-- ───────────────────────── left: control dock ───────────────────────── -->
+  <section class="dock glass" aria-label="Robot controls">
+    <div class="mission" id="mission">
+      <span class="mission-tag">TASK 01</span>
+      <span class="mission-text">把橙子从 <b>PICK ZONE</b> 送到餐桌 <b>SERVE RING</b></span>
+      <span class="mission-state" id="mission-state">待取 · TO PICK</span>
+      <button class="demo-btn" id="demo-task1" type="button" aria-pressed="false" title="自动演示 TASK 01 · 拾橙 → 餐吧">▶ 自动演示</button>
+    </div>
+    <div class="mission" id="mission-trash">
+      <span class="mission-tag">TASK 02</span>
+      <span class="mission-text">把 <b>厨余垃圾袋</b> 带下楼，投进 1F <b>绿色厨余桶</b></span>
+      <span class="mission-state" id="mission-trash-state">待取 · TO PICK</span>
+      <button class="demo-btn" id="demo-task2" type="button" aria-pressed="false" title="TASK 02 为手动任务 · 厨余袋 → 电梯下 1F → 绿色厨余桶（点击查看提示）">手动任务</button>
+    </div>
+
+    <details class="fold" id="keys-fold">
+      <summary class="fold-sum"><span>⌨ 按键说明 · 驾驶 + 机械臂可同时操作</span></summary>
+      <div class="dock-head">
+        <div class="arm-title">单臂 <i>·</i> SO-101 ×1 <small>DIRECT JOINT CONTROL</small></div>
+        <div class="arm-tabs" role="tablist" aria-label="Active arm">
+          <button class="arm-tab is-active" id="arm-left" data-side="left" type="button" role="tab" aria-selected="true" title="SO-101 单臂（左装）"><span class="arm-badge">L</span><span class="arm-tab-name">单臂 <small>SO-101</small></span></button>
+        </div>
+      </div>
+
+      <div class="keys" id="keys-main">
+        <div class="key-row">
+          <div class="key-item" title="W 前进 · S 后退 · 0.45 m/s（方向键 ↑ ↓ 同）"><span class="kbd-cluster"><kbd>W</kbd><kbd>S</kbd></span><span class="key-label">前进 / 后退 <small>0.45 M/S · HOLD</small></span></div>
+          <div class="key-item" title="A 左转 · D 右转 · 1.65 rad/s（方向键 ← → 同）"><span class="kbd-cluster"><kbd>A</kbd><kbd>D</kbd></span><span class="key-label">左转 / 右转 <small>1.65 RAD/S</small></span></div>
+          <div class="key-item" title="按住 Space 刹车（仅底盘，机械臂仍可动）"><span class="kbd-cluster"><kbd>Space</kbd></span><span class="key-label">刹车 <small>BRAKE BASE ONLY</small></span></div>
+          <div class="key-item" title="Q 升 / E 降 · 0.25 m/s（按住）"><span class="kbd-cluster"><kbd>Q</kbd><kbd>E</kbd></span><span class="key-label">升降 Q↑ E↓ <small>0.25 M/S</small></span></div>
+          <div class="key-item" title="R +0.01 m / F −0.01 m 每按一次"><span class="kbd-cluster"><kbd>R</kbd><kbd>F</kbd></span><span class="key-label">步进 R+ F− <small>±0.01 M · TAP</small></span></div>
+          <div class="key-item" title="Z 镜头左转 / X 镜头右转 · 1.6 rad/s（限幅 ±75°）"><span class="kbd-cluster"><kbd>Z</kbd><kbd>X</kbd></span><span class="key-label">镜头 左 / 右 <small>PAN ±75°</small></span></div>
+          <div class="key-item" title="T 镜头上仰 / G 镜头下俯 · 1.6 rad/s（相对 −45° 机位：−25°..+55°）"><span class="kbd-cluster"><kbd>T</kbd><kbd>G</kbd></span><span class="key-label">镜头 仰 / 俯 <small>TILT −25°..+55°</small></span></div>
+          <div class="key-item" title="1–6 选择关节 J1…J6"><span class="kbd-cluster"><kbd>1</kbd>–<kbd>6</kbd></span><span class="key-label">选关节 <small>JOINT</small></span></div>
+          <div class="key-item" title="J 正向 +1.8 rad/s · K 负向 −1.8 rad/s；可同时按住 W/A/S/D 驾驶（如 W+J）"><span class="kbd-cluster"><kbd>J</kbd><kbd>K</kbd></span><span class="key-label">关节 + / − <small>J +1.8 · K −1.8 RAD/S · 可与驾驶同时按</small></span></div>
+          <div class="key-item" title="H 单臂回 HOME 折叠（底盘停）"><span class="kbd-cluster"><kbd>H</kbd></span><span class="key-label">折叠 <small>HOME</small></span></div>
+          <div class="key-item" title="V 跟随机位"><span class="kbd-cluster"><kbd>V</kbd></span><span class="key-label">跟随 <small>FOLLOW</small></span></div>
+          <div class="key-item" title="C 透视罩"><span class="kbd-cluster"><kbd>C</kbd></span><span class="key-label">透视罩 <small>X-RAY</small></span></div>
+          <div class="key-item" title="Esc 停机回总览"><span class="kbd-cluster"><kbd>Esc</kbd></span><span class="key-label">停机 · 停机保持 <small>STOP</small></span></div>
+        </div>
+        <div class="dock-note" id="armNote"><span class="dot"></span><span>当前操控 <em>SO-101 单臂（左装）</em> <i>·</i> <kbd>1</kbd>–<kbd>6</kbd> 选关节，<kbd>J</kbd>/<kbd>K</kbd> 转动 <i>·</i> 可与 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 同时按住 <i>·</i> <kbd>H</kbd> 回 HOME</span></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ───────────────────────── right: unified telemetry ───────────────────────── -->
+  <aside class="telemetry glass" id="tele-arm" aria-label="Robot telemetry">
+    <div class="tele-head">
+      <div class="tele-title"><span class="tele-eq" aria-hidden="true"><i></i><i></i><i></i></span> TELEMETRY <em id="teleUnit">/ L–01 · SINGLE ARM</em></div>
+      <span class="live"><i></i> LIVE</span>
+    </div>
+
+    <!-- 01 · drive base + mast lift -->
+    <div class="tele-body tele-drive">
+      <div class="speed-row">
+        <div class="speed-main"><span id="car-speed">0.00</span><small>M/S</small></div>
+        <div class="speed-side">
+          <div class="gear" id="car-gear">N</div>
+          <div class="speed-sub">DRIVE · 0.45 M/S</div>
+        </div>
+      </div>
+      <div class="speed-bar"><div id="car-speedbar"></div></div>
+      <div class="tele-grid">
+        <div class="stat"><small>HEADING</small><b><span id="car-heading">000</span>° <span class="compass" id="car-compass">N</span></b></div>
+        <div class="stat"><small>MOTION</small><b id="car-motion">STOP</b></div>
+        <div class="stat"><small>ODOMETER</small><b><span id="car-odo">0.00</span> M</b></div>
+        <div class="stat"><small>LIFT HEIGHT</small><b><span id="lift-mm">+0 mm</span></b></div>
+      </div>
+      <div class="lift-row">
+        <div class="lift-label"><span>MAST LIFT <i>·</i> Q / E <i>·</i> R / F</span><span class="lift-val"><b id="lift-pct">39</b><span>%</span></span></div>
+        <div class="lift-bar"><div id="lift-bar"></div></div>
+      </div>
+      <div class="signal">
+        <div class="signal-label"><span>BUMPER · PICK-ZONE GUARD</span><span id="car-clear">CLEAR</span></div>
+        <div class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+
+    <!-- 02 · single arm · SO-101 ×1 -->
+    <div class="sect"><span>SINGLE ARM <i>·</i> SO-101 ×1</span><em>6-DOF · DIRECT JOINT CONTROL</em></div>
+    <div class="tele-body tele-arm-block">
+      <div class="arm-top">
+        <div class="arm-state"><small>END EFFECTOR <i>·</i> <span class="arm-side" id="arm-side-label">SO-101 · 单臂</span></small><b id="arm-state">OPEN · READY</b></div>
+        <div class="grip-pct"><span id="grip-pct">0</span><small>% GRIP</small></div>
+      </div>
+      <details class="fold fold-joints" id="joints-fold">
+        <summary class="fold-sum"><span>关节 J1–J6</span><b id="sel-joint">J1 · 肩部回转</b></summary>
+        <div class="joints">
+          <div class="joint is-sel" id="j1-row"><span class="jlabel"><b>J1</b> 肩部回转 <small>SHOULDER PAN</small></span><div class="jbar"><div id="j1-fill"></div></div><span class="jval" id="j1-val">0°</span></div>
+          <div class="joint" id="j2-row"><span class="jlabel"><b>J2</b> 肩部俯仰 <small>SHOULDER LIFT</small></span><div class="jbar"><div id="j2-fill"></div></div><span class="jval" id="j2-val">−90°</span></div>
+          <div class="joint" id="j3-row"><span class="jlabel"><b>J3</b> 肘部弯曲 <small>ELBOW FLEX</small></span><div class="jbar"><div id="j3-fill"></div></div><span class="jval" id="j3-val">90°</span></div>
+          <div class="joint" id="j4-row"><span class="jlabel"><b>J4</b> 腕部俯仰 <small>WRIST FLEX</small></span><div class="jbar"><div id="j4-fill"></div></div><span class="jval" id="j4-val">0°</span></div>
+          <div class="joint" id="j5-row"><span class="jlabel"><b>J5</b> 腕部旋转 <small>WRIST ROLL</small></span><div class="jbar"><div id="j5-fill"></div></div><span class="jval" id="j5-val">3°</span></div>
+          <div class="joint" id="j6-row"><span class="jlabel"><b>J6</b> 夹爪 <small>GRIPPER</small></span><div class="jbar"><div id="j6-fill"></div></div><span class="jval" id="j6-val">90°</span></div>
+        </div>
+      </details>
+      <div class="tip-readout"><small>TOOL TIP <i>·</i> FWD/LEFT/UP</small><b id="arm-tip">前 0.35 · 左 0.14 · 高 0.65 M</b></div>
+      <div class="arm-readout">
+        <div class="stat"><small>GRIPPER</small><b id="arm-grip" class="open">OPEN</b></div>
+        <div class="stat"><small>PAYLOAD</small><b id="arm-holding">—</b></div>
+        <div class="stat"><small>MAST LIFT</small><b id="arm-lift">+0 mm</b></div>
+      </div>
+      <div class="tele-foot"><span>LENEO L–01 · SINGLE ARM</span><span>SO-101 ×1 · 0.60 M LIFT STROKE · CPU-BAKED</span></div>
+    </div>
+  </aside>
+
+  <!-- ───────────────────────── bottom rail ───────────────────────── -->
+  <div class="bottombar">
+    <div class="bb-left"><span class="bb-mark">HABITAT</span><span id="bb-floor">FOURTH FLOOR · 115 M² · 4室2厅2卫</span></div>
+    <div class="hint">
+      <span><i class="mouse-ico" aria-hidden="true"></i>左键旋转</span>
+      <span><i class="mouse-ico is-right" aria-hidden="true"></i>右键平移</span>
+      <span><i class="wheel-ico" aria-hidden="true"></i>滚轮缩放</span>
+      <span><kbd>1</kbd>–<kbd>6</kbd> 选关节 · <kbd>J</kbd>/<kbd>K</kbd> 转动</span>
+      <span><kbd>V</kbd> 跟随 · <kbd>C</kbd> 透视</span>
+      <span>机位：顶部按钮</span>
+      <span class="hint-fpv"><kbd>A</kbd>/<kbd>D</kbd> 转向 · <kbd>Z</kbd>/<kbd>X</kbd> 镜头左右 · <kbd>T</kbd>/<kbd>G</kbd> 镜头仰俯</span>
+    </div>
+    <div class="bb-right"><span class="pulse-dot"></span> <span id="bb-fps">— FPS</span> <i>·</i> SCENE LIVE <i>·</i> <span id="bb-clock">14:20:07</span></div>
+  </div>
+
+  <!-- 03 · 第一视角 viewfinder: chrome + live readouts for the onboard forward depth camera -->
+  <div id="fpvHud" aria-hidden="true">
+    <div class="fpv-vignette" aria-hidden="true"></div>
+    <i class="fpv-br tl" aria-hidden="true"></i><i class="fpv-br tr" aria-hidden="true"></i>
+    <i class="fpv-br bl" aria-hidden="true"></i><i class="fpv-br br" aria-hidden="true"></i>
+    <div class="fpv-top">
+      <span class="fpv-cam"><i class="fpv-rec" aria-hidden="true"></i>CAM 01 <em>· 前向深度相机 · ONBOARD FPV</em></span>
+      <span class="fpv-spec" id="fpvSpec">LENEO L–01 · CAM H 0.71 M (0.7075 + LIFT) · −45° · 58° VFOV</span>
+    </div>
+    <div class="fpv-reticle" aria-hidden="true"><i class="t"></i><i class="r"></i><i class="b"></i><i class="l"></i><b></b></div>
+    <div class="fpv-foot">
+      <span class="fpv-tag">FIRST-PERSON FEED</span>
+      <span>HDG <b id="fpv-heading">000°</b></span>
+      <span><b id="fpv-speed">0.0 km/h</b></span>
+      <span class="fpv-lens">机载前向深度相机 · 取景随升降</span>
+    </div>
+  </div>
+
+  <!-- 04 · v6.1 arm camera inset (FPV picture-in-picture): the image is a second WebGL render
+       pass on the main canvas; this box frames it and shows the live joint / gripper readout.
+       Position and size are computed against the DOM panels (never over a control). -->
+  <div id="armPip" aria-hidden="true">
+    <span class="pip-tag">CAM 02 <em>· 机械臂相机 · ARM</em></span>
+    <span class="pip-val" id="armPipInfo">J1 0° · J2 −90° · J3 90° · J4 0° · 夹爪 开 0%</span>
+  </div>
+
+  <!-- private lift transition curtain -->
+  <div id="liftFade" aria-hidden="true">
+    <div class="lf-inner">
+      <div class="lf-kicker"><span></span>PRIVATE LIFT<span></span></div>
+      <div class="lf-floor" id="liftFadeFloor">1F</div>
+      <div class="lf-text" id="liftFadeText">下行 · 街道层 · STREET LEVEL</div>
+      <div class="lf-rule"></div>
+      <div class="lf-sub">虹缤之都 <i>·</i> 缤潮户型 <i>·</i> 4F ↔ 1F</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/addons/",
+        "cannon-es": "./node_modules/cannon-es/dist/cannon-es.js"
+      }
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
