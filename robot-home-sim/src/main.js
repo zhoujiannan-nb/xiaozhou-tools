@@ -205,6 +205,9 @@ async function init() {
     // Not in VIEW_ORDER (the top bar keeps its 3 buttons); use ?view=arm / setView('arm')
     // or the always-on PiP inset in the FPV feed (the same camera, rendered into the canvas).
     arm: { fov: 38, cutaway: false, orbit: false },
+    // close-range overhead observation camera for autonomous inspection (not in VIEW_ORDER):
+    // straight down over the robot, cutaway, north (-z) is up on screen. Observation only.
+    top: { fov: 50, cutaway: true, orbit: false, pos: V3(0, 5.2, 0), target: V3(0, 0, 0) },
     bins: {
       fov: 44, cutaway: false, orbit: true,
       pos: V3(-5.20, 1.86, 11.85), target: V3(0.15, 1.55, 7.30),
@@ -800,6 +803,7 @@ async function init() {
     const cfg = VIEWS[name];
     if (!cfg) return;
     currentView = name;
+    camera.up.set(0, 1, 0);
     updateViewButtons();
     updateCaption();
     world.setCutaway(!!cfg.cutaway);
@@ -846,6 +850,14 @@ async function init() {
       layoutArmPip(true);
       computeArmCamTargets(tmpPos, tmpLook);
       camera.position.copy(tmpPos); currentLook.copy(tmpLook); camera.lookAt(tmpLook);
+      return;
+    }
+    if (name === 'top') {
+      tween = null;
+      controls.enabled = false;
+      camera.up.set(0, 0, -1);
+      controls.target.copy(cfg.target);
+      updateCamera(0);
       return;
     }
 
@@ -1287,6 +1299,16 @@ async function init() {
           controls.enabled = false;
         }
       }
+      return;
+    }
+    if (currentView === 'top') {
+      // close-range overhead observation: robot at screen centre, north (-z) up, east (+x) right
+      const st = robot.state;
+      const fy = st.level === 'street' ? STREET_Y : FLOOR;
+      camera.up.set(0, 0, -1);
+      camera.position.set(st.x, fy + 5.2, st.z);
+      currentLook.set(st.x, fy, st.z);
+      camera.lookAt(currentLook);
       return;
     }
     if (currentView === 'fpv') {
