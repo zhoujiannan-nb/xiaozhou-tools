@@ -888,6 +888,15 @@ run3 的臂轨迹（`records` + `arm_log`）：第 11 步 `hold E 1000` 升降 0
   `/opt/{copt72,hpot,Strata}`；`maya-*` 容器/镜像。
 - **本地**：8787 / 9022 / 7501 / 9333 的 detached 演示服务已停（端口无监听）；隔离 Chrome 0 个；用户自己的 Chrome / 7500 实例（PID 13540）未触碰。
 - **证据**：`docs/evidence/gpu8_cleanup_20261228/`（`clean_out.txt`、`s6_out.txt`、`s8_out.txt`、`README.md`）。
+- **追加：深度清理到「只剩干净系统」**（用户 08:17：「gpu8删除到就剩干净系统就行」；08:19:37–08:22:33 CST，K5，`deep_*.txt`）：
+  ① Docker 删 `maya-b/a/router/glm53flash` 容器、`maya`×2 / `lazymio/vllm-backport` / `ai_river` / `cude-env` / `cuda`（2 tag）/ `nginx` 镜像、`maya*`×4 卷（保留 `dcgm-exporter`、`node-exporter`）；
+  ② 删 `/data/models`（740G 开源权重，含 11-08 的 `…-cvec`）、`/data/strata`（455G）、`/data/dsh_bench`、`/data/maya*`、`/data/deploy`、`/data/.ms_cache`、`/tmp` 全部（原 89G）、`/var/tmp/{strata-dsv4-ctx,srv147.py}`、`/opt/{copt72,Strata}`、`/home` 20 个用户目录（`mini-work`/`boht`/`ldk`/`deploy-v4`/`ai_work`/`chongxin`/`qzx` 等）、`/root` 下除 `.ssh/.bashrc/.profile` 外全部（`.cache` 4.1G、`.debug` 1.2G、`.cursor-server` 545M、`.npm` 380M 等）；
+  ③ 删 `/ai_data`（60G 业务 dispatch 数据集）、根下散落 `/tmp_{sha,sz}_{gpu8,n5}.txt` 与 `/eval /out /patch /res /scripts /models`、`journalctl --vacuum-size=50M`（释放 3.9G）、`apt-get clean`、`docker builder prune -a -f` + `docker system prune -a -f`（回收 0B）；
+  ④ 删 `/home/ai_node/cs`（24G 各城市 dispatch 实验产物）+ 截断 `/home/ai_node/logs/{cron.log,mgr.log,panic.out}`（原 2.3G，保留文件供 cron/watchdog 追加）。
+  **终态**（`deep_stage3_out.txt`，08:22:33）：`/` used **38G（10%）**（清理前 286G / 69%）、`/data` **60K（1%）**（前 1.2T / 36%）；
+  `docker ps -a` 仅 `dcgm-exporter`、`node-exporter`（Up 7 weeks），镜像仅 `nvidia/dcgm-exporter:latest` 170MB + `prom/node-exporter:latest` 26MB，无卷、无 build cache；
+  8 卡 1 MiB / 0 % 无计算进程；平台代理存活：`ainode_mgr`（:9001）、`uaibasic-node`、`uai_agent/agent`（:9107）、`hpot.py`（:9000/…）、`node_exporter`（:9100）、`dcgm-exporter`（:9400）、`sshd`（:22）。
+  保留 = 干净系统 + 平台节点件：OS/驱动（`/usr` 17G 含 CUDA 13.0 4.4G、`/boot` 573M、`/var` 11G 其中 `/var/lib/docker` 9.9G —— `docker system df` 只显示 195.9MB 镜像 + 1.03GB 容器，overlay2 里 7.0G+370M 两个 `cache-id` 层 prune 回收 0B，未手工动 docker 内部目录）、`/data/monitoring-agent`、`/home/ai_node`（1.4G 节点软件，`mgr` 运行中）、`/home/ai-servers`、`/home/uai_agent`、`/opt/{hpot,containerd}`、`/root/{.ssh,.bashrc,.profile}`、`/home/{docker,home,opt}`（≈0.3M）。用户 Chrome/7500 PID 13540 未触碰。
 
 ### 13.6 复现
 

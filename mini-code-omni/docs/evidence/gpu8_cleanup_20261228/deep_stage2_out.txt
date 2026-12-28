@@ -1,0 +1,138 @@
+START 2026-12-28 08:22:08
+--- rm /ai_data (business inference data, 60G)
+--- rm stray root-level user leftovers
+--- journal vacuum + apt clean
+Vacuuming done, freed 3.9G of archived journals from /var/log/journal/dbb17b27c32d4520bdf77abe9871d3a1.
+Vacuuming done, freed 0B of archived journals from /run/log/journal.
+Vacuuming done, freed 0B of archived journals from /var/log/journal.
+--- docker prune (a = also unused images/cache layers)
+            https://docs.docker.com/go/buildx/
+
+Total reclaimed space: 0B
+Total reclaimed space: 0B
+--- verify
+08:22:09
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       439G   64G  353G  16% /
+/dev/nvme0n1    3.5T   60K  3.3T   1% /data
+--- du big
+8.1M	/boot/grub
+20M	/var/cache
+34M	/usr/sbin
+65M	/usr/include
+288M	/home/ai-servers
+347M	/var/log
+393M	/usr/src
+573M	/boot
+589M	/usr/bin
+1.2G	/usr/share
+4.8G	/usr/local
+9.9G	/usr/lib
+11G	/var
+11G	/var/lib
+17G	/usr
+27G	/home/ai_node
+28G	/home
+64G	/
+--- /data
+/data:
+total 28
+drwxr-xr-x  4 root root  4096 Dec 28 08:20 .
+drwxr-xr-x 20 root root  4096 Dec 28 08:22 ..
+drwx------  2 root root 16384 Oct 19 15:34 lost+found
+drwxr-xr-x  3 root root  4096 Nov  4 11:18 monitoring-agent
+
+/data/monitoring-agent:
+total 28
+drwxr-xr-x 3 root root 4096 Nov  4 11:18 .
+drwxr-xr-x 4 root root 4096 Dec 28 08:20 ..
+-rwxr-xr-x 1 root root 2511 Nov  4 11:18 pcie-metrics.sh
+-rw-r--r-- 1 root root 1341 Oct 30 09:41 pull.log
+-rwxr-xr-x 1 root root 1983 Nov  4 11:18 start.sh
+drwxr-xr-x 2 root root 4096 Dec 28 08:21 textfile
+-r--r--r-- 1 root root   92 Oct 30 09:28 web-config.yml
+--- /home /root /tmp /opt /var/tmp
+/home:
+total 32
+drwxr-xr-x  8 root root 4096 Dec 28 08:19 .
+drwxr-xr-x 20 root root 4096 Dec 28 08:22 ..
+drwxr-xr-x 13 root root 4096 Aug 31 14:43 ai_node
+drwxr-xr-x 10 root root 4096 Oct 21 09:20 ai-servers
+drwx--x--- 12 root root 4096 Jun 16  2025 docker
+drwxr-x---  5 opt  opt  4096 Jun 13  2025 home
+drwxr-x---  3 opt  opt  4096 Sep 21 18:09 opt
+drwxr-xr-x  3 root root 4096 Oct 21 17:43 uai_agent
+
+/opt:
+total 16
+drwxr-xr-x  4 root root 4096 Dec 28 08:19 .
+drwxr-xr-x 20 root root 4096 Dec 28 08:22 ..
+drwx--x--x  4 root root 4096 Jun 16  2025 containerd
+drwxr-xr-x  3 root root 4096 Oct 19 15:43 hpot
+
+/root:
+total 24
+drwx------  4 root root 4096 Dec 28 08:20 .
+drwxr-xr-x 20 root root 4096 Dec 28 08:22 ..
+-rw-r--r--  1 root root 3852 Aug  6 14:24 .bashrc
+drwx------  2 root root 4096 Dec 28 08:20 .cache
+-rw-r--r--  1 root root  161 Jul  9  2019 .profile
+drwx------  2 root root 4096 Nov  8 08:27 .ssh
+
+/var/tmp:
+total 28
+drwxrwxrwt  7 root root 4096 Dec 28 08:19 .
+drwxr-xr-x 13 root root 4096 Feb 18  2023 ..
+drwx------  3 root root 4096 Oct  9 11:10 systemd-private-884a8c683ba3428a980b811706592c7a-ModemManager.service-k7Fszx
+drwx------  3 root root 4096 Sep 22 16:01 systemd-private-884a8c683ba3428a980b811706592c7a-systemd-logind.service-bieRHB
+drwx------  3 root root 4096 Oct 16 06:33 systemd-private-884a8c683ba3428a980b811706592c7a-systemd-resolved.service-CBYwWP
+drwx------  3 root root 4096 Oct 16 06:33 systemd-private-884a8c683ba3428a980b811706592c7a-systemd-timesyncd.service-LX7aOw
+drwx------  3 root root 4096 Oct  9 11:10 systemd-private-884a8c683ba3428a980b811706592c7a-upower.service-qLarWT
+160K	/tmp
+--- docker
+dcgm-exporter | nvidia/dcgm-exporter:latest | Up 7 weeks
+node-exporter | prom/node-exporter:latest | Up 7 weeks
+nvidia/dcgm-exporter:latest | 170MB
+prom/node-exporter:latest | 26MB
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          2         2         195.9MB   0B (0%)
+Containers      2         2         1.03GB    0B (0%)
+Local Volumes   0         0         0B        0B
+Build Cache     0         0         0B        0B
+--- gpu
+0, 1 MiB, 0 %
+1, 1 MiB, 0 %
+2, 1 MiB, 0 %
+3, 1 MiB, 0 %
+4, 1 MiB, 0 %
+5, 1 MiB, 0 %
+6, 1 MiB, 0 %
+7, 1 MiB, 0 %
+--- agents
+pid 3532: ./ainode_mgr 0 
+pid 7970: ./uaibasic-node -url ws://ubasic.yuanshi-sec.com:5708 -name gpu8 
+pid 4146670: /home/uai_agent/agent -addr :9107 
+pid 2684421: /usr/bin/python3 /opt/hpot/hpot.py 
+--- listen
+Local Peer
+0.0.0.0:9000 users:(("python3",pid=2684421,fd=16))
+0.0.0.0:9200 users:(("python3",pid=2684421,fd=8))
+0.0.0.0:11211 users:(("python3",pid=2684421,fd=10))
+0.0.0.0:5432 users:(("python3",pid=2684421,fd=11))
+0.0.0.0:5900 users:(("python3",pid=2684421,fd=14))
+0.0.0.0:8081 users:(("python3",pid=2684421,fd=15))
+0.0.0.0:6379 users:(("python3",pid=2684421,fd=7))
+0.0.0.0:1433 users:(("python3",pid=2684421,fd=12))
+0.0.0.0:22 users:(("sshd",pid=767617,fd=3))
+127.0.0.1:5555 users:(("nv-hostengine",pid=3712625,fd=53))
+0.0.0.0:389 users:(("python3",pid=2684421,fd=13))
+0.0.0.0:3306 users:(("python3",pid=2684421,fd=6))
+0.0.0.0:2222 users:(("python3",pid=2684421,fd=17))
+0.0.0.0:27017 users:(("python3",pid=2684421,fd=9))
+127.0.0.53%lo:53 users:(("systemd-resolve",pid=766941,fd=14))
+*:9400 users:(("dcgm-exporter",pid=2132502,fd=53))
+*:9001 users:(("ainode_mgr",pid=3532,fd=8))
+*:9100 users:(("node_exporter",pid=2132433,fd=4))
+*:9107 users:(("agent",pid=4146670,fd=3))
+[::]:22 users:(("sshd",pid=767617,fd=4))
+END 2026-12-28 08:22:10

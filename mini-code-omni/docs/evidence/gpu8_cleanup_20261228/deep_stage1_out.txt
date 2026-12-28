@@ -1,0 +1,130 @@
+08:20:45
+=== df ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sda2       439G  128G  289G  31% /
+/dev/nvme0n1    3.5T   60K  3.3T   1% /data
+=== du ===
+12K	/opt/containerd
+16K	/data/lost+found
+28K	/home/opt
+32K	/data/monitoring-agent
+32K	/opt/hpot
+40K	/home/home
+44K	/var/tmp
+76K	/root
+160K	/tmp
+252K	/home/docker
+8.0M	/home/uai_agent
+288M	/home/ai-servers
+27G	/home/ai_node
+=== root ls ===
+total 24
+drwx------  4 root root 4096 Dec 28 08:20 .
+drwxr-xr-x 27 root root 4096 Dec 28 03:40 ..
+-rw-r--r--  1 root root 3852 Aug  6 14:24 .bashrc
+drwx------  2 root root 4096 Dec 28 08:20 .cache
+-rw-r--r--  1 root root  161 Jul  9  2019 .profile
+drwx------  2 root root 4096 Nov  8 08:27 .ssh
+=== data ls ===
+total 28
+drwxr-xr-x  4 root root  4096 Dec 28 08:20 .
+drwxr-xr-x 27 root root  4096 Dec 28 03:40 ..
+drwx------  2 root root 16384 Oct 19 15:34 lost+found
+drwxr-xr-x  3 root root  4096 Nov  4 11:18 monitoring-agent
+=== home ls ===
+total 32
+drwxr-xr-x  8 root root 4096 Dec 28 08:19 .
+drwxr-xr-x 27 root root 4096 Dec 28 03:40 ..
+drwxr-xr-x 13 root root 4096 Aug 31 14:43 ai_node
+drwxr-xr-x 10 root root 4096 Oct 21 09:20 ai-servers
+drwx--x--- 12 root root 4096 Jun 16  2025 docker
+drwxr-x---  5 opt  opt  4096 Jun 13  2025 home
+drwxr-x---  3 opt  opt  4096 Sep 21 18:09 opt
+drwxr-xr-x  3 root root 4096 Oct 21 17:43 uai_agent
+=== docker ps -a ===
+dcgm-exporter | nvidia/dcgm-exporter:latest | Up 7 weeks
+node-exporter | prom/node-exporter:latest | Up 7 weeks
+=== docker images ===
+nvidia/dcgm-exporter:latest | 170MB
+prom/node-exporter:latest | 26MB
+=== docker system df ===
+TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+Images          2         2         195.9MB   0B (0%)
+Containers      2         2         1.03GB    0B (0%)
+Local Volumes   0         0         0B        0B
+Build Cache     0         0         0B        0B
+=== docker volumes ===
+DRIVER    VOLUME NAME
+=== procs (top) ===
+    PID ELAPSED %CPU COMMAND
+   2609 8353135 28.3 /usr/bin/dockerd -H fd:// --containerd=/run/containerd/containerd.sock
+    697 8353364 23.4 [kcompactd1]
+   3532 8353124 18.3 ./ainode_mgr 0
+ 841642       1  2.0 sshd: root@notty
+    696 8353364  1.9 [kcompactd0]
+2132433 4654922  1.3 /bin/node_exporter --path.rootfs=/host --collector.textfile.directory=/host/data/monitoring-agent/textfile --web.config.file=/etc/web-config.yml
+2132502 4654922  1.3 /usr/bin/dcgm-exporter --web-config-file=/etc/web-config.yml
+    699 8353364  0.8 [khugepaged]
+3712625 5903006  0.3 nv-hostengine
+   7970 8352879  0.2 ./uaibasic-node -url ws://ubasic.yuanshi-sec.com:5708 -name gpu8
+     15 8353365  0.1 [rcu_sched]
+   2458 8353135  0.1 /usr/bin/containerd
+1718928 6901845  0.1 /usr/sbin/irqbalance --foreground
+      1 8353365  0.0 /lib/systemd/systemd --system --deserialize 50
+=== gpu ===
+0, 1 MiB, 0 %
+1, 1 MiB, 0 %
+2, 1 MiB, 0 %
+3, 1 MiB, 0 %
+4, 1 MiB, 0 %
+5, 1 MiB, 0 %
+6, 1 MiB, 0 %
+7, 1 MiB, 0 %
+=== listen ===
+State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess                                      
+LISTEN 0      100          0.0.0.0:9000       0.0.0.0:*    users:(("python3",pid=2684421,fd=16))       
+LISTEN 0      100          0.0.0.0:9200       0.0.0.0:*    users:(("python3",pid=2684421,fd=8))        
+LISTEN 0      100          0.0.0.0:11211      0.0.0.0:*    users:(("python3",pid=2684421,fd=10))       
+LISTEN 0      100          0.0.0.0:5432       0.0.0.0:*    users:(("python3",pid=2684421,fd=11))       
+LISTEN 0      100          0.0.0.0:5900       0.0.0.0:*    users:(("python3",pid=2684421,fd=14))       
+LISTEN 0      100          0.0.0.0:8081       0.0.0.0:*    users:(("python3",pid=2684421,fd=15))       
+LISTEN 0      100          0.0.0.0:6379       0.0.0.0:*    users:(("python3",pid=2684421,fd=7))        
+LISTEN 0      100          0.0.0.0:1433       0.0.0.0:*    users:(("python3",pid=2684421,fd=12))       
+LISTEN 0      128          0.0.0.0:22         0.0.0.0:*    users:(("sshd",pid=767617,fd=3))            
+LISTEN 0      6          127.0.0.1:5555       0.0.0.0:*    users:(("nv-hostengine",pid=3712625,fd=53)) 
+LISTEN 0      100          0.0.0.0:389        0.0.0.0:*    users:(("python3",pid=2684421,fd=13))       
+LISTEN 0      100          0.0.0.0:3306       0.0.0.0:*    users:(("python3",pid=2684421,fd=6))        
+LISTEN 0      100          0.0.0.0:2222       0.0.0.0:*    users:(("python3",pid=2684421,fd=17))       
+LISTEN 0      100          0.0.0.0:27017      0.0.0.0:*    users:(("python3",pid=2684421,fd=9))        
+LISTEN 0      4096   127.0.0.53%lo:53         0.0.0.0:*    users:(("systemd-resolve",pid=766941,fd=14))
+LISTEN 0      4096               *:9400             *:*    users:(("dcgm-exporter",pid=2132502,fd=53)) 
+LISTEN 0      4096               *:9001             *:*    users:(("ainode_mgr",pid=3532,fd=8))        
+LISTEN 0      4096               *:9100             *:*    users:(("node_exporter",pid=2132433,fd=4))  
+LISTEN 0      4096               *:9107             *:*    users:(("agent",pid=4146670,fd=3))          
+LISTEN 0      128             [::]:22            [::]:*    users:(("sshd",pid=767617,fd=4))            
+=== leftover big files on root fs ===
+2.5M	/ai_data/real
+3.3M	/var/backups
+7.4M	/etc
+7.6M	/usr/libexec
+8.0M	/home/uai_agent
+8.1M	/boot/grub
+34M	/usr/sbin
+65M	/usr/include
+288M	/home/ai-servers
+293M	/var/cache
+393M	/usr/src
+573M	/boot
+589M	/usr/bin
+1.2G	/usr/share
+4.3G	/var/log
+4.8G	/usr/local
+9.9G	/usr/lib
+11G	/var/lib
+15G	/var
+17G	/usr
+27G	/home/ai_node
+28G	/home
+60G	/ai_data
+60G	/ai_data/inference
+128G	/

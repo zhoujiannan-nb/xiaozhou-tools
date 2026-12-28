@@ -20,7 +20,7 @@
   - `docs/evidence/honest_runs/demo_agent_fast_arm/`（run2，**未完成**）：120 步 / 294.9 s，模型 16 个臂动作完成夹取（第 33 步 `hold K 600` → `held=['Food waste bag / 06']`）+ 收臂；第 66–120 步电梯口循环 → `done=False`（既有换层提示问题，未修）。
   - `docs/evidence/honest_runs/demo_agent_fast_arm3/`（run3，**完成**）：**55 步 / 125.5 s `done=True binned=True`**，终态 L1 (−6.705, 3.542)；19 个臂动作全部 `by=model`（pick 9 + 收臂 7 + drop 3），0 失败 / 0 无效输出 / 0 stale，子任务 7/7；对比标定照抄基线 `demo_agent_fast_repro`（52 动作 / 103.7 s）多 3 步 / +21.8 s。
   - 诚实边界：提示里的「常见构型参考」仍显著约束解空间（run3 基本沿用）；控臂主要靠简报数字闭环，画中画是画面辅助。详见 `docs/omni-3d-sim-task02-v6-autonomy.md` §13。
-- **gpu8 已于 2026-12-28 03:40–03:43 CST 清理并停掉我们的全部服务**（09:00 CST 释放）：删 6 个容器 / 9 个镜像（`vllm-sm89:0.33.0*`，≈164 GB）/ 4 个 `/data/models/deploy/*` 目录（≈5.4 GB）/ `/tmp` 我们 142 项 / `/opt/download_qwen38_fp8.sh`、`/qwen_run.sh.orig`，清空 `/root/.bash_history`；清理后 8 卡 1 MiB / 0 %、9007/9010/9011/9012 无监听；开源权重与机器既有他人文件未动。证据 `mini-code-omni/docs/evidence/gpu8_cleanup_20261228/`。
+- **gpu8 已于 2026-12-28 03:40–03:43 CST 清理并停掉我们的全部服务**（09:00 CST 释放）：删 6 个容器 / 9 个镜像（`vllm-sm89:0.33.0*`，≈164 GB）/ 4 个 `/data/models/deploy/*` 目录（≈5.4 GB）/ `/tmp` 我们 142 项 / `/opt/download_qwen38_fp8.sh`、`/qwen_run.sh.orig`，清空 `/root/.bash_history`；清理后 8 卡 1 MiB / 0 %、9007/9010/9011/9012 无监听。**08:17 用户追加「gpu8删除到就剩干净系统就行」→ 08:19:37–08:22:33 CST 深度清理（K5）**：再删 `/data/models`（740G）/ `/data/strata`（455G）/ `/data/dsh_bench` / `/data/maya*` / `/data/deploy` / `/data/.ms_cache`、`/ai_data`（60G）、`/tmp` 全部（89G）、`/home` 20 个用户目录、`/home/ai_node/cs`（24G）+ 截断其 logs（2.3G）、`/root` 下除 `.ssh/.bashrc/.profile` 外全部（6.4G）、`/opt/{copt72,Strata}`、`/var/tmp` 残留、`maya*`/`lazymio`/`ai_river`/`cude-env`/`cuda`/`nginx` 容器镜像卷、journal 3.9G、apt 缓存、根下散落文件。**终态**：`/` used **38G（10%）**（前 286G / 69%）、`/data` **60K（1%）**（前 1.2T / 36%）、`docker ps -a` 仅 `dcgm-exporter`/`node-exporter`、镜像仅 `nvidia/dcgm-exporter:latest` + `prom/node-exporter:latest`、无卷；8 卡 1 MiB / 0 %；平台节点代理存活（`ainode_mgr` :9001、`uaibasic-node`、`uai_agent/agent` :9107、`hpot.py` :9000、`node_exporter` :9100、`dcgm-exporter` :9400、`sshd` :22）；保留 OS/驱动、`/data/monitoring-agent`、`/home/ai_node`（节点软件，`cs` 已删）、`/home/ai-servers`、`/home/uai_agent`、`/opt/{hpot,containerd}`、`/root/{.ssh,.bashrc,.profile}`。证据 `mini-code-omni/docs/evidence/gpu8_cleanup_20261228/`（`deep_before.txt`、`deep_stage1_out.txt`、`deep_stage2_out.txt`、`deep_stage3_out.txt`）。
   ⇒ **§2 的 gpu8 链路与 §6 的一键复现现在需要换模型端点（gpu8 已不可用）**；本地 8787/9022/7501 服务也已停（按需 `--check` 拉起），用户自己的 7500 实例未触碰。
 - 需求台账已补 **R13 / J1–J5**（机械臂）与 **R14 / K1–K4**（gpu8 清理），见 `REQUIREMENTS.md`。
 
@@ -36,7 +36,7 @@
 | 冷启动全流程（`--full`，无预载记忆自己探索再任务） | ✅ 已达成（run26：探索 56 步 / 139.3 s + 任务 99 步 / 235.8 s = 375.3 s），但探索阶段有随机性，不作一键演示默认 |
 | 迁移到线下真机 | ⚠️ 架构/HAL/参考桥/文档齐全、mock 离线验证通过；**真机 ROS2 驱动仍是骨架，未在真机上实测** |
 | 机械臂（R13 / J1–J5） | ✅ FPV 画中画机械臂相机可见 + 人工按键可控 + `--model-arm` 模型闭环控臂（run3：55 步 / 125.5 s `done=True binned=True`，19 个臂动作全部 `by=model`） |
-| gpu8 服务（`115.231.162.180`） | ⛔ **2026-12-28 03:40–03:43 CST 已清理并停掉我们的全部容器/镜像/部署目录，GPU 空闲、按计划 09:00 释放**（R14 / K1–K4）；不再可用，复跑需换模型端点 |
+| gpu8 服务（`115.231.162.180`） | ⛔ **2026-12-28 03:40–03:43 CST 停掉我们的全部容器/镜像/部署目录，08:19–08:22 CST 深度清理到只剩干净系统**（`/` 38G/10%、`/data` 60K、Docker 仅 `dcgm-exporter`+`node-exporter`、平台代理存活、8 卡 1 MiB / 0 %；按计划 09:00 释放）（R14 / K1–K5）；不再可用，复跑需换模型端点 |
 
 **最新版比 12-25 那版（v6 自主模式「TASK 02 未自主完成」）强在哪**：去掉了仿真真值注入（R9）、加了分层空间记忆（R8）、任务分解 agent + 工具化子任务上下文（R10）、手机遥控 + 机械臂低成本方案（R11）、视觉闭环改进调研（R12），模型换成 `Qwen3.8-Flash-Next-W4A16-AutoRound`（单步 0.38–0.52 s）。
 
