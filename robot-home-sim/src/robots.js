@@ -893,10 +893,13 @@ export function createMobileManipulator({
     return arms[side].anchor.getWorldPosition(new THREE.Vector3());
   }
   function fpvPose() {
-    // Human-drivable mast camera: high enough to see floor, furniture and doorways ahead,
-    // wide (70° vertical ≈ 88° horizontal at 4:3), only gently pitched down.  It is fixed
-    // to the base (independent of the arm lift), so the horizon stays stable while driving.
-    return { x: 0, y: 1.42, z: 0.30, pitchDeg: -20, vfov: 70, lookDistance: 4.0, width: 640, height: 480 };
+    // The robot's ONLY camera: the D435 mounted on the lift mast/carriage.  It is a rigid
+    // body-mounted camera — its optical centre follows the real lift joint (0.7075 m above
+    // the floor at lift = 0, up to 1.0715 m at the top of the 0.60 m stroke), 0.172 m
+    // forward of the deck origin.  Orientation and intrinsics are the URDF camera_link /
+    // camera_fixed values: 45° downward, vertical FOV 58° at 640×480.  There is no
+    // free-flying / over-the-shoulder / rear / wrist camera in this build.
+    return { x: 0, y: 0.7075 + state.lift, z: 0.172, pitchDeg: -45, vfov: 58, lookDistance: 2.0, width: 640, height: 480 };
   }
 
   /* ---------------- per-frame update ---------------- */

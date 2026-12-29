@@ -1,12 +1,17 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""Model-autonomous robot loop for robot_home_sim.
+"""LEGACY model-autonomous loop (three-camera build) — 未适配当前单路车载相机手动遥控版.
+
+STATUS (2026-12-29, user redirect): the deliverable is now the human remote-control
+version with ONE real on-body camera (mast D435).  This runner still captures the old
+front/rear/arm three-camera suite and still uses the old gimbal keys, which no longer
+exist in the simulator.  It is kept for its parser / brief helpers and future
+re-adaptation only; ``main()`` fails fast instead of running a misleading task.
 
 This is NOT a task script.  It has no route, no waypoints, no planner, no
 fetch/grasp engine and no action fallback.  It only:
   * opens the real simulator page in a real (visible) Chrome window,
-  * captures six camera directions from the simulator,
-  * sends task + structured brief + telemetry + six images to Qwen4,
+  * (legacy) captured three camera directions and sent them to Qwen4,
   * executes the raw low-level key action the model wrote,
   * applies the model's own NOTE/SET commands to the spatial brief,
   * records every prompt, image, raw response, telemetry and action.
@@ -661,6 +666,16 @@ def open_page(playwright, headless, url, out_dir):
 
 
 def main():
+    print(
+        "[autonomy_agent] 未适配当前单路车载相机手动遥控版；自主端到端任务已按用户要求暂缓。"
+        "它仍是旧 front/rear/arm 三路 + 云台 runner，当前请使用 http://127.0.0.1:8787/ 的人工遥控页面。"
+        "详见 AUTONOMY.md。",
+        file=sys.stderr,
+    )
+    return 2
+
+
+def _legacy_main_unused():
     ap = argparse.ArgumentParser()
     ap.add_argument("--task", required=True, help="natural-language task given to the model")
     ap.add_argument("--brief", default=str(HERE / "spatial_brief.json"))

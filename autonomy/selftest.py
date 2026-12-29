@@ -1,8 +1,9 @@
-"""Static / unit self-test for the autonomy harness (no task execution).
+"""Static / unit self-test for the simulator + (legacy) autonomy harness (no task execution).
 
 Checks the red lines from AUTONOMY.md: the simulator page and harness must not
 reintroduce scripted routes, fetch/auto-grasp helpers, or hard-coded task actions.
-Also exercises the model-output parser and the model-authored brief storage.
+Also checks the current single on-body camera + manual-teleop contract and exercises
+the model-output parser / model-authored brief storage that a re-adapted runner will use.
 
 Run:  python -X utf8 autonomy/selftest.py
 Exit code 0 = all checks passed.
@@ -11,7 +12,7 @@ import io
 import json
 import re
 import sys
-from contextlib import redirect_stdout
+from contextlib import redirect_stdout, redirect_stderr
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -47,24 +48,49 @@ def main():
     # required observation + telemetry APIs exist
     for needle in ["sim.clearObserve", "tipWorld"]:
         check("sim-present:" + needle, needle in sim_src)
-    # three-camera suite: front (driving), rear (reversing / cross-check), arm (work view)
+    # single real on-body camera (URDF camera_link on the lift mast) + manual teleop UI
     main_js = (SIM / "src" / "main.js").read_text(encoding="utf-8")
     robots_js = (SIM / "src" / "robots.js").read_text(encoding="utf-8")
     html = (SIM / "index.dev.html").read_text(encoding="utf-8")
-    check("sim-driving-cams",
-          "fpv: { fov: 70, cutaway: false, orbit: false }" in main_js
-          and "rear: { fov: 70, cutaway: false, orbit: false }" in main_js
-          and "function computeRearTargets" in main_js
-          and "currentView === 'rear'" in main_js)
-    check("sim-fpv-high-wide-fixed",
-          "y: 1.42, z: 0.30, pitchDeg: -20, vfov: 70, lookDistance: 4.0" in robots_js)
-    check("sim-arm-fixed-work-cam",
-          "localToWorldPoint(0, 1.72, -0.25, outPos)" in main_js
-          and "localToWorldPoint(0, 0.80, 0.55, outLook)" in main_js
-          and "arm: { fov: 62, cutaway: false, orbit: false }" in main_js)
-    check("sim-topbar-three-views",
-          'data-view="fpv"' in html and 'data-view="rear"' in html and 'data-view="arm"' in html
-          and 'data-view="overview"' not in html and 'data-view="bins"' not in html)
+    check("sim-single-real-camera-urdf",
+          "return { x: 0, y: 0.7075 + state.lift, z: 0.172, pitchDeg: -45, vfov: 58, lookDistance: 2.0, width: 640, height: 480 };" in robots_js
+          and "robot.setLift(0.364)" in main_js
+          and "fpv: { fov: 58, cutaway: false, orbit: false }" in main_js
+          and "yBase: 0.7075, z: 0.172, pitchDeg: -45, vfov: 58" in main_js)
+    check("sim-single-camera-only",
+          "const firstView = 'fpv';" in main_js
+          and "ARM_PIP.mode = 'off';" in main_js
+          and "name = 'fpv';" in main_js
+          and "views: ['fpv']" in main_js
+          and "armCam: { disabled: true" in main_js
+          and "sim.setPip = () => 'off';" in main_js)
+    check("sim-no-thirdperson-cam-ui",
+          "data-view=" not in html
+          and 'id="armPip"' not in html
+          and 'id="fpvHud"' not in html
+          and "<kbd>" not in html
+          and "第三人称" not in html
+          and "画中画" not in html)
+    check("sim-manual-teleop-ui",
+          all(s in html for s in [
+              'id="joy-drive"', 'id="joy-arm"',
+              'data-hold="liftUp"', 'data-hold="liftDown"',
+              'data-hold="elbowExt"', 'data-hold="elbowFold"',
+              'data-hold="wristUp"', 'data-hold="wristDown"',
+              'data-hold="rollCCW"', 'data-hold="rollCW"',
+              'data-grip="1"', 'data-grip="2"', 'data-grip="5"', 'data-grip="10"',
+              'data-action="open"', 'data-action="home"', 'data-action="estop"']))
+    check("sim-manual-teleop-wiring",
+          "function teleopReset()" in main_js and "function teleopTakeControl()" in main_js
+          and "setPointerCapture(pid)" in main_js and "pointerdown" in main_js
+          and "robot.clampGrip(f)" in main_js and "teleop.openUntil" in main_js
+          and "addRate('elbow_flex', -ARM_RATE)" in main_js
+          and "addRate('shoulder_pan', ARM_RATE * tp.joy.arm.x)" in main_js
+          and "robot.state.liftTarget = keepLift" in main_js)
+    check("sim-manual-estop",
+          "function emergencyStop()" in main_js and "halted = true" in main_js
+          and "teleop.held.clear()" in main_js
+          and "robot.state.speed = 0; robot.state.yawRate = 0" in main_js)
     # fixed force clamp levels and coarse contact prism
     check("sim-force-levels", "GRIP_FORCE_LEVELS = [1, 2, 5, 10]" in robots_js and "GRIP_FORCE_DEFAULT = 2" in robots_js)
     check("sim-grasp-prism-contact", "GRASP_PRISM = { x: 0.070, y: 0.085, z: 0.110 }" in robots_js)
@@ -80,26 +106,22 @@ def main():
         check("harness-forbidden:" + needle, needle not in harness)
     # actions are taken only from the parsed model output
     check("harness-single-action", harness.count('elif parsed["actions"]:') == 1)
-    check("harness-three-cams",
-          'CAM_ORDER = ["front", "rear", "arm"]' in harness
-          and '("front", "DRIVE_FRONT 驾驶前视", "fpv")' in harness
-          and '("rear", "DRIVE_REAR 驾驶后视", "rear")' in harness
-          and '("arm", "ARM 机械臂工作视", "arm")' in harness
-          and "for name, label, view in CAM_SPECS:" in harness)
     check("harness-grip-actions",
           "GRIP_FORCE_KEYS = {1: \"Digit7\", 2: \"Digit8\", 5: \"Digit9\", 10: \"Digit0\"}" in harness
           and 'key == "GRIP"' in harness and 'key == "OPEN"' in harness
           and 'action.get("force"' in harness and 'action.get("force", action["ms"])' in harness)
     sys.path.insert(0, str(HERE))
     import autonomy_agent as aa  # noqa: E402
-    sp = aa.SYSTEM_PROMPT
-    check("harness-prompt-three-text",
-          "三路" in sp and "GRIP" in sp and "OPEN" in sp and "文字空间记忆" in sp
-          and "十路" not in sp and "zoomit" not in sp and "zoomtop" not in sp
-          and "overview" not in sp and "全屋俯视" not in sp)
-    check("harness-prompt-no-floorplan",
-          "主卧 x≈" not in sp and "走廊 x≈" not in sp and "approx_bounds" not in sp
-          and "seed 里的户型" not in sp)
+    # The 2026-12-29 user redirect paused the three-camera autonomous task.  The old
+    # runner must say so and fail fast instead of silently running against the new sim.
+    check("harness-legacy-notice",
+          "未适配当前单路车载相机手动遥控版" in harness
+          and "自主端到端任务已按用户要求暂缓" in harness)
+    _buf = io.StringIO()
+    with redirect_stdout(_buf), redirect_stderr(_buf):
+        _rc = aa.main()
+    check("harness-disabled-until-readapted",
+          _rc == 2 and "未适配当前单路车载相机手动遥控版" in _buf.getvalue())
     check("harness-guard-telemetry", "arm_guard_blocks" in harness and "触发机械臂护栏" in harness)
 
     # 4) brief seed is valid JSON and marks priors as unverified

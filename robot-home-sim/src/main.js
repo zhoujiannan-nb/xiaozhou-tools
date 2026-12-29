@@ -199,9 +199,9 @@ async function init() {
       pos: V3(2.9, 37.0, 11.6), target: V3(0.05, 9.15, 0.80),
       minDistance: 14, maxDistance: 55, minPolar: 0.22, maxPolar: 1.42, enablePan: true,
     },
-    // driving camera — high mast, wide angle, gently pitched down: the forward view a
-    // human operator uses to drive the base (default view)
-    fpv: { fov: 70, cutaway: false, orbit: false },
+    // The ONLY camera — D435 on the lift mast (URDF camera_link / camera_fixed): optical
+    // centre follows lift, −45° downward, VFOV 58° at 640×480.  Default and only view.
+    fpv: { fov: 58, cutaway: false, orbit: false },
     // reversing camera — same high wide mast rig facing backwards, for human-driven
     // reversing and for cross-checking what is behind/beside the robot
     rear: { fov: 70, cutaway: false, orbit: false },
@@ -278,6 +278,14 @@ async function init() {
   const tmpPos = new THREE.Vector3();
   const tmpLook = new THREE.Vector3();
   const keys = new Set();
+  // Excavator-style manual teleoperation: two analog virtual sticks + hold buttons.
+  // joy.drive: x = turn (right positive), y = forward (up positive)
+  // joy.arm:   x = shoulder pan (right positive), y = raise/lower (up positive)
+  const teleop = {
+    joy: { drive: { x: 0, y: 0 }, arm: { x: 0, y: 0 } },
+    held: new Set(),
+    openUntil: 0,
+  };
   // v6 · steerable onboard camera gimbal (pan/tilt) on top of the fixed mast feed:
   // Z / X pan left / right (up to ±75°), T / G tilt up / down (−25°..+55° relative to
   // the camera_fixed −45° mount → world pitch −70°..+10°).  Rigid transform of the robot
@@ -449,12 +457,10 @@ async function init() {
     const st = robot.state;
     const rig = robot.fpvPose();
     localToWorldPoint(rig.x, rig.y, rig.z, outPos);
-    const pan = obsCam ? obsCam.pan : fpvCam.pan;
-    const tilt = obsCam ? obsCam.tilt : fpvCam.tilt;
-    const p = ((rig.pitchDeg + (tilt * 180) / Math.PI) * Math.PI) / 180;
+    // Single rigid body camera: no remote pan/tilt override, no observation-only aim.
+    const p = (rig.pitchDeg * Math.PI) / 180;
     const cp = Math.cos(p), sp = Math.sin(p);
-    // gimbal pan extends the robot heading (A/D convention: +yaw = turn left)
-    const h = st.yaw + pan;
+    const h = st.yaw;
     const fx = Math.sin(h), fz = Math.cos(h);
     outLook.set(
       outPos.x + fx * cp * rig.lookDistance,
@@ -652,7 +658,8 @@ async function init() {
   const armTmpTip = new THREE.Vector3();
   const armTmpTool = new THREE.Vector3();
   const armCam = new THREE.PerspectiveCamera(62, 4 / 3, 0.03, 40);
-  const ARM_PIP = { mode: 'arm', rect: null, visible: false, lastLayout: 0, pick: -1 };
+  // Single-camera build: no picture-in-picture / third-person arm view.
+  const ARM_PIP = { mode: 'off', rect: null, visible: false, lastLayout: 0, pick: -1 };
   // robot-local [left, height above floor, forward, quality] vantage points around the gripper:
   // the first ones stand on the left side (where the single SO-101 is mounted) and look back
   // at the arm; the rest wrap around the deck so there is always a clear spot in small rooms.
@@ -834,8 +841,9 @@ async function init() {
   }
 
   function setView(name, opts = {}) {
-    // legacy alias: the old 03 chase camera key now selects the onboard first-person view
-    if (name === 'car') name = 'fpv';
+    // Single-camera build: every view request resolves to the one on-body camera.  The
+    // rear / arm / overview / chase views are no longer reachable from the UI or the API.
+    name = 'fpv';
     if (!VIEWS[name]) return;
     if (!opts.keepFollow && follow) setFollow(false, { silent: true });
     const cfg = VIEWS[name];
@@ -1087,6 +1095,8 @@ async function init() {
     fpvHeading: $('#fpv-heading'), fpvSpeed: $('#fpv-speed'),
     pipInfo: $('#armPipInfo'),
     armNote: $('#armNote'), demo1: $('#demo-task1'), demo2: $('#demo-task2'),
+    tpLift: $('#tp-lift'), tpCamH: $('#tp-camh'), tpSpeed: $('#tp-speed'),
+    tpGrip: $('#tp-grip'), tpHold: $('#tp-hold'), tpResult: $('#tp-result'),
   };
   // smoothed render frame rate (shown in the bottom rail, exposed as __SIM__.state().fps)
   const fpsMeter = { ema: 0, samples: 0, acc: 0, n: 0, last: 0 };
@@ -1188,6 +1198,25 @@ async function init() {
       hud.pipInfo.textContent = `J1 ${dg('shoulder_pan')} J2 ${dg('shoulder_lift')} J3 ${dg('elbow_flex')} J4 ${dg('wrist_flex')} · 夹爪${grip}${Math.round(at.gripPct)}%${holding ? '·持物' : ''}`;
     }
 
+    /* ---- manual teleop HUD (single camera build) ---- */
+    if (hud.tpLift) hud.tpLift.textContent = `${rt.liftMm >= 0 ? '+' : ''}${rt.liftMm} mm`;
+    if (hud.tpCamH) hud.tpCamH.textContent = `${(0.7075 + rt.lift).toFixed(2)} m`;
+    if (hud.tpSpeed) hud.tpSpeed.textContent = `${rt.speed.toFixed(2)} m/s`;
+    const tpGripTxt = holding ? '夹持中' : at.gripper < 0.92 ? '闭合' : at.gripper < 1.45 ? '正在夹…' : '张开';
+    if (hud.tpGrip) hud.tpGrip.textContent = tpGripTxt;
+    if (hud.tpHold) hud.tpHold.textContent = holding ? (HOLD_LABELS[holding.split(' / ')[0].trim()] || holding) : '—';
+    if (hud.tpResult) {
+      if (halted) hud.tpResult.textContent = '已急停 · 再动任一摇杆或按钮恢复';
+      else if (rt.gripResult) hud.tpResult.textContent = `夹持反馈：${rt.gripResult}${rt.gripForceN ? ` · 档位 ${rt.gripForceN}N` : ''}`;
+      else hud.tpResult.textContent = `夹持反馈：— · 当前档位 ${rt.gripForceN}N`;
+    }
+    document.querySelectorAll('[data-grip]').forEach((b) => {
+      b.classList.toggle('is-sel', Number(b.dataset.grip) === rt.gripForceN);
+    });
+    const estopBtn = document.querySelector('.tp-estop');
+    if (estopBtn) estopBtn.classList.toggle('is-on', halted);
+    document.body.classList.toggle('is-halted', halted);
+
     /* ---- auto-demo buttons ---- */
     const on1 = !!(demo && demo.active && demo.task === 1);
     if (hud.demo1) {
@@ -1223,11 +1252,11 @@ async function init() {
   const TURN_KEYS = new Set(['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight']);
   const LIFT_KEYS = new Set(['KeyQ', 'KeyE', 'KeyR', 'KeyF']);
   const ARM_KEYS = new Set(['KeyJ', 'KeyK']);
-  const CAM_KEYS = new Set(['KeyZ', 'KeyX', 'KeyT', 'KeyG']); // v6 · FPV gimbal pan / tilt
-  const HOLD_KEYS = new Set([...SPEED_KEYS, ...TURN_KEYS, 'Space', ...LIFT_KEYS, ...ARM_KEYS, ...CAM_KEYS]);
+  const HOLD_KEYS = new Set([...SPEED_KEYS, ...TURN_KEYS, 'Space', ...LIFT_KEYS, ...ARM_KEYS]);
   // fixed force clamp keys: 7→1N, 8→2N, 9→5N, 0→10N
   const FORCE_KEYS = { Digit7: 1, Digit8: 2, Digit9: 5, Digit0: 10 };
-  const ALL_KEYS = new Set([...HOLD_KEYS, 'Tab', 'KeyH', 'KeyV', 'KeyC', 'Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']);
+  // No camera keys and no transparent/follow keys: one fixed on-body camera only.
+  const ALL_KEYS = new Set([...HOLD_KEYS, 'KeyH', 'Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']);
   let halted = false;
   // Rendering can be paused by an external observer while still stepping physics at full
   // rate (rAF). This keeps real-time key-hold timing on busy machines; the harness flips it
@@ -1243,20 +1272,29 @@ async function init() {
   }
   function homeAll() {
     halted = false;
+    teleopReset();
+    // Manual-teleop "收臂回位": fold the arm and stop the base, but KEEP the mast where the
+    // operator left it.  Lowering the mast while the home gripper sits at the table edge
+    // collides with the dining table at ≈ +169 mm (the physics guard rightly stops it), so
+    // silently commanding liftTarget = 0 here made the button look broken and contradicted
+    // its toast.  Mast height stays under the operator's explicit 升/降 buttons.
+    const keepLift = robot.state.lift;
     robot.homePose();
-    showToast('单臂回 <em>HOME</em> · 升降回 0 · 底盘停止', 1700);
+    robot.state.liftTarget = keepLift;
+    showToast(`单臂回 <em>HOME</em> · 升降保持 <em>+${Math.round(robot.state.lift * 1000)} mm</em> · 底盘停止`, 1700);
     updateHUD(0, true);
   }
   function emergencyStop() {
     keys.clear();
     halted = true;
+    teleopReset();
     const a = robot.arms.left;
     for (const jn of ARM_JOINTS) a.targets[jn] = a.joints[jn];
     robot.state.liftTarget = robot.state.lift;
     robot.state.speed = 0; robot.state.yawRate = 0; robot.state.brake = true;
     if (demo && demo.active) stopDemo('estop');
     setView('fpv', { instant: true, force: true });
-    showToast('已停机 · 全部运动停止 · 回到 <em>总览</em>', 1800);
+    showToast('已急停 · 全部运动停止 · 再操作任一摇杆或按钮恢复', 2000);
     updateHUD(0, true);
   }
 
@@ -1284,8 +1322,6 @@ async function init() {
       return;
     }
     if (code === 'KeyH') { homeAll(); return; }
-    if (code === 'KeyV') { toggleFollow(); return; }
-    if (code === 'KeyC') { toggleTransparent(); return; }
     if (code === 'KeyR') { robot.nudgeLift(+LIFT_STEP); keys.add(code); updateHUD(0, true); return; }
     if (code === 'KeyF') { robot.nudgeLift(-LIFT_STEP); keys.add(code); updateHUD(0, true); return; }
     keys.add(code);
@@ -1318,6 +1354,192 @@ async function init() {
     renderer.domElement.focus({ preventScroll: true });
   });
   controls.addEventListener('start', () => { if (follow) setFollow(false, { silent: true }); });
+
+  /* ------------------- excavator-style manual teleop ------------------- */
+
+  const JOY_DEADZONE = 0.12;
+  const holdPtrs = new Map(); // pointerId -> { token, btn } for multi-touch hold buttons
+
+  function teleopTakeControl() {
+    if (demo && demo.active) stopDemo('manual');
+    halted = false;
+  }
+  // Called by emergencyStop()/homeAll() and on window blur: drops every virtual stick and
+  // hold button back to neutral so nothing keeps moving without a deliberate new press.
+  function teleopReset() {
+    teleop.joy.drive = { x: 0, y: 0 };
+    teleop.joy.arm = { x: 0, y: 0 };
+    teleop.held.clear();
+    teleop.openUntil = 0;
+    holdPtrs.clear();
+    document.querySelectorAll('.tjoy').forEach((el) => {
+      el.classList.remove('is-active');
+      const knob = el.querySelector('.tjoy-knob');
+      if (knob) knob.style.transform = '';
+    });
+    document.querySelectorAll('.tp-ui .is-held').forEach((b) => b.classList.remove('is-held'));
+  }
+  function syncHeldUI() {
+    const active = new Set([...holdPtrs.values()].map((r) => r.token));
+    document.querySelectorAll('[data-hold]').forEach((b) => {
+      b.classList.toggle('is-held', active.has(b.dataset.hold));
+    });
+  }
+
+  // Virtual sticks.  Mouse / pen / touch all go through Pointer Events; pointer capture keeps
+  // the stick tracking even if the finger slides outside the base.  Spring-back centre = stop.
+  function bindJoystick(el, key) {
+    if (!el) return;
+    const knob = el.querySelector('.tjoy-knob');
+    let pid = null;
+    const apply = (e) => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const R = r.width * 0.30;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      if (halted) { dx = 0; dy = 0; }
+      const len = Math.hypot(dx, dy);
+      if (len > R) { dx *= R / len; dy *= R / len; }
+      if (knob) knob.style.transform = `translate(calc(-50% + ${dx.toFixed(1)}px), calc(-50% + ${dy.toFixed(1)}px))`;
+      let nx = dx / R, ny = -dy / R;
+      const mag = Math.hypot(nx, ny);
+      if (mag < JOY_DEADZONE) { nx = 0; ny = 0; }
+      else {
+        const eff = Math.min(1, (mag - JOY_DEADZONE) / (0.86 - JOY_DEADZONE));
+        nx = (nx / mag) * eff; ny = (ny / mag) * eff;
+      }
+      teleop.joy[key].x = nx;
+      teleop.joy[key].y = ny;
+    };
+    const release = (e) => {
+      if (pid === null || (e && e.pointerId !== pid)) return;
+      const p = pid; pid = null;
+      teleop.joy[key].x = 0; teleop.joy[key].y = 0;
+      if (knob) knob.style.transform = '';
+      el.classList.remove('is-active');
+      try { if (el.hasPointerCapture(p)) el.releasePointerCapture(p); } catch (_) { /* noop */ }
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (pid !== null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      blurButton();
+      teleopTakeControl();
+      pid = e.pointerId;
+      try { el.setPointerCapture(pid); } catch (_) { /* noop */ }
+      el.classList.add('is-active');
+      apply(e);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (pid === null || e.pointerId !== pid) return;
+      e.preventDefault();
+      apply(e);
+    });
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('lostpointercapture', (e) => { if (e.pointerId === pid) release(e); });
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  bindJoystick($('#joy-drive'), 'drive');
+  bindJoystick($('#joy-arm'), 'arm');
+
+  // Hold-to-jog buttons: one press = one continuous joint rate; lifting the finger stops it.
+  $$('[data-hold]').forEach((btn) => {
+    const token = btn.dataset.hold;
+    const end = (e) => {
+      const rec = holdPtrs.get(e.pointerId);
+      if (!rec || rec.token !== token) return;
+      holdPtrs.delete(e.pointerId);
+      if (![...holdPtrs.values()].some((r) => r.token === token)) teleop.held.delete(token);
+      syncHeldUI();
+      try { if (btn.hasPointerCapture(e.pointerId)) btn.releasePointerCapture(e.pointerId); } catch (_) { /* noop */ }
+    };
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      blurButton();
+      teleopTakeControl();
+      try { btn.setPointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      holdPtrs.set(e.pointerId, { token, btn });
+      teleop.held.add(token);
+      syncHeldUI();
+      updateHUD(0, true);
+    });
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+    btn.addEventListener('lostpointercapture', end);
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // Fixed-force clamp buttons: one tap sets the force level and drives the jaws closed.
+  $$('[data-grip]').forEach((btn) => {
+    btn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      blurButton();
+      teleopTakeControl();
+      const f = Number(btn.dataset.grip);
+      robot.clampGrip(f);
+      showToast(`夹爪闭合 · 定力 <em>${f} N</em>`, 1300);
+      updateHUD(0, true);
+    });
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+
+  // Open: one tap runs the jaws open for ~1.1 s (old closed target -> release threshold is
+  // ~0.65 s), then closes the pulse.  It is stopped immediately by 急停 / 收臂回位.
+  const openBtn = $('[data-action="open"]');
+  if (openBtn) {
+    let openTimer = 0;
+    openBtn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      blurButton();
+      teleopTakeControl();
+      teleop.openUntil = performance.now() + 1100;
+      // Clear any previous clamp verdict now: the jaws are opening / releasing, so an old
+      // "夹空" or "已夹住" line would be stale.  The next clamp button re-populates it.
+      robot.state.gripResult = '';
+      robot.state.gripBroken = null;
+      openBtn.classList.add('is-held');
+      clearTimeout(openTimer);
+      openTimer = setTimeout(() => openBtn.classList.remove('is-held'), 1160);
+      showToast('夹爪张开 · <em>松开</em>', 1200);
+      updateHUD(0, true);
+    });
+    openBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  const homeBtn = $('[data-action="home"]');
+  if (homeBtn) {
+    homeBtn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      blurButton();
+      homeAll();
+    });
+    homeBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  const estopBtn = $('[data-action="estop"]');
+  if (estopBtn) {
+    estopBtn.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      blurButton();
+      emergencyStop();
+    });
+    estopBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+
+  // Losing focus / hiding the tab must never leave a virtual stick or button latched.
+  window.addEventListener('blur', () => teleopReset());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) teleopReset(); });
 
   /* ---------------------------- update loop --------------------------- */
 
@@ -1876,17 +2098,44 @@ async function init() {
       const locked = liftState.phase !== 'idle' || halted;
       const k = keys;
       const space = k.has('Space') || halted;
-      const lin = LINEAR * ((k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0));
-      const ang = ANGULAR * ((k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) - (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0));
-      const liftVel = LIFT_RATE * ((k.has('KeyQ') || k.has('KeyR') ? 1 : 0) - (k.has('KeyE') || k.has('KeyF') ? 1 : 0));
-      const armRate = ARM_RATE * ((k.has('KeyJ') ? 1 : 0) - (k.has('KeyK') ? 1 : 0));
+      const tp = teleop;
+      const keyLin = LINEAR * ((k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0));
+      const keyAng = ANGULAR * ((k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0) - (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0));
+      // Two excavator-style sticks: left = travel + steering, right = shoulder pan + arm raise/lower.
+      const lin = clamp(keyLin + LINEAR * tp.joy.drive.y, -LINEAR, LINEAR);
+      const ang = clamp(keyAng - ANGULAR * tp.joy.drive.x, -ANGULAR, ANGULAR);
+      const liftKey = (k.has('KeyQ') || k.has('KeyR') ? 1 : 0) - (k.has('KeyE') || k.has('KeyF') ? 1 : 0);
+      const liftBtn = (tp.held.has('liftUp') ? 1 : 0) - (tp.held.has('liftDown') ? 1 : 0);
+      const liftVel = LIFT_RATE * clamp(liftKey + liftBtn, -1, 1);
       const stop = locked || space;
+      // Raw actuator rates for the arm: keyboard (selected joint), right stick, and the
+      // hold-to-jog buttons all feed the same physical joint targets.  No IK, no auto-grasp.
+      const armRates = {};
+      const addRate = (joint, rate) => { if (rate) armRates[joint] = (armRates[joint] || 0) + rate; };
+      if (!locked) {
+        const keyArm = ARM_RATE * ((k.has('KeyJ') ? 1 : 0) - (k.has('KeyK') ? 1 : 0));
+        if (keyArm) addRate(robot.state.selectedJoint, keyArm);
+        if (tp.joy.arm.x) addRate('shoulder_pan', ARM_RATE * tp.joy.arm.x);
+        // stick up = raise the boom from the folded home pose (shoulder_lift increases from
+        // −90° toward the table; the home pose is the arm hanging/folded at the mast).
+        if (tp.joy.arm.y) addRate('shoulder_lift', +ARM_RATE * tp.joy.arm.y);
+        if (tp.held.has('elbowExt')) addRate('elbow_flex', -ARM_RATE);
+        if (tp.held.has('elbowFold')) addRate('elbow_flex', +ARM_RATE);
+        if (tp.held.has('wristUp')) addRate('wrist_flex', -ARM_RATE);
+        if (tp.held.has('wristDown')) addRate('wrist_flex', +ARM_RATE);
+        if (tp.held.has('rollCCW')) addRate('wrist_roll', +ARM_RATE);
+        if (tp.held.has('rollCW')) addRate('wrist_roll', -ARM_RATE);
+        if (performance.now() < tp.openUntil) addRate('gripper', +ARM_RATE);
+      }
+      const armList = Object.entries(armRates)
+        .filter(([, rate]) => rate !== 0)
+        .map(([joint, rate]) => ({ side: 'left', joint, rate }));
       // arm input is deliberately decoupled from the base brake/space: the arm keeps
       // moving while W/A/S/D drive the base (one operator can do both at once).
       input = {
         drive: { linear: stop ? 0 : lin, angular: stop ? 0 : ang, brake: !!stop },
         lift: { vel: stop ? 0 : liftVel },
-        arm: (armRate !== 0 && !locked) ? { side: robot.state.side, joint: robot.state.selected, rate: armRate } : null,
+        arm: (!locked && armList.length) ? armList : null,
         home: false,
         locked,
       };
@@ -1894,14 +2143,7 @@ async function init() {
     const physSnap = physics ? physics.snapshotRobot() : null;
     robot.update(input, dt);
     if (physics) physics.afterRobot(physSnap, dt);
-    // v6 · onboard gimbal (Z/X pan, T/G tilt) — decoupled from the base brake, like the arm.
-    {
-      const camPan = FPV_CAM_RATE * ((keys.has('KeyZ') ? 1 : 0) - (keys.has('KeyX') ? 1 : 0));
-      const camTilt = FPV_CAM_RATE * ((keys.has('KeyT') ? 1 : 0) - (keys.has('KeyG') ? 1 : 0));
-      if (camPan || camTilt) obsCam = null;
-      if (camPan) fpvCam.pan = Math.max(-FPV_PAN_LIMIT, Math.min(FPV_PAN_LIMIT, fpvCam.pan + camPan * dt));
-      if (camTilt) fpvCam.tilt = Math.max(FPV_TILT_MIN, Math.min(FPV_TILT_MAX, fpvCam.tilt + camTilt * dt));
-    }
+    // Single fixed body camera: nothing to aim.  It rides the lift carriage via robot.fpvPose().
     updateLift(dt);
     updateBinLid(dt);
     updateBinDrop(dt);
@@ -1943,11 +2185,17 @@ async function init() {
   const armParam = params.get('arm') || params.get('mode') || params.get('device') || '';
   robot.setSide('left');
   refreshArmTabs(); refreshJointRows();
-  const viewParam = params.get('view');
-  // `?view=car` is the legacy key for the old chase camera → the onboard first-person view
-  const firstView = VIEWS[viewParam] ? viewParam : viewParam === 'car' ? 'fpv' : 'fpv';
-  // v6.1 · the arm inset is on by default in the FPV feed; `?pip=off` hides it
-  ARM_PIP.mode = (params.get('pip') === 'off' || params.get('pip') === '0' || params.get('pip') === 'false') ? 'off' : 'arm';
+  // Single on-body camera build: `?view=` is ignored — the only view is the mast D435 feed.
+  // `?pip=` is also ignored — there is no picture-in-picture / third-person inset any more.
+  const firstView = 'fpv';
+  ARM_PIP.mode = 'off';
+  // Manual-teleop start: park the mast carriage at the top of its stroke (+364 mm,
+  // camera optical centre 1.07 m above the floor, pitched 45° down as on the real URDF
+  // camera_link).  At this height the single on-body camera sees the dining table and
+  // glassware; lowering the mast tilts the view further down toward the chair/floor.
+  // The camera follows lift exactly — 降 to 0 shows the real low, obstructed view.
+  robot.setLift(0.364);
+  robot.state.brake = true;
   // the loading fade is quick; set the chosen view immediately so the first frame is already composed
   setView(firstView, { instant: true, force: true, keepFollow: true });
   refreshMission();
@@ -2016,11 +2264,16 @@ async function init() {
     ARM_HOME: { ...ARM_HOME },
     GRIP_CLOSE, GRIP_OPEN, GRIP_HOME, GRIP_RELEASE,
     start: { ...LENEO_START }, streetStart: { ...STREET_START }, FLOOR, FOOD_BIN: { ...FOOD_BIN },
-    ROBOT: { ...ROBOT }, views: [...VIEW_ORDER],
-    fpv: { x: 0, yBase: 1.42, z: 0.30, pitchDeg: -20, vfov: 70, width: 640, height: 480, lookDistance: 4.0,
-      panLimitDeg: 75, tiltMinDeg: -25, tiltMaxDeg: 55, camRate: FPV_CAM_RATE },
+    ROBOT: { ...ROBOT }, views: ['fpv'],
+    // Single real on-body camera: the D435 on the lift mast/carriage (URDF camera_link).
+    // Its optical centre rides the real lift joint: y = 0.7075 + lift, z = 0.172; the
+    // URDF camera_fixed orientation and profile are 45° down, VFOV 58° at 640×480.
+    fpv: { x: 0, yBase: 0.7075, z: 0.172, pitchDeg: -45, vfov: 58, width: 640, height: 480, lookDistance: 2.0,
+      followLift: true, panLimitDeg: 0, tiltMinDeg: 0, tiltMaxDeg: 0, camRate: 0,
+      note: 'only camera: D435 on lift mast; follows lift_joint; no gimbal/rear/third-person/wrist feed in UI' },
     scan: { rays: 72, fovDeg: 360, maxRange: 6.0 },
-    armCam: { fov: 62, aspect: 4 / 3, insets: ['fpv'], defaultInset: 'arm', pool: ARM_CAM_POOL.map((c) => c.slice()) },
+    armCam: { disabled: true, fov: 62, aspect: 4 / 3, insets: [], defaultInset: null, pool: [] },
+    teleop: { sticks: ['left: drive + steer', 'right: shoulder pan + arm raise/lower'], forceN: [1, 2, 5, 10] },
     demo: { task1: 'automatic (left arm): orange -> dining table', task2: 'manual: food-waste bag -> lift -> 1F food bin' },
   };
   sim.model = leneo.model;
@@ -2043,60 +2296,32 @@ async function init() {
   sim.toggleFollow = toggleFollow;
   sim.toggleTransparent = toggleTransparent;
   sim.setInspect = (open) => robot.setInspect(open);
+  // Expose the virtual sticks / hold-button state for manual-teleop tests and debugging.
+  sim.teleop = teleop;
+  sim.resetTeleop = () => { teleopReset(); return true; };
   sim.fpvRig = () => {
     const rig = robot.fpvPose();
-    const panDeg = +((fpvCam.pan * 180) / Math.PI).toFixed(2);
-    const tiltDeg = +((fpvCam.tilt * 180) / Math.PI).toFixed(2);
+    // Rigid body camera: no pan/tilt gimbal, heading always equals the robot heading.
     return {
-      ...rig, panDeg, tiltDeg, panLimitDeg: 75, tiltMinDeg: -25, tiltMaxDeg: 55,
-      worldYawDeg: +((((((robot.state.yaw + fpvCam.pan) * 180) / Math.PI) + 180) % 360 + 360) % 360 - 180).toFixed(2),
-      worldPitchDeg: +(rig.pitchDeg + tiltDeg).toFixed(2),
+      ...rig, panDeg: 0, tiltDeg: 0, panLimitDeg: 0, tiltMinDeg: 0, tiltMaxDeg: 0,
+      worldYawDeg: +((((((robot.state.yaw) * 180) / Math.PI) + 180) % 360 + 360) % 360 - 180).toFixed(2),
+      worldPitchDeg: +rig.pitchDeg.toFixed(2),
     };
   };
-  // v6 · aim the onboard gimbal directly (degrees; pan ±75, tilt −25..+55 relative to the mount).
-  sim.setFpvCam = (panDeg, tiltDeg) => {
-    obsCam = null;
-    if (panDeg !== undefined && panDeg !== null && Number.isFinite(Number(panDeg))) {
-      fpvCam.pan = Math.max(-FPV_PAN_LIMIT, Math.min(FPV_PAN_LIMIT, (Number(panDeg) * Math.PI) / 180));
-    }
-    if (tiltDeg !== undefined && tiltDeg !== null && Number.isFinite(Number(tiltDeg))) {
-      fpvCam.tilt = Math.max(FPV_TILT_MIN, Math.min(FPV_TILT_MAX, (Number(tiltDeg) * Math.PI) / 180));
-    }
-    updateHUD(0, true);
-    return sim.fpvRig();
-  };
-  // Autonomous multi-direction observation: uses the same onboard camera rig but
-  // allows any yaw (front / left / right / rear) for the six-camera snapshot.
-  // Observation only — it never moves the base or the arm and is cleared by manual
-  // gimbal keys / setFpvCam.
-  sim.observeDir = (panDeg = 0, tiltDeg = 0) => {
-    obsCam = {
-      pan: (Number(panDeg) || 0) * Math.PI / 180,
-      tilt: (Number(tiltDeg) || 0) * Math.PI / 180,
-    };
-    return { panDeg: Number(panDeg) || 0, tiltDeg: Number(tiltDeg) || 0, active: true };
-  };
-  sim.clearObserve = () => { obsCam = null; return { active: false }; };
-  // v6.1 · arm camera inset (FPV picture-in-picture).  `setPip('off')` / `setPip(false)`
-  // hides the inset in the FPV feed; `setPip('arm')` turns it back on.
-  sim.setPip = (mode) => {
-    ARM_PIP.mode = (mode === false || mode === 0 || mode === 'off' || mode === '0') ? 'off' : 'arm';
-    layoutArmPip(true);
-    updateHUD(0, true);
-    return ARM_PIP.mode;
-  };
+  // Single-camera contract: the old gimbal / observe / PIP APIs are kept as inert no-ops so
+  // external callers fail safe instead of moving or aiming anything that is not on the robot.
+  sim.setFpvCam = () => sim.fpvRig();
+  sim.observeDir = () => ({ panDeg: 0, tiltDeg: 0, active: false });
+  sim.clearObserve = () => ({ active: false });
+  sim.setPip = () => 'off';
   sim.setRenderEnabled = (v) => { renderEnabled = !!v; return renderEnabled; };
   sim.renderEnabled = () => renderEnabled;
   sim.pipInfo = () => sim.armCamInfo();
   sim.armCamInfo = () => {
-    computeArmCamTargets(armPos, armLook);
     return {
-      mode: ARM_PIP.mode, visible: !!ARM_PIP.visible,
-      rect: ARM_PIP.rect ? ARM_PIP.rect.slice() : null,
+      mode: 'off', visible: false, rect: null,
       aspect: +(armCam.aspect || 4 / 3).toFixed(3), fov: armCam.fov,
-      pick: ARM_PIP.pick,
-      pos: { x: +armPos.x.toFixed(3), y: +armPos.y.toFixed(3), z: +armPos.z.toFixed(3) },
-      look: { x: +armLook.x.toFixed(3), y: +armLook.y.toFixed(3), z: +armLook.z.toFixed(3) },
+      pick: -1, pos: null, look: null,
     };
   };
   // v6 · 2-D onboard range scanner (lidar): n rays over [startDeg, startDeg + fovDeg] relative
