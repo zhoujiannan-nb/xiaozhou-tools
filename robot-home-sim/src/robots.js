@@ -44,6 +44,8 @@ export const GRIP_CLOSE = 0.51683;                // orange grasp gripper angle 
 export const GRIP_OPEN = 1.45;                    // release / open [rad]
 export const GRIP_HOME = 1.570796274366496;       // home (fully open) [rad]
 export const GRIP_RELEASE = 1.00;                 // auto release when opening past this [rad]
+export const GRIP_FORCE_LEVELS = [1, 2, 5, 10];   // fixed gripper clamp-force settings [N]
+export const GRIP_FORCE_DEFAULT = 2;              // default clamp force when using the plain K key
 export const ARM_TRACK_RATE = 2.0;                // joints track targets at <= 2 rad/s (URDF velocity)
 export const LIFT_TRACK_RATE = 0.35;              // lift servo follow speed for large target jumps
 
@@ -562,7 +564,7 @@ export function createMobileManipulator({
     const anchor = new THREE.Object3D(); anchor.name = side + '_gripAnchor';
     anchor.position.set(model.grip[0], model.grip[1], model.grip[2]);
     linkGroups[side + '_tool0'].add(anchor);
-    return { side, joints, targets, anchor, holding: null };
+    return { side, joints, targets, anchor, holding: null, gripForce: GRIP_FORCE_DEFAULT, gripAttempted: false, gripResult: null };
   }
   /* single-arm build: ONE SO-101, mounted on the left of the shoulder beam */
   const arms = { left: makeArm('left') };
@@ -574,6 +576,7 @@ export function createMobileManipulator({
     side: 'left', activeArm: 'left', selected: 0,
     level: 'apt', clock: 0, movingBlocked: false, locked: false,
     holding: null, inspect: false,
+    gripForceN: GRIP_FORCE_DEFAULT, gripResult: '', gripBroken: null,
   };
   const wheel = { left: 0, right: 0, caster: 0, swivel: 0 };
 
@@ -629,13 +632,37 @@ export function createMobileManipulator({
    * nothing teleports into the gripper: if the jaws are off, the grasp simply
    * does not happen. */
   // Capture prism in the gripper's own frame (x = tool height axis, y = lateral between the
-  // jaws, z = forward along the jaws).  These are contact-scale tolerances: the open SO-101
-  // jaws span about 10 cm and the finger pads extend several cm beyond the tool0 anchor, so
-  // an item centre within ~5 cm laterally / ~7 cm forward is genuinely between the closing
-  // jaws.  Nothing is teleported or snapped: attach() preserves the world transform and
-  // only fires while the gripper is actually closing.
-  const GRASP_PRISM = { x: 0.050, y: 0.052, z: 0.072 };
+  // jaws, z = forward along the jaws).  The force-clamped gripper is deliberately coarse:
+  // the open SO-101 jaws span about 10 cm and the finger pads extend several cm beyond the
+  // tool0 anchor, so a pickable whose centre is within 7 cm vertically / 8.5 cm laterally /
+  // 11 cm forward is treated as sitting between or against the closing pads.  Nothing is
+  // teleported or snapped: attach() preserves the world transform and only fires on an
+  // explicit clamp command or manual closing.  Force decides whether it holds or breaks.
+  const GRASP_PRISM = { x: 0.070, y: 0.085, z: 0.110 };
   const GRASP_CLOSE_ANGLE = 0.78;
+  // Physical force classes (fixed, hard-coded; the model picks one of the N levels by
+  // looking at the object).  Fragile glass/ceramic breaks above 3 N; heavy items need 5 N
+  // or 10 N; soft light things only need 1 N.  No force value changes the prism above.
+  function gripSpecFor(it) {
+    const label = [it.name, it.nameEn, it.kind, it.category].filter(Boolean).join(' ');
+    const fragile = /红酒杯|酒杯|玻璃|glass|wine|瓷|ceramic|porcelain|花瓶|vase|碗|bowl|盘|plate|瓶|bottle/i.test(label);
+    if (fragile) return { fragile: true, minN: 1, maxN: 3 };
+    if (/餐巾|布|napkin|cloth|枕头|抱枕|cushion|pillow|纸|paper|袋|bag/i.test(label) && (Number(it.mass) || 0) < 1.8) {
+      return { fragile: false, minN: 1, maxN: Infinity };
+    }
+    const mass = Number(it.mass) || 0.2;
+    return { fragile: false, minN: mass >= 4.0 ? 10 : (mass >= 1.8 ? 5 : 2), maxN: Infinity };
+  }
+  function setGripResult(a, res) {
+    a.gripResult = res;
+    state.gripForceN = res.force;
+    state.gripResult = res.ok ? `已用${res.force}N夹住 ${res.item}`
+      : (res.reason === 'break' ? `${res.force}N 把 ${res.item} 夹碎了`
+        : (res.reason === 'weak' ? `${res.force}N 夹不住 ${res.item}（至少需要 ${res.minN}N）`
+          : `${res.force}N 夹空：两指之间没有物品`));
+    if (res.reason === 'break') state.gripBroken = res.item;
+    onEvent('grip', res);
+  }
   function attachItem(side, it) {
     const a = arms[side];
     if (!a || a.holding || it.heldBy || it.disposed) return false;
@@ -657,6 +684,7 @@ export function createMobileManipulator({
     const a = arms[side];
     if (!a || a.holding) return false;
     if (a.joints.gripper > GRASP_CLOSE_ANGLE) return false;
+    const force = a.gripForce || GRIP_FORCE_DEFAULT;
     root.updateMatrixWorld(true);
     let best = null, bestScore = Infinity;
     for (const it of graspables) {
@@ -668,8 +696,43 @@ export function createMobileManipulator({
       const score = Math.hypot(l.x, l.y, l.z);
       if (score < bestScore) { bestScore = score; best = it; }
     }
-    if (!best) return false;
-    return attachItem(side, best);
+    if (!best) { setGripResult(a, { force, ok: false, reason: 'empty' }); return false; }
+    const spec = gripSpecFor(best);
+    if (force < spec.minN) { setGripResult(a, { force, ok: false, reason: 'weak', item: best.name, minN: spec.minN }); return false; }
+    if (spec.fragile && force > spec.maxN) {
+      best.broken = true; best.disposed = true; best.heldBy = null; best.fall = null;
+      if (best.group && best.group.parent) best.group.parent.remove(best.group);
+      if (best.blob && best.blob.parent) best.blob.parent.remove(best.blob);
+      setGripResult(a, { force, ok: false, reason: 'break', item: best.name });
+      return false;
+    }
+    const ok = attachItem(side, best);
+    if (ok) setGripResult(a, { force, ok: true, item: best.name, fragile: spec.fragile });
+    return ok;
+  }
+
+  // Fixed-force clamp command.  The model names one of GRIP_FORCE_LEVELS; the gripper
+  // closes and applies that force.  Whether it catches/holds/crushes is decided by the
+  // real contact prism and the object's hard-coded force class, never by task memory.
+  function clampGrip(forceN) {
+    const f = Number(forceN);
+    if (!GRIP_FORCE_LEVELS.includes(f)) return null;
+    const a = arms.left;
+    a.gripForce = f;
+    a.gripAttempted = false;
+    a.gripResult = null;
+    a.targets.gripper = ARM_LIMITS.gripper[0];
+    state.gripForceN = f;
+    state.gripResult = '';
+    onEvent('gripCmd', { force: f });
+    return f;
+  }
+  function setGripForce(forceN) {
+    const f = Number(forceN);
+    if (!GRIP_FORCE_LEVELS.includes(f)) return null;
+    arms.left.gripForce = f;
+    state.gripForceN = f;
+    return f;
   }
 
   function releaseHeld(side, opts = {}) {
@@ -728,7 +791,9 @@ export function createMobileManipulator({
     for (const side of ['left']) {
       const a = arms[side];
       for (const jn of ARM_JOINTS) a.targets[jn] = ARM_HOME[jn];
+      a.gripAttempted = false;
     }
+    state.gripResult = '';
     state.liftTarget = 0;
     state.speed = 0; state.yawRate = 0; state.brake = true;
     onEvent('home', {});
@@ -792,7 +857,9 @@ export function createMobileManipulator({
     for (const side of ['left']) {
       const a = arms[side];
       for (const jn of ARM_JOINTS) { a.joints[jn] = ARM_HOME[jn]; a.targets[jn] = ARM_HOME[jn]; }
+      a.gripForce = GRIP_FORCE_DEFAULT; a.gripAttempted = false; a.gripResult = null;
     }
+    state.gripForceN = GRIP_FORCE_DEFAULT; state.gripResult = ''; state.gripBroken = null;
     wheel.left = 0; wheel.right = 0; wheel.caster = 0; wheel.swivel = 0;
     state.inspect = false; mats.pp.opacity = 0.94; mats.pp.depthWrite = true; mats.pp.needsUpdate = true;
     root.position.set(state.x, 0, state.z); root.rotation.y = state.yaw;
@@ -826,7 +893,10 @@ export function createMobileManipulator({
     return arms[side].anchor.getWorldPosition(new THREE.Vector3());
   }
   function fpvPose() {
-    return { x: 0, y: 0.7075 + state.lift, z: 0.172, pitchDeg: -45, vfov: 58, lookDistance: 2.0, width: 640, height: 480 };
+    // Human-drivable mast camera: high enough to see floor, furniture and doorways ahead,
+    // wide (70° vertical ≈ 88° horizontal at 4:3), only gently pitched down.  It is fixed
+    // to the base (independent of the arm lift), so the horizon stays stable while driving.
+    return { x: 0, y: 1.42, z: 0.30, pitchDeg: -20, vfov: 70, lookDistance: 4.0, width: 640, height: 480 };
   }
 
   /* ---------------- per-frame update ---------------- */
@@ -919,9 +989,11 @@ export function createMobileManipulator({
       const a = arms[side];
       if (a.holding) {
         if (a.joints.gripper >= GRIP_RELEASE) releaseHeld(side);
-      } else if (a.joints.gripper <= 0.92) {
+      } else if (a.joints.gripper <= GRASP_CLOSE_ANGLE && !a.gripAttempted) {
+        a.gripAttempted = true;
         tryAttach(side);
       }
+      if (!a.holding && a.joints.gripper > 1.15) a.gripAttempted = false;
     }
 
     updateFalls(dt);
@@ -962,6 +1034,7 @@ export function createMobileManipulator({
       liftRate: LIFT_RATE, liftStep: LIFT_STEP,
       holding: state.holding ? state.holding.name : null,
       heldBy: { left: held.left ? held.left.name : null },
+      gripForceN: state.gripForceN, gripResult: state.gripResult, gripBroken: state.gripBroken,
       odometer: state.odometer, impact: state.impact, brake: state.brake, level: state.level,
       movingBlocked: state.movingBlocked, clock: state.clock, inspect: state.inspect, ppOpacity: mats.pp.opacity,
       linearRate: LINEAR, angularRate: ANGULAR, armRate: ARM_RATE,
@@ -977,6 +1050,7 @@ export function createMobileManipulator({
     update, telemetry, updateFalls,
     /* commands */
     setSide, selectJoint, setArmPose, nudgeLift, setLiftTarget, setLift, homePose, setInspect,
+    clampGrip, setGripForce,
     releaseHeld: (side) => releaseHeld(side || state.side),
     reset, setPose, setLevel, fpvPose, armTipLocal, armToolLocal, armWorldTip,
     /* physics-layer hooks */

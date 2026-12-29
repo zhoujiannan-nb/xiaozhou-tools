@@ -45,20 +45,34 @@ def main():
     # no force/prefer parameters left on the physical grasp helper
     check("sim-no-force-attach", "tryAttach(side, force" not in sim_src and "tryAttach(side, false" not in sim_src)
     # required observation + telemetry APIs exist
-    for needle in ["sim.observeDir", "sim.clearObserve", "tipWorld"]:
+    for needle in ["sim.clearObserve", "tipWorld"]:
         check("sim-present:" + needle, needle in sim_src)
-    check("sim-wrist-camera", "left_wrist_camera_optical_frame" in sim_src and "wrist: { fov: 58" in sim_src)
-    check("sim-close-top-camera", "top: { fov: 50, cutaway: true" in sim_src)
-    check("sim-gripper-zoomit-camera", "zoomit: { fov: 58, cutaway: true" in sim_src and "currentView === 'zoomit'" in sim_src and "robot.arms.left.anchor" in sim_src)
-    check("sim-zoomit-metric-grid", "ZoomMetricGrid" in sim_src and "zoomGrid.visible = true" in sim_src and "RingGeometry" in sim_src)
-    check("sim-grasp-prism-contact", "GRASP_PRISM = { x: 0.050, y: 0.052, z: 0.072 }" in (SIM / "src" / "robots.js").read_text(encoding="utf-8"))
-    check("sim-zoomit-steeper", "zoomPos.y + 0.70, zoomPos.z + 0.80" in sim_src)
-    check("sim-gripper-zoomtop-camera", "zoomtop: { fov: 48, cutaway: true" in sim_src and "currentView === 'zoomtop'" in sim_src
-          and "zoomPos.y + 0.95, zoomPos.z + 0.04" in sim_src)
-    check("sim-floor-metric-grid", "FloorMetricGrid" in sim_src and "floorGrid.visible = (currentView === 'top' || currentView === 'overview')" in sim_src)
+    # three-camera suite: front (driving), rear (reversing / cross-check), arm (work view)
+    main_js = (SIM / "src" / "main.js").read_text(encoding="utf-8")
+    robots_js = (SIM / "src" / "robots.js").read_text(encoding="utf-8")
+    html = (SIM / "index.dev.html").read_text(encoding="utf-8")
+    check("sim-driving-cams",
+          "fpv: { fov: 70, cutaway: false, orbit: false }" in main_js
+          and "rear: { fov: 70, cutaway: false, orbit: false }" in main_js
+          and "function computeRearTargets" in main_js
+          and "currentView === 'rear'" in main_js)
+    check("sim-fpv-high-wide-fixed",
+          "y: 1.42, z: 0.30, pitchDeg: -20, vfov: 70, lookDistance: 4.0" in robots_js)
+    check("sim-arm-fixed-work-cam",
+          "localToWorldPoint(0, 1.72, -0.25, outPos)" in main_js
+          and "localToWorldPoint(0, 0.80, 0.55, outLook)" in main_js
+          and "arm: { fov: 62, cutaway: false, orbit: false }" in main_js)
+    check("sim-topbar-three-views",
+          'data-view="fpv"' in html and 'data-view="rear"' in html and 'data-view="arm"' in html
+          and 'data-view="overview"' not in html and 'data-view="bins"' not in html)
+    # fixed force clamp levels and coarse contact prism
+    check("sim-force-levels", "GRIP_FORCE_LEVELS = [1, 2, 5, 10]" in robots_js and "GRIP_FORCE_DEFAULT = 2" in robots_js)
+    check("sim-grasp-prism-contact", "GRASP_PRISM = { x: 0.070, y: 0.085, z: 0.110 }" in robots_js)
+    check("sim-fixed-force-clamp", "function gripSpecFor(it)" in robots_js and "function clampGrip(forceN)" in robots_js
+          and "GRASP_CLOSE_ANGLE = 0.78" in robots_js and "function tryAttach(side)" in robots_js)
+    check("sim-force-keys", "FORCE_KEYS = { Digit7: 1, Digit8: 2, Digit9: 5, Digit0: 10 }" in main_js
+          and "robot.clampGrip(FORCE_KEYS[code])" in main_js)
     check("sim-guard-holds-at-contact", "a.targets[jn] = a.joints[jn]" in sim_src and "robot.state.liftTarget = robot.state.lift" in sim_src)
-    # six-way capture + physical grasp prism are still in place
-    check("sim-grasp-prism", "GRASP_PRISM" in sim_src and "GRASP_PRISM" in (SIM / "src" / "robots.js").read_text(encoding="utf-8"))
 
     # 3) harness must not contain scripted routes/actions or auto-fetch hooks
     harness = (HERE / "autonomy_agent.py").read_text(encoding="utf-8")
@@ -66,7 +80,26 @@ def main():
         check("harness-forbidden:" + needle, needle not in harness)
     # actions are taken only from the parsed model output
     check("harness-single-action", harness.count('elif parsed["actions"]:') == 1)
-    check("harness-ten-cams", all(k in harness for k in ['"front"', '"left"', '"right"', '"rear"', '"arm"', '"overview"', '"top"', '"zoomit"', '"zoomtop"', '"wrist"']))
+    check("harness-three-cams",
+          'CAM_ORDER = ["front", "rear", "arm"]' in harness
+          and '("front", "DRIVE_FRONT 驾驶前视", "fpv")' in harness
+          and '("rear", "DRIVE_REAR 驾驶后视", "rear")' in harness
+          and '("arm", "ARM 机械臂工作视", "arm")' in harness
+          and "for name, label, view in CAM_SPECS:" in harness)
+    check("harness-grip-actions",
+          "GRIP_FORCE_KEYS = {1: \"Digit7\", 2: \"Digit8\", 5: \"Digit9\", 10: \"Digit0\"}" in harness
+          and 'key == "GRIP"' in harness and 'key == "OPEN"' in harness
+          and 'action.get("force"' in harness and 'action.get("force", action["ms"])' in harness)
+    sys.path.insert(0, str(HERE))
+    import autonomy_agent as aa  # noqa: E402
+    sp = aa.SYSTEM_PROMPT
+    check("harness-prompt-three-text",
+          "三路" in sp and "GRIP" in sp and "OPEN" in sp and "文字空间记忆" in sp
+          and "十路" not in sp and "zoomit" not in sp and "zoomtop" not in sp
+          and "overview" not in sp and "全屋俯视" not in sp)
+    check("harness-prompt-no-floorplan",
+          "主卧 x≈" not in sp and "走廊 x≈" not in sp and "approx_bounds" not in sp
+          and "seed 里的户型" not in sp)
     check("harness-guard-telemetry", "arm_guard_blocks" in harness and "触发机械臂护栏" in harness)
 
     # 4) brief seed is valid JSON and marks priors as unverified
@@ -74,11 +107,15 @@ def main():
     check("seed-json", "seed" in seed and "model" in seed)
     check("seed-prior-caveat", "核实" in json.dumps(seed, ensure_ascii=False))
     seed_glass = seed["seed"]["floors"]["apt"]["likely_objects"]["红酒杯"]
-    check("seed-glass-coarse", "region_hint" in seed_glass and "approx" not in seed_glass)
+    check("seed-glass-note", "note" in seed_glass and "红酒杯" in seed_glass["note"] and "1N" in seed_glass["note"])
+    seed_txt = json.dumps(seed, ensure_ascii=False)
+    check("seed-no-map-priors",
+          "region_hint" not in seed_txt and "approx_bounds" not in seed_txt
+          and "landmarks" not in seed_txt and "approx" not in seed_txt
+          and "expected_furniture" not in seed_txt and "likely_rooms" not in seed_txt
+          and set(seed["seed"]["floors"]["apt"].keys()) == {"likely_objects"})
 
     # 5) parser: only explicit ACTION/WAIT/DONE/NOTE lines are honoured
-    sys.path.insert(0, str(HERE))
-    import autonomy_agent as aa  # noqa: E402
     out = ("NOTE room:客厅 = 有沙发\nSET summary = 测试\n"
            "NOTE task = 找杯子\nACTION D 800\n")
     p = aa.parse_output(out)
@@ -89,6 +126,12 @@ def main():
     done = aa.parse_output("DONE 已放到主卧\n")
     check("parse-done", done["dones"] and done["dones"][0].startswith("已放到主卧"))
     check("parse-no-extra-action", len(aa.parse_output("ACTION W 500\nACTION D 500\n")["actions"]) == 2)
+    p2 = aa.parse_output("ACTION GRIP 2\nACTION OPEN 500\n")
+    check("parse-grip-open", p2["actions"] == [("GRIP", 2), ("OPEN", 500)], repr(p2["actions"]))
+    fb_g = aa.action_feedback({"key": "GRIP", "force": 2, "ms": 120}, {},
+                              {"grip_result": "已用2N夹住 红酒杯 B", "holding": "红酒杯 B", "gripper_rad": 0.3})
+    fb_o = aa.action_feedback({"key": "OPEN", "ms": 500}, {"holding": "红酒杯 B"}, {"holding": None, "gripper_rad": 1.5})
+    check("feedback-grip-open", "2N" in fb_g and "已用2N夹住" in fb_g and "夹爪已张开" in fb_o and "holding=None" in fb_o)
 
     # 6) storage: model text lands in the brief; duplicates are dropped, nothing is rewritten
     brief = json.loads((HERE / "spatial_brief.seed.json").read_text(encoding="utf-8"))

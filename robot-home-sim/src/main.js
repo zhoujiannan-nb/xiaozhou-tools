@@ -199,12 +199,16 @@ async function init() {
       pos: V3(2.9, 37.0, 11.6), target: V3(0.05, 9.15, 0.80),
       minDistance: 14, maxDistance: 55, minPolar: 0.22, maxPolar: 1.42, enablePan: true,
     },
-    // first-person — rigid feed from the robot's own forward depth camera (default view)
-    fpv: { fov: 58, cutaway: false, orbit: false },
+    // driving camera — high mast, wide angle, gently pitched down: the forward view a
+    // human operator uses to drive the base (default view)
+    fpv: { fov: 70, cutaway: false, orbit: false },
+    // reversing camera — same high wide mast rig facing backwards, for human-driven
+    // reversing and for cross-checking what is behind/beside the robot
+    rear: { fov: 70, cutaway: false, orbit: false },
     // 04 · 单臂相机 — v6.1: third-person work-station camera on the left SO-101 gripper.
     // Not in VIEW_ORDER (the top bar keeps its 3 buttons); use ?view=arm / setView('arm')
     // or the always-on PiP inset in the FPV feed (the same camera, rendered into the canvas).
-    arm: { fov: 38, cutaway: false, orbit: false },
+    arm: { fov: 62, cutaway: false, orbit: false },
     // close-range overhead observation camera for autonomous inspection (not in VIEW_ORDER):
     // straight down over the robot, cutaway, north (-z) is up on screen. Observation only.
     top: { fov: 50, cutaway: true, orbit: false, pos: V3(0, 5.2, 0), target: V3(0, 0, 0) },
@@ -459,6 +463,22 @@ async function init() {
     );
   }
 
+  // High rear-facing mast camera: same height/FOV/pitch as the forward driving camera,
+  // yawed 180° relative to the robot.  Observation only; rigidly follows the base.
+  function computeRearTargets(outPos, outLook) {
+    const st = robot.state;
+    localToWorldPoint(0, 1.42, -0.26, outPos);
+    const p = (-20 * Math.PI) / 180;
+    const cp = Math.cos(p), sp = Math.sin(p);
+    const h = st.yaw + Math.PI;
+    const fx = Math.sin(h), fz = Math.cos(h);
+    outLook.set(
+      outPos.x + fx * cp * 4.0,
+      outPos.y + sp * 4.0,
+      outPos.z + fz * cp * 4.0,
+    );
+  }
+
   function computeChaseTargets(outPos, outLook) {
     const st = robot.state;
     const fx = Math.sin(st.yaw), fz = Math.cos(st.yaw);
@@ -631,7 +651,7 @@ async function init() {
   const armLook = new THREE.Vector3();
   const armTmpTip = new THREE.Vector3();
   const armTmpTool = new THREE.Vector3();
-  const armCam = new THREE.PerspectiveCamera(38, 4 / 3, 0.03, 40);
+  const armCam = new THREE.PerspectiveCamera(62, 4 / 3, 0.03, 40);
   const ARM_PIP = { mode: 'arm', rect: null, visible: false, lastLayout: 0, pick: -1 };
   // robot-local [left, height above floor, forward, quality] vantage points around the gripper:
   // the first ones stand on the left side (where the single SO-101 is mounted) and look back
@@ -648,40 +668,12 @@ async function init() {
     [0.00, 1.45, -0.95, 0.60],
   ];
   function computeArmCamTargets(outPos, outLook) {
-    const st = robot.state;
-    const liftY = 0.46 * st.lift;
-    // look at the grab point, biased a little towards the wrist flange so the open jaws and
-    // whatever sits right under the fingertips (the bag, the orange) are both in frame.
-    armTmpTip.copy(robot.armWorldTip('left'));
-    const tl = robot.linkGroups && robot.linkGroups.left_tool0;
-    if (tl) tl.getWorldPosition(armTmpTool);
-    if (armTmpTool.lengthSq() < 1e-6) armTmpTool.copy(armTmpTip);
-    outLook.copy(armTmpTip).lerp(armTmpTool, 0.28);
-    const usable = (c, out, strict) => {
-      localToWorldPoint(c[0], c[1] + liftY, c[2], out);
-      if (camVisible(out.x, out.z, st.x, st.z, 0.045) === false) return false;
-      if (!strict) return true;
-      return camClear(out.x, out.z, 0.06) && !inTableClutter(out.x, out.z);
-    };
-    for (let pass = 0; pass < 2; pass++) {
-      let best = -1, bestScore = -Infinity;
-      for (let i = 0; i < ARM_CAM_POOL.length; i++) {
-        const c = ARM_CAM_POOL[i];
-        if (!usable(c, outPos, pass === 0)) continue;
-        const score = c[3] + (i === ARM_PIP.pick ? 0.10 : 0);
-        if (score > bestScore) { bestScore = score; best = i; }
-      }
-      if (best >= 0) {
-        ARM_PIP.pick = best;
-        const c = ARM_CAM_POOL[best];
-        localToWorldPoint(c[0], c[1] + liftY, c[2], outPos);
-        return;
-      }
-    }
-    ARM_PIP.pick = -1;
-    // boxed in: keep the grip point as the look-at and fall back to the wider work camera
-    localToWorldPoint(ARM_CAM_POOL[0][0], ARM_CAM_POOL[0][1] + liftY, ARM_CAM_POOL[0][2], outPos);
-    if (!camClear(outPos.x, outPos.z, 0.04)) computeWorkTargets(outPos, outLook);
+    // Stable operator work camera: a crane-like third-person view mounted above the robot's
+    // own shoulder line, looking slightly down at the arm workspace in front of the base.
+    // It never jumps between viewpoints and never sits in the dining-table clutter; the arm,
+    // gripper and whatever is on the table/floor in front stay in one consistent frame.
+    localToWorldPoint(0, 1.72, -0.25, outPos);
+    localToWorldPoint(0, 0.80, 0.55, outLook);
   }
   // Largest free rectangle on screen for the inset: obstacle rects come from the live DOM
   // (top bar, views, env chip, dock, telemetry, FPV badges, bottom rail, visible toast),
@@ -804,6 +796,11 @@ async function init() {
       camera.position.copy(tmpPos); currentLook.copy(tmpLook); camera.lookAt(tmpLook);
       return;
     }
+    if (currentView === 'rear') {
+      computeRearTargets(tmpPos, tmpLook);
+      camera.position.copy(tmpPos); currentLook.copy(tmpLook); camera.lookAt(tmpLook);
+      return;
+    }
     if (currentView !== 'arm') return;
     computeArmCamTargets(tmpPos, tmpLook);
     work.pos.copy(tmpPos); work.look.copy(tmpLook); work.ready = true;
@@ -853,6 +850,14 @@ async function init() {
       computeFpvTargets(tmpPos, tmpLook);
       camera.position.copy(tmpPos); currentLook.copy(tmpLook); camera.lookAt(tmpLook);
       layoutArmPip(true);
+      return;
+    }
+    if (name === 'rear') {
+      // rigid high rear-facing reversing camera (same mast rig as the driving camera)
+      tween = null;
+      controls.enabled = false;
+      computeRearTargets(tmpPos, tmpLook);
+      camera.position.copy(tmpPos); currentLook.copy(tmpLook); camera.lookAt(tmpLook);
       return;
     }
     if (name === 'arm') {
@@ -1220,7 +1225,9 @@ async function init() {
   const ARM_KEYS = new Set(['KeyJ', 'KeyK']);
   const CAM_KEYS = new Set(['KeyZ', 'KeyX', 'KeyT', 'KeyG']); // v6 · FPV gimbal pan / tilt
   const HOLD_KEYS = new Set([...SPEED_KEYS, ...TURN_KEYS, 'Space', ...LIFT_KEYS, ...ARM_KEYS, ...CAM_KEYS]);
-  const ALL_KEYS = new Set([...HOLD_KEYS, 'Tab', 'KeyH', 'KeyV', 'KeyC', 'Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6']);
+  // fixed force clamp keys: 7→1N, 8→2N, 9→5N, 0→10N
+  const FORCE_KEYS = { Digit7: 1, Digit8: 2, Digit9: 5, Digit0: 10 };
+  const ALL_KEYS = new Set([...HOLD_KEYS, 'Tab', 'KeyH', 'KeyV', 'KeyC', 'Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']);
   let halted = false;
   // Rendering can be paused by an external observer while still stepping physics at full
   // rate (rAF). This keeps real-time key-hold timing on busy machines; the harness flips it
@@ -1248,7 +1255,7 @@ async function init() {
     robot.state.liftTarget = robot.state.lift;
     robot.state.speed = 0; robot.state.yawRate = 0; robot.state.brake = true;
     if (demo && demo.active) stopDemo('estop');
-    setView('overview', { instant: true, force: true });
+    setView('fpv', { instant: true, force: true });
     showToast('已停机 · 全部运动停止 · 回到 <em>总览</em>', 1800);
     updateHUD(0, true);
   }
@@ -1270,6 +1277,12 @@ async function init() {
     if (demo && demo.active) stopDemo('manual');
 
     if (/^Digit[1-6]$/.test(code)) { selectJoint(Number(code.slice(5)) - 1); return; }
+    if (FORCE_KEYS[code] !== undefined) {
+      robot.clampGrip(FORCE_KEYS[code]);
+      showToast(`夹爪闭合 · <em>${FORCE_KEYS[code]} N</em>`, 1300);
+      updateHUD(0, true);
+      return;
+    }
     if (code === 'KeyH') { homeAll(); return; }
     if (code === 'KeyV') { toggleFollow(); return; }
     if (code === 'KeyC') { toggleTransparent(); return; }
@@ -1483,6 +1496,14 @@ async function init() {
       // the onboard camera is rigidly mounted: it sits exactly on the robot's camera every
       // frame, so the view turns and moves in lock-step with the deck (no chase lag).
       computeFpvTargets(tmpPos, tmpLook);
+      camera.position.copy(tmpPos);
+      currentLook.copy(tmpLook);
+      camera.lookAt(tmpLook);
+      return;
+    }
+    if (currentView === 'rear') {
+      // high rear-facing reversing camera, rigidly mounted to the base
+      computeRearTargets(tmpPos, tmpLook);
       camera.position.copy(tmpPos);
       currentLook.copy(tmpLook);
       camera.lookAt(tmpLook);
@@ -1996,10 +2017,10 @@ async function init() {
     GRIP_CLOSE, GRIP_OPEN, GRIP_HOME, GRIP_RELEASE,
     start: { ...LENEO_START }, streetStart: { ...STREET_START }, FLOOR, FOOD_BIN: { ...FOOD_BIN },
     ROBOT: { ...ROBOT }, views: [...VIEW_ORDER],
-    fpv: { x: 0, yBase: 0.7075, z: 0.172, pitchDeg: -45, vfov: 58, width: 640, height: 480, lookDistance: 2.0,
+    fpv: { x: 0, yBase: 1.42, z: 0.30, pitchDeg: -20, vfov: 70, width: 640, height: 480, lookDistance: 4.0,
       panLimitDeg: 75, tiltMinDeg: -25, tiltMaxDeg: 55, camRate: FPV_CAM_RATE },
     scan: { rays: 72, fovDeg: 360, maxRange: 6.0 },
-    armCam: { fov: 38, aspect: 4 / 3, insets: ['fpv'], defaultInset: 'arm', pool: ARM_CAM_POOL.map((c) => c.slice()) },
+    armCam: { fov: 62, aspect: 4 / 3, insets: ['fpv'], defaultInset: 'arm', pool: ARM_CAM_POOL.map((c) => c.slice()) },
     demo: { task1: 'automatic (left arm): orange -> dining table', task2: 'manual: food-waste bag -> lift -> 1F food bin' },
   };
   sim.model = leneo.model;
@@ -2202,6 +2223,7 @@ async function init() {
       arm: at, armL: aL,
       joints: { ...rt.joints }, jointsDeg: [...rt.jointsDeg], targets: { ...rt.targets },
       tipLocal: { ...rt.tipLocal }, toolLocal: { ...rt.toolLocal }, gripper: rt.gripper,
+      gripForceN: rt.gripForceN, gripResult: rt.gripResult, gripBroken: rt.gripBroken,
       tipWorld: { x: +tipW.x.toFixed(3), y: +tipW.y.toFixed(3), z: +tipW.z.toFixed(3) },
       holding: holding.map((h) => h.name),
       heldBy: { left: aL.holding },
@@ -2254,6 +2276,12 @@ async function init() {
       halted = false;
       if (demo && demo.active) stopDemo('manual');
       if (/^Digit[1-6]$/.test(code)) { selectJoint(Number(code.slice(5)) - 1); return [...keys]; }
+      if (FORCE_KEYS[code] !== undefined) {
+        robot.clampGrip(FORCE_KEYS[code]);
+        showToast(`夹爪闭合 · <em>${FORCE_KEYS[code]} N</em>`, 1300);
+        updateHUD(0, true);
+        return [...keys];
+      }
       if (code === 'KeyH') { homeAll(); return [...keys]; }
       if (code === 'KeyV') { toggleFollow(); return [...keys]; }
       if (code === 'KeyC') { toggleTransparent(); return [...keys]; }
