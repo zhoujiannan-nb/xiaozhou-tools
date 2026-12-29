@@ -211,7 +211,7 @@ async function init() {
     // close-up observation camera riding with the gripper (observation only):
     // 0.55 m above and 0.85 m south of the tool centre looking north-down,
     // cutaway, north (-z) up, gripper at screen centre.
-    zoomit: { fov: 46, cutaway: true, orbit: false, pos: V3(0, 1.55, 0), target: V3(0, 0, 0) },
+    zoomit: { fov: 58, cutaway: true, orbit: false, pos: V3(0, 1.55, 0), target: V3(0, 0, 0) },
     // real left wrist camera from the URDF (left_wrist_camera_optical_frame):
     // rides rigidly with the gripper; optical +z is the view axis, optical +x is image up.
     wrist: { fov: 58, cutaway: true, orbit: false },
@@ -1305,8 +1305,60 @@ async function init() {
   const wristDir = new THREE.Vector3();
   const wristUp = new THREE.Vector3();
   const zoomPos = new THREE.Vector3();
+  // Generic metric ruler for the zoomit view (observation only, no target detection):
+  // a 10 cm grid with 5 cm minor lines on the horizontal plane through the gripper
+  // centre.  It rides with the gripper and is visible only in the zoomit camera, so the
+  // model can read how far a real object is east/west/north/south of the jaws.  The
+  // cyan cross marks the tool centre; it is drawn without depth test so the arm/gripper
+  // never hides it.
+  const zoomGrid = (() => {
+    const g = new THREE.Group();
+    g.name = 'ZoomMetricGrid';
+    const R = 0.5, STEP = 0.1, MINOR = 0.05;
+    const segs = [], minorSegs = [];
+    for (let i = -5; i <= 5; i++) {
+      const v = i * STEP;
+      segs.push(-R, 0, v, R, 0, v);
+      segs.push(v, 0, -R, v, 0, R);
+    }
+    for (let i = -9; i <= 9; i += 2) {
+      const v = i * MINOR;
+      minorSegs.push(-R, 0, v, R, 0, v);
+      minorSegs.push(v, 0, -R, v, 0, R);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+    const mat = new THREE.LineBasicMaterial({ color: 0x2b2f36, transparent: true, opacity: 0.72, depthWrite: false });
+    g.add(new THREE.LineSegments(geo, mat));
+    const mgeo = new THREE.BufferGeometry();
+    mgeo.setAttribute('position', new THREE.Float32BufferAttribute(minorSegs, 3));
+    const mmat = new THREE.LineBasicMaterial({ color: 0x5b626b, transparent: true, opacity: 0.40, depthWrite: false });
+    g.add(new THREE.LineSegments(mgeo, mmat));
+    // flat cyan cross (thin quads) + small ring, always on top of meshes
+    const cy = 0.004, ao = 0.10, hw = 0.0032;
+    const cq = [
+      -ao, cy, -hw, ao, cy, -hw, ao, cy, hw, -ao, cy, -hw, ao, cy, hw, -ao, cy, hw,
+      -hw, cy, -ao, hw, cy, -ao, hw, cy, ao, -hw, cy, -ao, hw, cy, ao, -hw, cy, ao,
+    ];
+    const cgeo = new THREE.BufferGeometry();
+    cgeo.setAttribute('position', new THREE.Float32BufferAttribute(cq, 3));
+    const cmat = new THREE.MeshBasicMaterial({ color: 0x00b4e6, transparent: true, opacity: 0.98, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+    const cross = new THREE.Mesh(cgeo, cmat);
+    cross.renderOrder = 40;
+    g.add(cross);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.019, 24), cmat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = cy + 0.0005;
+    ring.renderOrder = 40;
+    g.add(ring);
+    g.visible = false;
+    g.renderOrder = 20;
+    return g;
+  })();
+  scene.add(zoomGrid);
 
   function updateCamera(dt) {
+    zoomGrid.visible = false;
     if (tween) {
       tween.t += dt;
       const u = Math.min(1, tween.t / tween.dur);
@@ -1350,8 +1402,10 @@ async function init() {
       const anchor = robot.arms && robot.arms.left && robot.arms.left.anchor;
       if (anchor) {
         anchor.getWorldPosition(zoomPos);
+        zoomGrid.position.copy(zoomPos);
+        zoomGrid.visible = true;
         camera.up.set(0, 0, -1);
-        camera.position.set(zoomPos.x, zoomPos.y + 0.55, zoomPos.z + 0.85);
+        camera.position.set(zoomPos.x, zoomPos.y + 0.70, zoomPos.z + 0.80);
         currentLook.set(zoomPos.x, zoomPos.y, zoomPos.z);
         camera.lookAt(currentLook);
       }

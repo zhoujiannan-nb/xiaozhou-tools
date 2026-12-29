@@ -1,4 +1,4 @@
-﻿import * as THREE from 'three';
+import * as THREE from 'three';
 
 /* ====================================================================== *
  *  LENEO L–01 — SINGLE-ARM SO-101 mobile manipulator for HABITAT / 04
@@ -628,7 +628,13 @@ export function createMobileManipulator({
    * re-parented WITHOUT moving it (`attach` preserves the world transform), so
    * nothing teleports into the gripper: if the jaws are off, the grasp simply
    * does not happen. */
-  const GRASP_PRISM = { x: 0.045, y: 0.045, z: 0.060 };
+  // Capture prism in the gripper's own frame (x = tool height axis, y = lateral between the
+  // jaws, z = forward along the jaws).  These are contact-scale tolerances: the open SO-101
+  // jaws span about 10 cm and the finger pads extend several cm beyond the tool0 anchor, so
+  // an item centre within ~5 cm laterally / ~7 cm forward is genuinely between the closing
+  // jaws.  Nothing is teleported or snapped: attach() preserves the world transform and
+  // only fires while the gripper is actually closing.
+  const GRASP_PRISM = { x: 0.050, y: 0.052, z: 0.072 };
   const GRASP_CLOSE_ANGLE = 0.78;
   function attachItem(side, it) {
     const a = arms[side];

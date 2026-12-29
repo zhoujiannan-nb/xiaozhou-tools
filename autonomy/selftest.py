@@ -49,7 +49,10 @@ def main():
         check("sim-present:" + needle, needle in sim_src)
     check("sim-wrist-camera", "left_wrist_camera_optical_frame" in sim_src and "wrist: { fov: 58" in sim_src)
     check("sim-close-top-camera", "top: { fov: 50, cutaway: true" in sim_src)
-    check("sim-gripper-zoomit-camera", "zoomit: { fov: 46, cutaway: true" in sim_src and "currentView === 'zoomit'" in sim_src and "robot.arms.left.anchor" in sim_src)
+    check("sim-gripper-zoomit-camera", "zoomit: { fov: 58, cutaway: true" in sim_src and "currentView === 'zoomit'" in sim_src and "robot.arms.left.anchor" in sim_src)
+    check("sim-zoomit-metric-grid", "ZoomMetricGrid" in sim_src and "zoomGrid.visible = true" in sim_src and "RingGeometry" in sim_src)
+    check("sim-grasp-prism-contact", "GRASP_PRISM = { x: 0.050, y: 0.052, z: 0.072 }" in (SIM / "src" / "robots.js").read_text(encoding="utf-8"))
+    check("sim-zoomit-steeper", "zoomPos.y + 0.70, zoomPos.z + 0.80" in sim_src)
     check("sim-guard-holds-at-contact", "a.targets[jn] = a.joints[jn]" in sim_src and "robot.state.liftTarget = robot.state.lift" in sim_src)
     # six-way capture + physical grasp prism are still in place
     check("sim-grasp-prism", "GRASP_PRISM" in sim_src and "GRASP_PRISM" in (SIM / "src" / "robots.js").read_text(encoding="utf-8"))
