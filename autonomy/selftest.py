@@ -53,6 +53,9 @@ def main():
     check("sim-zoomit-metric-grid", "ZoomMetricGrid" in sim_src and "zoomGrid.visible = true" in sim_src and "RingGeometry" in sim_src)
     check("sim-grasp-prism-contact", "GRASP_PRISM = { x: 0.050, y: 0.052, z: 0.072 }" in (SIM / "src" / "robots.js").read_text(encoding="utf-8"))
     check("sim-zoomit-steeper", "zoomPos.y + 0.70, zoomPos.z + 0.80" in sim_src)
+    check("sim-gripper-zoomtop-camera", "zoomtop: { fov: 48, cutaway: true" in sim_src and "currentView === 'zoomtop'" in sim_src
+          and "zoomPos.y + 0.95, zoomPos.z + 0.04" in sim_src)
+    check("sim-floor-metric-grid", "FloorMetricGrid" in sim_src and "floorGrid.visible = (currentView === 'top' || currentView === 'overview')" in sim_src)
     check("sim-guard-holds-at-contact", "a.targets[jn] = a.joints[jn]" in sim_src and "robot.state.liftTarget = robot.state.lift" in sim_src)
     # six-way capture + physical grasp prism are still in place
     check("sim-grasp-prism", "GRASP_PRISM" in sim_src and "GRASP_PRISM" in (SIM / "src" / "robots.js").read_text(encoding="utf-8"))
@@ -63,7 +66,7 @@ def main():
         check("harness-forbidden:" + needle, needle not in harness)
     # actions are taken only from the parsed model output
     check("harness-single-action", harness.count('elif parsed["actions"]:') == 1)
-    check("harness-nine-cams", all(k in harness for k in ['"front"', '"left"', '"right"', '"rear"', '"arm"', '"overview"', '"top"', '"zoomit"', '"wrist"']))
+    check("harness-ten-cams", all(k in harness for k in ['"front"', '"left"', '"right"', '"rear"', '"arm"', '"overview"', '"top"', '"zoomit"', '"zoomtop"', '"wrist"']))
     check("harness-guard-telemetry", "arm_guard_blocks" in harness and "触发机械臂护栏" in harness)
 
     # 4) brief seed is valid JSON and marks priors as unverified

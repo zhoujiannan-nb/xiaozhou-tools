@@ -212,6 +212,10 @@ async function init() {
     // 0.55 m above and 0.85 m south of the tool centre looking north-down,
     // cutaway, north (-z) up, gripper at screen centre.
     zoomit: { fov: 58, cutaway: true, orbit: false, pos: V3(0, 1.55, 0), target: V3(0, 0, 0) },
+    // near-nadir close-up observation camera riding with the gripper (observation only):
+    // almost straight down over the tool centre so the metric grid is square on screen
+    // (no foreshortening of the north-south axis), north (-z) up, gripper centred.
+    zoomtop: { fov: 48, cutaway: true, orbit: false, pos: V3(0, 1.60, 0), target: V3(0, 0, 0) },
     // real left wrist camera from the URDF (left_wrist_camera_optical_frame):
     // rides rigidly with the gripper; optical +z is the view axis, optical +x is image up.
     wrist: { fov: 58, cutaway: true, orbit: false },
@@ -875,6 +879,13 @@ async function init() {
       updateCamera(0);
       return;
     }
+    if (name === 'zoomtop') {
+      tween = null;
+      controls.enabled = false;
+      camera.up.set(0, 0, -1);
+      updateCamera(0);
+      return;
+    }
     if (name === 'wrist') {
       tween = null;
       controls.enabled = false;
@@ -1357,8 +1368,33 @@ async function init() {
   })();
   scene.add(zoomGrid);
 
+  // Generic 1 m floor grid for the two far overhead views (observation only, no labels,
+  // no targets): lines sit at integer world x / z on the floor plane, so a model can map
+  // what it sees in overview/top to the same (x, z) metres as the telemetry.
+  const floorGrid = (() => {
+    const g = new THREE.Group();
+    g.name = 'FloorMetricGrid';
+    const segs = [];
+    const X0 = -9, X1 = 9, Z0 = -6, Z1 = 7;
+    for (let x = X0; x <= X1; x++) segs.push(x, 0, Z0, x, 0, Z1);
+    for (let z = Z0; z <= Z1; z++) segs.push(X0, 0, z, X1, 0, z);
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+    const mat = new THREE.LineBasicMaterial({ color: 0x30506a, transparent: true, opacity: 0.55, depthWrite: false });
+    g.add(new THREE.LineSegments(geo, mat));
+    g.visible = false;
+    g.renderOrder = 5;
+    return g;
+  })();
+  scene.add(floorGrid);
+
   function updateCamera(dt) {
     zoomGrid.visible = false;
+    floorGrid.visible = (currentView === 'top' || currentView === 'overview');
+    if (floorGrid.visible) {
+      const lv0 = robot.state.level === 'street' ? STREET_Y : FLOOR;
+      floorGrid.position.set(0, lv0 + 0.006, 0);
+    }
     if (tween) {
       tween.t += dt;
       const u = Math.min(1, tween.t / tween.dur);
@@ -1406,6 +1442,23 @@ async function init() {
         zoomGrid.visible = true;
         camera.up.set(0, 0, -1);
         camera.position.set(zoomPos.x, zoomPos.y + 0.70, zoomPos.z + 0.80);
+        currentLook.set(zoomPos.x, zoomPos.y, zoomPos.z);
+        camera.lookAt(currentLook);
+      }
+      return;
+    }
+    if (currentView === 'zoomtop') {
+      // near-nadir close-up riding with the gripper tool centre: 0.95 m above and a hair
+      // south, looking straight down; north (-z) up, east (+x) right, gripper centred.
+      // The same 10 cm / 5 cm metric grid and cyan tool-centre cross are shown; because
+      // the view is almost vertical, one 5 cm cell reads as 5 cm in every direction.
+      const anchor = robot.arms && robot.arms.left && robot.arms.left.anchor;
+      if (anchor) {
+        anchor.getWorldPosition(zoomPos);
+        zoomGrid.position.copy(zoomPos);
+        zoomGrid.visible = true;
+        camera.up.set(0, 0, -1);
+        camera.position.set(zoomPos.x, zoomPos.y + 0.95, zoomPos.z + 0.04);
         currentLook.set(zoomPos.x, zoomPos.y, zoomPos.z);
         camera.lookAt(currentLook);
       }

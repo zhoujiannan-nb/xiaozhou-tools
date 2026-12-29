@@ -53,7 +53,7 @@ DIR_CAMS = [
     ("right", "右视（机器人右侧）", -90, 38),
     ("rear", "后视（机器人后方）", 180, 38),
 ]
-CAM_ORDER = ["front", "left", "right", "rear", "arm", "overview", "top", "zoomit", "wrist"]
+CAM_ORDER = ["front", "left", "right", "rear", "arm", "overview", "top", "zoomit", "zoomtop", "wrist"]
 
 CLEAN_CSS = (
     "body > *:not(#app):not(script):not(style):not(link){display:none !important;}"
@@ -84,13 +84,14 @@ SYSTEM_PROMPT = """你是 LENEO L-01 单臂移动操作机器人的唯一决策�
 坐标换算（只用遥测与已知坐标，自己算）：从当前位置 (x,z) 到目标 (tx,tz)，dx=tx-x（+东），dz=tz-z（+南）；目标罗盘方向 B=(atan2(dx, -dz) 的度数+360)%360（北0/东90/南180/西270）。距离≈sqrt(dx²+dz²)；前进毫秒≈距离/0.45×1000，但起步/碰撞会少走，必须以每步遥测为准，别一次冲太远。
 楼层：apt=4F 公寓，street=1F 街面。tip_world 是夹爪中心的世界坐标；tip_height_above_floor_m 是夹爪中心离地高度（米）；tip_local 是相对底盘的偏移（x=左，y=上，z=前）。joints_deg 给出六个关节当前角度。简报里物品的 y 是物品**中心**离地高度（不是桌面高度）：4F 世界的 y = 9.0 + 离地高度；例如红酒杯中心约离地 0.84m（世界 y≈9.84m），而桌面约 0.76m。夹爪中心要套住杯身，tip_height_above_floor_m 应到杯身中心附近（约 0.84m），停在 0.76m 只是和桌面齐平、通常还夹不到。
 
-【九路摄像头】每步同一时刻的图，按顺序附在文字后，每张图前的标签会写出该相机当时朝哪个罗盘方向：
+【十路摄像头】每步同一时刻的图，按顺序附在文字后，每张图前的标签会写出该相机当时朝哪个罗盘方向：
 - front 前视 = 当前 heading 方向；left 左视 = heading-90°；right 右视 = heading+90°；rear 后视 = heading+180°。若目标主要出现在 RIGHT 画面，说明目标在你右侧，应该用 D 右转；若在 LEFT 画面，应该用 A 左转；不要弄反。
 - arm 是第三人称机械臂工作相机（在机器人侧后方看夹爪与工作区），不是机器人前进方向；不要用 arm 画面判断前进左右。它最适合看夹爪是否对准/套住目标。
 - wrist 是装在夹爪上的真实腕部相机，沿夹爪朝前的方向看；画面里会看到夹爪和它正前方的东西。它最适合在最后靠近物品时判断夹爪是否对准、物品是否到了夹爪前方/两指之间。wrist 画面随手臂姿态一起转动，不是机器人前进方向，不要用 wrist 判断底盘该往哪边开。
-- overview 是全屋俯视总览，适合确认自己在哪个房间、房间大致方位。
-- top 是近距俯视（机器人居中，画面上=北(-z)、下=南(+z)、右=东(+x)、左=西(-x)），能看清机器人周围几米内的桌子/椅子/家具轮廓和空隙，最适合判断哪边被挡、哪边能绕行。它是摄像头画面，不是地图，没有路线标记；方向请自己结合坐标与 heading 判断。记住 top 图是固定北朝上，而 W/S/A/D 是机器人本体的前后左右，两者不要混用。
-- zoomit 是随夹爪移动的近距斜俯视相机（装在夹爪中心上方约 0.70m、往南约 0.80m 处，向北下方看；画面中央对着夹爪中心）。画面方向固定：上=北(-z)、下=南(+z)、右=东(+x)、左=西(-x)，近大远小；它不是机器人前方。它比 top 更近，能看清夹爪两指、桌上的红色高脚杯/餐盘/烛台/碗，是最后把夹爪对准杯子的主要画面。注意它是斜视：画面上下（南北）方向比左右（东西）压缩，所以上下方向一格看起来比左右窄，但仍是 10cm；精确高度以 tip_height_above_floor_m 与 arm 相机为准。画面还叠加了一层通用米制网格（只是尺子，不是目标检测/标记）：网格平面在夹爪中心高度、随夹爪移动，青色十字（带小圆圈）=夹爪中心、画在最上层不会被夹爪挡住；深色线每格 10cm，浅灰细线每 5cm 一条；横向左右对应世界东西(x)，纵向上下对应世界南北(z)。当 tip_height≈0.84m（杯身高度）时，可直接读最近红酒杯杯身中心在十字以东/西、以南/北各偏多少：偏南/偏下用 shoulder_pan 向南（朝东时 J 增大 pan），偏北/偏上用 K。注意斜视下南北偏移在画面上显得较短，请以网格线为准来数（例如杯心在十字下方一条 5cm 细线附近=南约 5cm；压在下一条深线附近=南约 10cm）。当手臂在桌面以下时，zoomit 会被桌面挡住、看不到夹爪，这是正常的；请先用 arm/top 把手臂抬到桌面上方，再用 zoomit 网格对位。
+- overview 是全屋俯视总览，适合确认自己在哪个房间、房间大致方位。地面上叠了一层通用 1m 网格（只是尺子，不是路线/标记）：线条位于整数世界坐标 x、z 米处，配合遥测里自己的 (x,z) 可粗略估出房间/门洞/家具的坐标；被家具或墙挡住的地方线会看不见。
+- top 是近距俯视（机器人居中，画面上=北(-z)、下=南(+z)、右=东(+x)、左=西(-x)），能看清机器人周围几米内的桌子/椅子/家具轮廓和空隙（±约2.4m 高、±约3.2m 宽），最适合判断哪边被挡、哪边能绕行。地面同样叠了 1m 网格（整数 x、z 米线，只是尺子）：可数出自己离哪面墙/哪件家具几米，以及哪一侧是连续空地。它是摄像头画面，不是地图，没有路线标记；方向请自己结合坐标与 heading 判断。记住 top 图是固定北朝上，而 W/S/A/D 是机器人本体的前后左右，两者不要混用。
+- zoomit 是随夹爪移动的近距斜俯视相机（装在夹爪中心上方约 0.70m、往南约 0.80m 处，向北下方看；画面中央对着夹爪中心）。画面方向固定：上=北(-z)、下=南(+z)、右=东(+x)、左=西(-x)，近大远小；它不是机器人前方。它比 top 更近，能看清夹爪两指、桌上的红色高脚杯/餐盘/烛台/碗的三维轮廓（红杯的杯身、细脚、底座在斜视里更立体），适合看两指与杯身的立体关系与高度。注意它是斜视：画面上下（南北）方向比左右（东西）压缩，所以上下方向一格看起来比左右窄，但仍是 10cm；精确高度以 tip_height_above_floor_m 与 arm 相机为准。画面还叠加了一层通用米制网格（只是尺子，不是目标检测/标记）：网格平面在夹爪中心高度、随夹爪移动，青色十字（带小圆圈）=夹爪中心、画在最上层不会被夹爪挡住；深色线每格 10cm，浅灰细线每 5cm 一条；横向左右对应世界东西(x)，纵向上下对应世界南北(z)。当手臂在桌面以下时，zoomit 会被桌面挡住、看不到夹爪，这是正常的；请先用 arm/top 把手臂抬到桌面上方，再用 zoomit/zoomtop 网格对位。
+- zoomtop 是随夹爪移动的近垂直俯视相机（在夹爪中心上方约 0.95m、略偏南 0.04m，几乎垂直向下看；画面中央对着夹爪中心）。方向同样固定：上=北(-z)、下=南(+z)、右=东(+x)、左=西(-x)；它不是机器人前方。它和 zoomit 用同一套 10cm/5cm 网格与青色十字，但因为几乎垂直俯视，网格在画面上基本是正方形、没有斜视的南北压缩——**读“杯心在十字以东/西几格、以南/北几格”的定量偏移时优先看 zoomtop，用 zoomit/arm/wrist 看两指与杯身的立体关系与高度**。当 tip_height≈0.84m（杯身高度）时，可直接读最近红酒杯杯身中心在十字以东/西、以南/北各偏多少：偏南/偏下给 shoulder_pan 增大 pan（朝东时 J），偏北/偏上给 K；注意 pan 是划弧，会同时改变东西与南北，按上面的 pan 弧线常识小步调。当手臂在桌面以下时 zoomtop 也会被桌面挡住。
 - 怎么把 zoomit 和肩部摆动对应起来：先看遥测 heading。若机器人朝东（heading≈90，面对餐桌），J 让手臂向底盘右侧（南，画面下方）摆、K 向左侧（北，画面上方）摆；若朝北（heading≈0），J 向右侧=东（画面右）、K 向左侧=西（画面左）；其它朝向同理。画面上杯子相对夹爪中心偏右（东）或偏左（西），说明水平伸得不够/太远或站位偏了：偏东可再伸肘或短按 W 贴近，偏西可收肘或 S 后退。判断水平是否对准，以 zoomit 里“夹爪两指能否环住杯身”为准，不要只凭 arm 图的立体印象。
 - 四向机载画面适合看路、门、家具和障碍。不要凭空猜测，用画面核对；画面与坐标冲突时，先在简报里记下你的判断。
 
@@ -377,6 +378,11 @@ def shoot(page, out_dir, step, cams_dir):
     page.evaluate("() => { const S=window.__SIM__; S.clearObserve(); S.setView('zoomit',{instant:true,force:true}); }")
     page.wait_for_timeout(450)
     captured["zoomit"] = Image.open(io.BytesIO(page.locator("canvas").screenshot(type="png"))).convert("RGB")
+    # same gripper-riding metric grid seen almost straight down (square cells, no oblique
+    # foreshortening of the north-south axis); observation only
+    page.evaluate("() => { const S=window.__SIM__; S.clearObserve(); S.setView('zoomtop',{instant:true,force:true}); }")
+    page.wait_for_timeout(450)
+    captured["zoomtop"] = Image.open(io.BytesIO(page.locator("canvas").screenshot(type="png"))).convert("RGB")
     # real left wrist camera from the URDF optical frame (rides with the gripper)
     page.evaluate("() => { const S=window.__SIM__; S.clearObserve(); S.setView('wrist',{instant:true,force:true}); }")
     page.wait_for_timeout(450)
@@ -415,8 +421,9 @@ def shoot(page, out_dir, step, cams_dir):
     labels = {"front": "FRONT 前视", "left": "LEFT 左视", "right": "RIGHT 右视",
               "rear": "REAR 后视", "arm": "ARM 夹爪近景", "overview": "OVERVIEW 全屋俯视",
               "top": "TOP 近距俯视（北在上）", "zoomit": "ZOOM 夹爪斜俯视（北在上）",
+              "zoomtop": "ZOOMTOP 夹爪近垂直俯视（北在上）",
               "wrist": "WRIST 腕部相机（沿夹爪朝前）"}
-    cols = 3
+    cols = 4
     rows = 3
     sheet = Image.new("RGB", (cols * 512, rows * 416), (14, 13, 12))
     d = ImageDraw.Draw(sheet)
@@ -633,7 +640,7 @@ def prompt_for(step, max_steps, budget_s, elapsed, tel, brief, history, last_fee
         "【上一轮执行结果】%s\n"
         "【最近动作历史】\n%s\n"
         "【当前空间简报 JSON（seed 是先验，model 是你自己维护的内容）】\n%s\n"
-        "【九路画面】依次为 front 前视、left 左视、right 右视、rear 后视、arm 机械臂近景、overview 全屋俯视、top 近距俯视（北在上）、zoomit 夹爪斜俯视（北在上、夹爪居中）、wrist 腕部相机（沿夹爪朝前，随手臂转动）；每张图前的标签写有相机当时朝向；画面与上面的遥测来自同一时刻。\n"
+        "【十路画面】依次为 front 前视、left 左视、right 右视、rear 后视、arm 机械臂近景、overview 全屋俯视（地面 1m 网格）、top 近距俯视（北在上、地面 1m 网格）、zoomit 夹爪斜俯视（北在上、夹爪居中、10/5cm 网格）、zoomtop 夹爪近垂直俯视（北在上、夹爪居中、10/5cm 网格无斜视压缩）、wrist 腕部相机（沿夹爪朝前，随手臂转动）；每张图前的标签写有相机当时朝向；画面与上面的遥测来自同一时刻。\n"
         "请用画面核对位置，维护简报，然后只输出 NOTE/SET 行和一行 ACTION/WAIT/DONE。"
     ) % (
         task, step, max_steps, elapsed, budget_s, invalid_streak,
