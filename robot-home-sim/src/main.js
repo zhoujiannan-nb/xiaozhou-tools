@@ -199,8 +199,9 @@ async function init() {
       pos: V3(2.9, 37.0, 11.6), target: V3(0.05, 9.15, 0.80),
       minDistance: 14, maxDistance: 55, minPolar: 0.22, maxPolar: 1.42, enablePan: true,
     },
-    // The ONLY camera — D435 on the lift mast (URDF camera_link / camera_fixed): optical
-    // centre follows lift, −45° downward, VFOV 58° at 640×480.  Default and only view.
+    // The ONLY camera — D435 on the rear-left observation boom above the lift carriage:
+    // optical centre follows lift, fixed −28° downward, VFOV 58° at 640×480.  Deliberate
+    // practical rig, not the stock URDF camera_fixed position; default and only view.
     fpv: { fov: 58, cutaway: false, orbit: false },
     // reversing camera — same high wide mast rig facing backwards, for human-driven
     // reversing and for cross-checking what is behind/beside the robot
@@ -230,13 +231,13 @@ async function init() {
     },
   };
   const VIEW_ORDER = ['overview', 'fpv', 'bins'];
-  // 第一视角 — the forward camera on the mast (URDF camera link, camera_fixed joint).
-  // Robot-local metres (x=left, y=above deck, z=forward): optical centre 0.172 m forward of
-  // the deck origin and 0.7075 m above the deck; it rides the lift carriage and is pitched
-  // 45° down (URDF camera_fixed rpy 0, 0.7854, 0).  VFOV 58° / 640×480 is an ASSUMED profile
-  // inferred from the aspect / framing of the archived LeNeo reference screenshots — it is
-  // not a measured upstream value (see docs/leneo_parity.md §3 / README limitations).
-  const FPV_RIG = { x: 0, z: 0.172, yBase: 0.7075, pitchDeg: -45, fov: 58, vfov: 58, lookDistance: 2.0, width: 640, height: 480 };
+  // 第一视角 — D435 on the rear-left observation boom above the lift carriage (practical
+  // rig; NOT the stock URDF camera_fixed mount on the mast).  Robot-local metres (x=left,
+  // y=above deck, z=forward): 0.14 m left, 0.28 m behind the deck origin, 1.016 m above
+  // the deck at lift = 0 and 1.38 m at the top of the stroke.  Fixed 28° down; it rides
+  // the lift carriage rigidly with no pan/tilt gimbal.  VFOV 58° / 640×480 is retained
+  // from the earlier assumed profile (not a measured upstream value).
+  const FPV_RIG = { x: 0.14, z: -0.28, yBase: 1.0159512694720901, pitchDeg: -28, fov: 58, vfov: 58, lookDistance: 2.0, width: 640, height: 480 };
   const CAPTIONS = {
     overview: {
       kicker: 'SCENE 01 · CUTAWAY',
@@ -286,10 +287,9 @@ async function init() {
     held: new Set(),
     openUntil: 0,
   };
-  // v6 · steerable onboard camera gimbal (pan/tilt) on top of the fixed mast feed:
-  // Z / X pan left / right (up to ±75°), T / G tilt up / down (−25°..+55° relative to
-  // the camera_fixed −45° mount → world pitch −70°..+10°).  Rigid transform of the robot
-  // state, exactly like the fixed FPV feed; camera input is decoupled from the base brake.
+  // LEGACY dead-code only (not wired to UI/API): old v6 steerable gimbal scaffolding.
+  // The current single feed is the fixed rear-left observation-boom D435 with pan/tilt
+  // limits 0; do not reconnect any of this to the operator UI or API.
   const FPV_PAN_LIMIT = (75 * Math.PI) / 180;
   const FPV_TILT_MIN = (-25 * Math.PI) / 180;
   const FPV_TILT_MAX = (55 * Math.PI) / 180;
@@ -447,12 +447,11 @@ async function init() {
     return false;
   }
 
-  // 03 · 第一视角.  Exact camera pose for the robot's forward depth camera: a rigid
-  // transform of the robot state (no easing, no collision pull-back — this is the feed
-  // the operator sees).  Also used by snapCamera() / setView('fpv') on the same frame.
-  // 03 · 第一视角.  Exact camera pose for the robot's forward camera on the mast
-  // (camera_fixed: robot-local optical centre = (0, 0.7075 + lift, 0.172) m, pitch −45°,
-  // vertical FOV 58°).  Rigid transform of the robot state — no easing, no pull-back.
+  // 03 · 第一视角.  Exact camera pose for the robot's single D435 on the rear-left
+  // observation boom (robot-local optical centre = (0.14, 1.015951 + lift, −0.28) m,
+  // fixed pitch −28°, vertical FOV 58°).  Rigid transform of the robot state — no easing,
+  // no pull-back, no gimbal.  Deliberately not the stock URDF camera_fixed pose.  Also used
+  // by snapCamera() / setView('fpv') on the same frame.
   function computeFpvTargets(outPos, outLook) {
     const st = robot.state;
     const rig = robot.fpvPose();
@@ -1200,7 +1199,7 @@ async function init() {
 
     /* ---- manual teleop HUD (single camera build) ---- */
     if (hud.tpLift) hud.tpLift.textContent = `${rt.liftMm >= 0 ? '+' : ''}${rt.liftMm} mm`;
-    if (hud.tpCamH) hud.tpCamH.textContent = `${(0.7075 + rt.lift).toFixed(2)} m`;
+    if (hud.tpCamH) hud.tpCamH.textContent = `${robot.fpvPose().y.toFixed(2)} m`;
     if (hud.tpSpeed) hud.tpSpeed.textContent = `${rt.speed.toFixed(2)} m/s`;
     const tpGripTxt = holding ? '夹持中' : at.gripper < 0.92 ? '闭合' : at.gripper < 1.45 ? '正在夹…' : '张开';
     if (hud.tpGrip) hud.tpGrip.textContent = tpGripTxt;
@@ -2185,15 +2184,15 @@ async function init() {
   const armParam = params.get('arm') || params.get('mode') || params.get('device') || '';
   robot.setSide('left');
   refreshArmTabs(); refreshJointRows();
-  // Single on-body camera build: `?view=` is ignored — the only view is the mast D435 feed.
+  // Single on-body camera build: `?view=` is ignored — the only view is the observation-boom D435 feed.
   // `?pip=` is also ignored — there is no picture-in-picture / third-person inset any more.
   const firstView = 'fpv';
   ARM_PIP.mode = 'off';
-  // Manual-teleop start: park the mast carriage at the top of its stroke (+364 mm,
-  // camera optical centre 1.07 m above the floor, pitched 45° down as on the real URDF
-  // camera_link).  At this height the single on-body camera sees the dining table and
-  // glassware; lowering the mast tilts the view further down toward the chair/floor.
-  // The camera follows lift exactly — 降 to 0 shows the real low, obstructed view.
+  // Manual-teleop start: park the lift carriage at the top of its stroke (+364 mm,
+  // camera optical centre 1.38 m above the floor, pitched 28° down on the rear-left
+  // observation boom).  At this height the single on-body camera sees the whole SO-101
+  // arm, the dining table/glassware and the room/floor ahead; lowering the lift lowers
+  // the view with it.  The camera follows lift exactly.
   robot.setLift(0.364);
   robot.state.brake = true;
   // the loading fade is quick; set the chosen view immediately so the first frame is already composed
@@ -2265,12 +2264,13 @@ async function init() {
     GRIP_CLOSE, GRIP_OPEN, GRIP_HOME, GRIP_RELEASE,
     start: { ...LENEO_START }, streetStart: { ...STREET_START }, FLOOR, FOOD_BIN: { ...FOOD_BIN },
     ROBOT: { ...ROBOT }, views: ['fpv'],
-    // Single real on-body camera: the D435 on the lift mast/carriage (URDF camera_link).
-    // Its optical centre rides the real lift joint: y = 0.7075 + lift, z = 0.172; the
-    // URDF camera_fixed orientation and profile are 45° down, VFOV 58° at 640×480.
-    fpv: { x: 0, yBase: 0.7075, z: 0.172, pitchDeg: -45, vfov: 58, width: 640, height: 480, lookDistance: 2.0,
+    // Single real on-body camera: the D435 on the rear-left observation boom above the
+    // lift carriage (practical modification, NOT stock URDF camera_fixed).  Its optical
+    // centre rides the real lift joint: y = 1.015951 + lift (1.38 m at the top), z = −0.28,
+    // x = 0.14 left; fixed 28° down, VFOV 58° at 640×480.
+    fpv: { x: 0.14, yBase: 1.0159512694720901, z: -0.28, pitchDeg: -28, vfov: 58, width: 640, height: 480, lookDistance: 2.0,
       followLift: true, panLimitDeg: 0, tiltMinDeg: 0, tiltMaxDeg: 0, camRate: 0,
-      note: 'only camera: D435 on lift mast; follows lift_joint; no gimbal/rear/third-person/wrist feed in UI' },
+      note: 'only camera: D435 on rear-left observation boom above lift carriage; follows lift_joint; no gimbal/rear/third-person/wrist feed in UI' },
     scan: { rays: 72, fovDeg: 360, maxRange: 6.0 },
     armCam: { disabled: true, fov: 62, aspect: 4 / 3, insets: [], defaultInset: null, pool: [] },
     teleop: { sticks: ['left: drive + steer', 'right: shoulder pan + arm raise/lower'], forceN: [1, 2, 5, 10] },

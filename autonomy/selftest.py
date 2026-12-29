@@ -48,15 +48,27 @@ def main():
     # required observation + telemetry APIs exist
     for needle in ["sim.clearObserve", "tipWorld"]:
         check("sim-present:" + needle, needle in sim_src)
-    # single real on-body camera (URDF camera_link on the lift mast) + manual teleop UI
+    # single real on-body camera (D435 on the rear-left observation boom) + manual teleop UI
     main_js = (SIM / "src" / "main.js").read_text(encoding="utf-8")
     robots_js = (SIM / "src" / "robots.js").read_text(encoding="utf-8")
     html = (SIM / "index.dev.html").read_text(encoding="utf-8")
-    check("sim-single-real-camera-urdf",
-          "return { x: 0, y: 0.7075 + state.lift, z: 0.172, pitchDeg: -45, vfov: 58, lookDistance: 2.0, width: 640, height: 480 };" in robots_js
+    check("sim-single-real-camera-onbody",
+          "CAMERA_HOME: [0.14, 1.38 - LIFT_MAX, -0.28]" in robots_js
+          and "CAMERA_PITCH: -28" in robots_js
+          and "CAMERA_VFOV: 58" in robots_js
+          and "return { x: ROBOT.CAMERA_HOME[0], y: ROBOT.CAMERA_HOME[1] + state.lift, z: ROBOT.CAMERA_HOME[2], pitchDeg: ROBOT.CAMERA_PITCH, vfov: ROBOT.CAMERA_VFOV, lookDistance: 2.0, width: 640, height: 480 };" in robots_js
           and "robot.setLift(0.364)" in main_js
           and "fpv: { fov: 58, cutaway: false, orbit: false }" in main_js
-          and "yBase: 0.7075, z: 0.172, pitchDeg: -45, vfov: 58" in main_js)
+          and "yBase: 1.0159512694720901, z: -0.28, pitchDeg: -28, vfov: 58" in main_js
+          and "y: 0.7075 + state.lift" not in robots_js
+          and "yBase: 0.7075" not in main_js)
+    # The stock URDF mount visual must not block the relocated feed: hidden and cloned onto
+    # the lift carriage, with the visible D435 and support mast actually moved.
+    check("sim-camera-visual-relocated",
+          "camSrc.visible = false;" in robots_js
+          and "camClone.name = 'camera_mount_observation_boom';" in robots_js
+          and "camCarriage.add(camClone);" in robots_js
+          and "boom.name = 'camera_observation_mast';" in robots_js)
     check("sim-single-camera-only",
           "const firstView = 'fpv';" in main_js
           and "ARM_PIP.mode = 'off';" in main_js

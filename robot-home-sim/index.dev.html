@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0f0d0b" />
   <title>LENEO L–01 · 手动遥控 — 单路真实车载相机 + 双摇杆</title>
-  <meta name="description" content="LENEO L–01 单臂移动机器人手动遥控版：只保留一路安装在升降立柱上的真实车载相机，用挖掘机式左右两个虚拟摇杆控制行走与大臂，按钮控制升降、小臂、腕和夹爪；鼠标、触屏可用。" />
+  <meta name="description" content="LENEO L–01 单臂移动机器人手动遥控版：只保留一路安装在机器人后左上观测架上的真实车载相机，用挖掘机式左右两个虚拟摇杆控制行走与大臂，按钮控制升降、小臂、腕和夹爪；鼠标、触屏可用。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171917'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23e6b06c' stroke-width='2'/%3E%3Ctext x='32' y='41' font-family='Georgia' font-size='28' font-style='italic' text-anchor='middle' fill='%23f4e5cd'%3EH%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
@@ -22,12 +22,12 @@
     <div class="loader-center">
       <div class="loader-kicker"><span></span> MANUAL TELEOP · 单路车载相机 <span></span></div>
       <h1 class="loader-title">Habitat <em>04</em></h1>
-      <p class="loader-sub">虹缤之都 · 缤潮户型 — 115 m², 4室2厅2卫。LENEO L–01 单臂机器人手动遥控版：只保留升降立柱上的 D435 这一路真实车载相机，双摇杆 + 按钮，像开挖掘机一样操作。</p>
+      <p class="loader-sub">虹缤之都 · 缤潮户型 — 115 m², 4室2厅2卫。LENEO L–01 单臂机器人手动遥控版：只保留机器人后左上观测架上的 D435 这一路真实车载相机，双摇杆 + 按钮，像开挖掘机一样操作。</p>
       <div class="loader-progress"><div class="loader-track"><div id="loaderBar"></div></div><span id="loaderPct">00</span></div>
       <div class="loader-status"><span class="pulse"></span><span id="loaderStatus">正在搭建四楼 · 115 m² …</span></div>
     </div>
     <div class="loader-bottom">
-      <div class="loader-meta"><span>1 ON-BODY CAMERA · MAST D435</span><span>DUAL VIRTUAL JOYSTICKS</span><span>LIFT + ARM + GRIPPER</span><span>GLASSWARE: 1–2 N</span><span>MANUAL TELEOP</span></div>
+      <div class="loader-meta"><span>1 ON-BODY CAMERA · REAR-TOP D435</span><span>DUAL VIRTUAL JOYSTICKS</span><span>LIFT + ARM + GRIPPER</span><span>GLASSWARE: 1–2 N</span><span>MANUAL TELEOP</span></div>
       <div class="loader-fine">WEBGL 2 · LENEO SINGLE-ARM GEOMETRY (APACHE-2.0, SIMPLIFIED) · CPU-BAKED LIGHT</div>
     </div>
   </div>
@@ -44,7 +44,7 @@
       <div class="tp-camtag">
         <i class="tp-rec" aria-hidden="true"></i>
         <b>唯一车载相机</b>
-        <span>升降立柱 D435 · 随升降上下 · 固定俯角 45° · VFOV 58°</span>
+        <span>后上方观测架 D435 · 随升降 · 固定俯角 28° · VFOV 58°</span>
       </div>
       <div class="tp-topright">
         <span class="tp-chip" id="env-floor">4F</span>
@@ -56,7 +56,7 @@
     <section class="tp-hud" aria-label="机器人状态">
       <div class="tp-hud-head"><b>状态</b><em>STATUS</em></div>
       <div class="tp-row"><span>升降架</span><b id="tp-lift">+0 mm</b></div>
-      <div class="tp-row"><span>摄像头高度</span><b id="tp-camh">0.71 m</b></div>
+      <div class="tp-row"><span>摄像头高度</span><b id="tp-camh">1.38 m</b></div>
       <div class="tp-row"><span>车速</span><b id="tp-speed">0.00 m/s</b></div>
       <div class="tp-row"><span>夹爪</span><b id="tp-grip">张开</b></div>
       <div class="tp-row"><span>持物</span><b id="tp-hold">—</b></div>
@@ -95,8 +95,8 @@
         <div class="tp-group tp-group-lift">
           <div class="tp-gl"><b>升降架</b><span>同时抬摄像机</span></div>
           <div class="tp-btns tp-btns-2">
-            <button type="button" class="tp-btn" data-hold="liftUp" title="按住上升；摄像机随升降立柱一起升高"><i>▲</i> 升</button>
-            <button type="button" class="tp-btn" data-hold="liftDown" title="按住下降；摄像机随升降立柱一起降低"><i>▼</i> 降</button>
+            <button type="button" class="tp-btn" data-hold="liftUp" title="按住上升；观测架摄像机随升降架一起升高"><i>▲</i> 升</button>
+            <button type="button" class="tp-btn" data-hold="liftDown" title="按住下降；观测架摄像机随升降架一起降低"><i>▼</i> 降</button>
           </div>
         </div>
         <div class="tp-group tp-group-arm">

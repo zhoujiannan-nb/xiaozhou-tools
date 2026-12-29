@@ -102,8 +102,14 @@ export const ROBOT = {
   BEAM: { length: 0.40 },
   ARM_MOUNT_Y: 0.14,       // shoulder_beam_fixed child y = ±0.14 (URDF)
   ARM_MOUNT_Z: 0.4776,     // arm base height above ground at lift = 0
-  CAMERA_HOME: [0.0, 0.7075, 0.172],   // robot-local (left, up, forward) at lift = 0
-  CAMERA_PITCH: -45,
+  // Single on-body camera rig (practical modification, 2026-12-29): the D435 sits on a
+  // rear-left observation boom above the lift carriage, so one feed shows both the SO-101
+  // arm and the room / floor ahead.  This is deliberately NOT the stock URDF camera_fixed
+  // mount on the mast.  It remains rigid on the robot, rides the real lift joint, and has
+  // no gimbal, pan/tilt or second view.  Robot-local (left, up, forward) metres at lift = 0;
+  // at the top of the lift stroke (+0.364 m) the optical centre is 1.38 m above the floor.
+  CAMERA_HOME: [0.14, 1.38 - LIFT_MAX, -0.28],
+  CAMERA_PITCH: -28,
   CAMERA_VFOV: 58,
 };
 
@@ -553,6 +559,59 @@ export function createMobileManipulator({
     }
   }
 
+  /* ---------------- single camera: relocate the URDF D435 visual ----------------
+   * fpvPose() is now the practical rear-left observation rig above.  The stock URDF camera
+   * chain stays in the model for provenance, but its on-mast D435 visual is hidden and a
+   * clone is rigidly mounted on the lift carriage where the camera actually looks from.
+   * The clone keeps the real D435 / bracket geometry and is pitched 17° up relative to the
+   * old 45° mount (28° down total); a slim mast supports it from the carriage. */
+  {
+    const camFix = model.joints.find((j) => j.name === 'camera_fixed');
+    const liftJoint = model.joints.find((j) => j.name === 'lift_joint');
+    const camSrc = linkGroups['camera_mount_link'];
+    const camCarriage = linkGroups['lift_carriage_link'];
+    if (camFix && camSrc && camCarriage) {
+      const D2R = Math.PI / 180;
+      const rigHome = ROBOT.CAMERA_HOME;
+      // Optical centre in lift-carriage URDF coordinates (X forward, Y left, Z up).
+      const opt = new THREE.Vector3(
+        rigHome[2],
+        rigHome[0],
+        rigHome[1] - (liftJoint ? liftJoint.xyz[2] : 0.3741487),
+      );
+      const p0 = new THREE.Vector3(camFix.xyz[0], camFix.xyz[1], camFix.xyz[2]);
+      // camera_fixed pitches the lens 45° down; keep that geometry but rotate the whole
+      // mount -17° about URDF Y so the optical axis is 28° down.
+      const oldDownDeg = (camFix.rpy[1] * 180) / Math.PI;
+      const rotY = (-ROBOT.CAMERA_PITCH - oldDownDeg) * D2R;
+      const cr = Math.cos(rotY), sr = Math.sin(rotY);
+      const off = new THREE.Vector3(p0.x * cr + p0.z * sr, p0.y, -p0.x * sr + p0.z * cr);
+
+      camSrc.visible = false;
+      if (linkGroups['camera_link']) linkGroups['camera_link'].visible = false;
+
+      const camClone = camSrc.clone(true);
+      camClone.name = 'camera_mount_observation_boom';
+      camClone.visible = true;
+      camClone.position.copy(opt).sub(off);
+      camClone.rotation.set(0, rotY, 0);
+      camCarriage.add(camClone);
+
+      // Rear-left mast from the carriage up to the relocated D435 bracket.
+      const foot = new THREE.Vector3(-0.18, 0.14, 0.18);
+      const head = new THREE.Vector3(camClone.position.x, camClone.position.y, camClone.position.z + 0.015);
+      const dir = new THREE.Vector3().subVectors(head, foot);
+      const boom = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.012, 0.012, dir.length(), 10),
+        mats.alu,
+      );
+      boom.name = 'camera_observation_mast';
+      boom.position.copy(foot).addScaledVector(dir, 0.5);
+      boom.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      camCarriage.add(boom);
+    }
+  }
+
   /* ---------------- arms ---------------- */
   function makeArm(side) {
     const joints = {}, targets = {};
@@ -893,13 +952,13 @@ export function createMobileManipulator({
     return arms[side].anchor.getWorldPosition(new THREE.Vector3());
   }
   function fpvPose() {
-    // The robot's ONLY camera: the D435 mounted on the lift mast/carriage.  It is a rigid
-    // body-mounted camera — its optical centre follows the real lift joint (0.7075 m above
-    // the floor at lift = 0, up to 1.0715 m at the top of the 0.60 m stroke), 0.172 m
-    // forward of the deck origin.  Orientation and intrinsics are the URDF camera_link /
-    // camera_fixed values: 45° downward, vertical FOV 58° at 640×480.  There is no
-    // free-flying / over-the-shoulder / rear / wrist camera in this build.
-    return { x: 0, y: 0.7075 + state.lift, z: 0.172, pitchDeg: -45, vfov: 58, lookDistance: 2.0, width: 640, height: 480 };
+    // The robot's ONLY camera: a D435 on a rear-left observation boom above the lift
+    // carriage (practical modification; not the stock URDF camera_fixed position).  Rigid
+    // body-mounted camera — follows the real lift joint (1.38 m above the floor at the top
+    // of the 0.60 m stroke, 1.016 m at lift = 0), 0.28 m behind and 0.14 m left of the deck
+    // origin.  Fixed 28° downward, vertical FOV 58° at 640×480; no gimbal, pan/tilt,
+    // over-the-shoulder, rear or wrist camera in this build.
+    return { x: ROBOT.CAMERA_HOME[0], y: ROBOT.CAMERA_HOME[1] + state.lift, z: ROBOT.CAMERA_HOME[2], pitchDeg: ROBOT.CAMERA_PITCH, vfov: ROBOT.CAMERA_VFOV, lookDistance: 2.0, width: 640, height: 480 };
   }
 
   /* ---------------- per-frame update ---------------- */
