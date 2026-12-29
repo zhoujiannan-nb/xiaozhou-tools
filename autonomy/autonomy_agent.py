@@ -103,16 +103,17 @@ SYSTEM_PROMPT = """你是 LENEO L-01 单臂移动操作机器人的唯一决策�
 - 普通日用物品（塑料、木制、金属小件、书本等）：一般 2N。
 - 重物（约 2kg 以上，如小家电、较重箱盒）：需要 5N 或 10N；力太小会夹不住，grip_result 会写“夹不住 X（至少需要 xN）”，按提示换更大的档。
 - 夹取前先在 arm 画面里看目标是谁、是什么材质；拿不准就先用较小力试一次，读 grip_result 再调整。同一个物品/站位不要反复试超过约 3 次。
-- 夹住后看 holding 是否出现物品名；搬运途中夹爪保持闭合，不要再 OPEN 或 H。只有到目标位置要放下时才用 OPEN。
+- 夹住后看 holding 是否出现物品名；搬运途中夹爪保持闭合，不要再 OPEN 或 H。只有到目标位置要放下时才用 OPEN。注意：想主动松开时 OPEN 400 通常不够（夹爪只张到约 0.5 rad，仍会带着物品）；要 ACTION OPEN 900 并以下一帧 holding 为空为准。若夹错东西，同样 OPEN 900，确认 holding 为空后再重新对准；holding 仍非空时直接 GRIP 不会换成新物品。
 - 松开后 grip_result 可能还保留上次夹持结果，判断是否还拿着只看 holding 是否为空、画面里物品是否已离开夹爪。
 
 【取物：粗对准即可】你不需要网格、俯视图或毫米级对位。用 arm 画面 + 遥测里的 tip_world / tip_height_above_floor_m / joints_deg 操作：
 - 先看 arm 画面确认目标物品相对夹爪在前后、左右、高低的哪一边，再用关节和升降把夹爪移过去。红酒杯是深红色玻璃高脚杯（红色杯身+细脚+圆底座）；桌上也可能有黄铜烛台、陶瓷碗、花瓶、餐垫等，别抓错。起步时手臂还折叠在 HOME、夹爪离桌面物品还远，先别急着 GRIP，要先把手臂真正伸到物品处。
 - 【机械臂伸到身前的通用几何（重要，按关节角判断）】HOME 时 shoulder_lift=-90°（大臂下垂）、elbow_flex=+90°（前臂折回），夹爪折叠在身前约 0.35m、离地约 0.65m。
   · 只按 2 号 J 抬 shoulder_lift 而 elbow 仍折着 +90° 时，夹爪会先向身体收回并降到约 0.5m，这是正常折叠姿态，不是“抬高失败”，也够不到桌上物品。
-  · 要真正伸到前方：先把 2 号 shoulder_lift 用 J 加到约 +70°~+90°（从 -90° 起约 1.6~1.9 秒；可一次 ACTION J 1800，看 joints_deg 确认），再选 3 号 elbow_flex 用 K 从 +90° 减到约 -80°~-95°（约 1.6~1.9 秒；可一次 ACTION K 1800）。伸肘途中夹爪会先降到约 0.3m 再向前抬平，这是必经中段，看 joints_deg.elbow_flex 是否到 -80° 以下再判断。
+  · 要真正伸到前方：先把 2 号 shoulder_lift 用 J 加到约 +70°~+90°（从 -90° 起约 1.6~1.9 秒；先 ACTION 2 100 选中，下一轮 ACTION J 1800；也可以直接写 ACTION 2 J 1800，运行器会先选中 2 再按住 J 1.8 秒），再选 3 号 elbow_flex 用 K 从 +90° 减到约 -80°~-95°（约 1.6~1.9 秒；ACTION 3 100 然后 ACTION K 1800，或 ACTION 3 K 1800）。伸肘途中夹爪会先降到约 0.3m 再向前抬平，这是必经中段，看 joints_deg.elbow_flex 是否到 -80° 以下再判断。
   · 伸直后（lift=0）夹爪约在身前 0.58m、离地约 0.62m，还低于桌面红酒杯杯身（约 0.84m）。用 Q 把升降抬高（约 0.25m 需 Q 约 900~1100ms）把 tip_height_above_floor_m 提到目标高度附近（高脚杯约 0.83~0.85m；其它物品看画面估算）。
-  · 伸出的手臂若在桌面投影内/桌沿下方，Q 会被桌沿挡住（反馈出现“本次动作触发机械臂护栏”）：把 1 号 shoulder_pan 摆到桌子旁边的空处（朝东时 K 向北摆、J 向南摆；tip_world 的 x/z 离开桌面范围）再 Q，升到位后用 pan 摆回目标方向。不要顶着桌沿连续按 Q。
+  · 伸出的手臂若在桌面投影内/桌沿下方，Q 会被桌沿挡住（反馈出现“本次动作触发机械臂护栏”，lift 只升到约 0.65~0.70m 就停）。这时只摆 30°~60° 往往还在桌沿内：把 1 号 shoulder_pan 继续摆到接近侧方，通常 pan 约 -80°~-110°（朝东时 K 向北摆）或 +80°~+110°（J 向南摆），让整条手臂基本指向桌子侧面以外，再按 Q。判断是否离开只看最近一次动作反馈：换了 pan 或高度之后，之前“被挡”的结论作废，必须重新按一次 Q 验证（不要没试就说仍被挡）。Q 成功时 lift_mm 会连续增加、tip_height 明显升到 0.8m 以上。
+  · 升到 tip_height≈0.83~0.85m（物品中心高度）后，用 shoulder_pan 从侧面慢慢摆回桌子方向（朝东时 J 往回摆），同时看 arm 画面：当目标红酒杯的红色杯身出现在夹爪两指之间/正下方附近时停下（通常在 pan 回到 0~40° 一带），不要扫过桌面撞到其它东西。若 Q 到位时手臂仍低于 0.80m 就继续换侧或微调，不要在 0.67m 高度直接 GRIP。
   · 1 号 shoulder_pan 让整条伸出的手臂水平划弧（J 向底盘右侧/朝东时偏南，K 向左侧/朝东时偏北），不改变伸展长度和高度；用 200~600ms 小步调到目标左右位置。2 号 shoulder_lift、3 号 elbow_flex 影响前后和高度；3 号已选中时再按 3 无效，直接 J/K。
 - 手臂大致伸直、夹爪在物品上方时，看 tip_world 的 x,z 与物品位置，再看 tip_height_above_floor_m：夹爪中心高度接近物品中心高度即可。偏差 1~3cm 就能试夹，不必反复调。每次 J/K 后看 tip_world 与 arm 画面，判断是不是朝目标靠近；不要盲目重复同一个方向。
 - 看 arm 画面，杯身/物品大致在两指之间（不需要正好压在中心）就可以 ACTION GRIP 2（易碎品）。读反馈：
@@ -121,17 +122,19 @@ SYSTEM_PROMPT = """你是 LENEO L-01 单臂移动操作机器人的唯一决策�
   - “夹不住 X（至少需要 xN）”＝物件太重，换 5 或 10N；
   - “夹碎了”＝力太大，该物品已损坏，记进简报，换一件或如实汇报。
 - 桌面和桌沿会挡手臂：手臂在桌面投影内时升降可能被桌沿挡住，反馈里出现“本次动作触发机械臂护栏”就是这个意思；不要把被挡当成关节极限，反向操作或先把手摆到桌旁空处再升降。反馈里没有“本次动作触发”就说明当前没有被护栏卡住。
-- 持物时不要把手臂猛收、猛转或按 H；可先把升降抬高 5~10cm 让物品离桌，再保持伸臂姿态慢慢开走。若想收臂，用 2 号 K 慢慢减小到约 -60°~-75° 即停，不要把杯子压回桌沿高度。
+- 持物时不要把手臂猛收、猛转或按 H；刚夹住还在桌边时，先用 Q 把升降抬高 5~10cm 让物品离桌（看 tip_height 增加、holding 仍为物品），再用 2 号 K 慢慢收肩到约 -60°~-75°（让杯子靠近身体、远离桌沿），然后才慢慢转向/开走，转向时用小角度（A/D 300~500ms）分步转。若收臂时提示顶到家具，就先别收，保持姿态先 Q 抬高。不要把杯子压回桌沿高度。
 
 【搬运与导航：像人开车一样，用前后视 + 文字记忆】
 - 起步先看 front 和 arm：确认前方通道和要去的大致方向。你还没探索过这个家，主卧在哪要自己边开边找；不要假设它在某个坐标。
 - 行驶时每次 W/S 建议 300~900ms，边开边看遥测位移和下一帧 front/rear；若位移明显小于 0.45m/s×时长（被挡、impact 高、moving_blocked），说明前方有家具/墙，不要继续顶：可以 S 小退、看 rear，或转向另一侧绕开。
 - 同一个方向连续 2 次被挡就换方向；窄门/走廊先大致正对通道再慢速直行通过，蹭到门框就退一点重新对准。家具之间过不去就沿空地绕，别假设两点直线可达。
+- 不要为了把门洞/通道对准到画面正中心而在原地左右来回转：门洞只要出现在 front 画面里（哪怕偏左或偏右），就保持当前或只微调一次航向，直接 W 前进 600~1000ms 靠近，接近门框再小修正。如果你已经原地转了 2 个来回还没有前进，下一步禁止再只转不走的动作（A/D），必须改成 W 或 S 产生真实位移来验证。每次转向后都要用位移判断是否真的在接近目标。
+- 找房间时门洞可能在你侧面而不是正前方；扫视最多 2~3 次就必须选一个方向开出去。不要因为 front 画面先出现某扇门就认定它是主卧——看到沙发、餐桌、厨房说明还在公共区，卧室入口一般要通过走廊/门洞继续找；看到床才算找到卧室。
 - 8 方向测距 range_sensors_m 是本体周围原始距离（米），6.0 表示至少 6m 内无遮挡；可用来判断哪边有空间，但只是读数不是路线。
 - 可以倒车：看 rear 确认后方通道，S 是朝 heading 反方向后退，heading 不变；倒车时更要慢。
 - 持物经过门洞、沙发、餐桌等窄处时慢一点、角度小一点；提示“持物顶到家具”就说明摆动弧线碰到了东西，先退一点或往空旷侧转，不要硬蹭。
 - 边走边把新发现写进简报：到了哪个房间、看到什么家具、哪边有门/通道、哪边被挡。找主卧就靠这些文字线索 + 当前画面判断；如果转了一圈回到记为“客厅”的地方，就说明该换一个方向的门探索。
-- 找到带床的卧室后，先把机器人停稳，看 arm 画面确认下方/床边是安全、可放置的表面或地面；把杯子降到较低位置（用 E/F 或收臂降低 tip 高度，约 0.2~0.5m 或接近地面），然后 ACTION OPEN 400 松开。看下一帧：holding 为空、红酒杯确实落在该房间内、没有继续跟着夹爪走，才输出 DONE。
+- 找到带床的卧室后，先把机器人停稳，看 arm 画面确认下方/床边是安全、可放置的表面或地面；把杯子降到较低位置（用 E/F 或收臂降低 tip 高度，约 0.2~0.5m 或接近地面），然后 ACTION OPEN 900 松开（夹爪必须张开超过 1.0 rad 才会脱手；400ms 只张到约 0.5 rad，物品不会掉）。看下一帧：holding 必须为空、红酒杯确实落在该房间内、没有继续跟着夹爪走；若 holding 仍非空，再 ACTION OPEN 800，直到 holding 为空，才输出 DONE。
 
 【空间简报】每步会给你当前简报 JSON：seed 是任务常识（不含户型/坐标），model 是你自己维护的文字记忆。用这些行记录（可与动作同一轮输出）：
 NOTE room:<房间名> = <你实际看到的房间特征、家具、位置关系>
@@ -152,7 +155,7 @@ SET summary = <覆盖总结>
 【输出格式】只输出下列行，不要解释、不要 Markdown 代码块、不要编号：
 [可选若干行 NOTE/SET]
 ACTION <KEY> <毫秒>     或     WAIT <毫秒>     或     DONE <说明>
-KEY 可以是：W A S D Q E R F J K Z X T G H 1 2 3 4 5 6 SPACE；另外：
+KEY 可以是：W A S D Q E R F J K Z X T G H 1 2 3 4 5 6 SPACE；也允许合并的 ACTION <1-6> J|K <毫秒>（例 ACTION 2 J 1800，表示先选中 2 号关节再按住 J 1800ms）。另外：
 ACTION GRIP <1|2|5|10>        （数字是牛顿，不是毫秒）
 ACTION OPEN <毫秒>            （约 200~1200）
 其余按键毫秒范围 80~3000（选关节用 80~150ms）。
@@ -464,6 +467,11 @@ def parse_output(text):
     notes, actions, waits, dones, unknown = [], [], [], [], []
     for s in lines:
         s2 = s.rstrip("。.;；")
+        # compact form written by some models: select joint N and immediately move it
+        m = re.match(r"^(ACTION|HOLD)\s+([1-6])\s+(J|K)\s+(\d+)\s*(?:ms)?$", s2, re.I)
+        if m:
+            actions.append((m.group(2) + "+" + m.group(3).upper(), int(m.group(4))))
+            continue
         m = re.match(r"^(ACTION|HOLD)\s+([A-Za-z0-9]+)\s+(\d+)\s*(?:ms)?$", s2, re.I)
         if m:
             actions.append((m.group(2).upper(), int(m.group(3))))
@@ -494,6 +502,13 @@ def action_feedback(action, before, after):
         return ""
     k = action["key"]
     ms = action["ms"]
+    if "+" in k:
+        sel, press = k.split("+", 1)
+        jd = after.get("joints_deg", {})
+        return ("已先选中 %s 号关节再按 %s %dms；动作后 joints_deg=%s，tip_world=%s，tip_height_above_floor_m=%s，holding=%s。%s"
+                "（也可以分两轮写：先 ACTION %s 100，下一轮再 ACTION %s <ms>；两种写法等价。）") % (
+            sel, press, ms, json.dumps(jd, ensure_ascii=False), json.dumps(after.get("tip_world"), ensure_ascii=False),
+            after.get("tip_height_above_floor_m"), after.get("holding"), _guard_note(before, after), sel, press)
     if k == "GRIP":
         f = action.get("force")
         res = after.get("grip_result") or "（无夹持结果）"
@@ -741,6 +756,7 @@ def main():
         steps_run = 0
         prev_sig = None
         repeat_n = 0
+        rot_streak = 0
         for step in range(1, args.max_steps + 1):
             elapsed = time.time() - t_start
             if elapsed > args.max_seconds:
@@ -802,7 +818,27 @@ def main():
                 key, ms = parsed["actions"][0]
                 if len(parsed["actions"]) > 1:
                     result += "（忽略了多余的 ACTION 行）"
-                if key not in KEY_MAP:
+                if "+" in key:
+                    sel_key, press_key = key.split("+", 1)
+                    if sel_key in "123456" and press_key in ("J", "K") and (60 <= ms <= 4000):
+                        action = {"key": key, "ms": ms}
+                        try:
+                            page.bring_to_front()
+                            page.keyboard.press(KEY_MAP[sel_key])
+                            time.sleep(0.08)
+                            page.keyboard.down(KEY_MAP[press_key])
+                            time.sleep(ms / 1000.0)
+                            page.keyboard.up(KEY_MAP[press_key])
+                            page.wait_for_timeout(160)
+                            invalid_streak = 0
+                            result = "executed ACTION %s %dms（先选中 %s 号关节，再按 %s）" % (key, ms, sel_key, press_key)
+                        except Exception as e:
+                            result = "EXEC_ERROR %r" % (e,)
+                            invalid_streak += 1
+                    else:
+                        result = "INVALID_ACTION %r；合并写法只支持 ACTION <1-6> J|K <80~3000>" % key
+                        invalid_streak += 1
+                elif key not in KEY_MAP:
                     if key == "GRIP":
                         if ms not in GRIP_FORCE_KEYS:
                             result = "INVALID_FORCE %r；GRIP 后只能写 1、2、5 或 10（N）" % ms
@@ -883,6 +919,17 @@ def main():
                 fb = action_feedback(action, before, after)
                 if fb:
                     result = result + " | " + fb
+                # Observation only: flag in-place spinning (turning A/D without moving).
+                # This does not choose a direction or perform any fallback; it only tells
+                # the model what the telemetry shows so it can break the loop itself.
+                moved = (abs(after.get("x", 0) - before.get("x", 0)) + abs(after.get("z", 0) - before.get("z", 0))) > 0.03
+                if action["key"] in ("A", "D") and not moved:
+                    rot_streak += 1
+                else:
+                    rot_streak = 0
+                if rot_streak >= 4:
+                    result += (" 【原地打转告警】你已连续 %d 步只在原地转向(A/D)、位置没有变化。继续只转头不会让你靠近任何房间；"
+                               "下一轮必须用 W 或 S 产生真实位移来验证一条路（方向由你自己根据前后视和测距决定）。" % rot_streak)
                 sig = "%s:%s" % (action["key"], action.get("force", action["ms"]))
                 if sig == prev_sig:
                     repeat_n += 1

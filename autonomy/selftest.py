@@ -128,6 +128,12 @@ def main():
     check("parse-no-extra-action", len(aa.parse_output("ACTION W 500\nACTION D 500\n")["actions"]) == 2)
     p2 = aa.parse_output("ACTION GRIP 2\nACTION OPEN 500\n")
     check("parse-grip-open", p2["actions"] == [("GRIP", 2), ("OPEN", 500)], repr(p2["actions"]))
+    p3 = aa.parse_output("ACTION 2 J 1800\n")
+    check("parse-select-move-compact", p3["actions"] == [("2+J", 1800)], repr(p3["actions"]))
+    fb_c = aa.action_feedback({"key": "2+J", "ms": 1800}, {},
+                              {"joints_deg": {"shoulder_lift": 95.0}, "tip_world": {"x": 1.0, "y": 9.5, "z": 0.0},
+                               "tip_height_above_floor_m": 0.5, "holding": None})
+    check("feedback-select-move-compact", "先选中 2 号关节" in fb_c and "joints_deg" in fb_c)
     fb_g = aa.action_feedback({"key": "GRIP", "force": 2, "ms": 120}, {},
                               {"grip_result": "已用2N夹住 红酒杯 B", "holding": "红酒杯 B", "gripper_rad": 0.3})
     fb_o = aa.action_feedback({"key": "OPEN", "ms": 500}, {"holding": "红酒杯 B"}, {"holding": None, "gripper_rad": 1.5})
