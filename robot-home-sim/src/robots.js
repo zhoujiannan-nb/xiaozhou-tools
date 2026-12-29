@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 
 /* ====================================================================== *
  *  LENEO L–01 — SINGLE-ARM SO-101 mobile manipulator for HABITAT / 04
@@ -68,7 +68,7 @@ export const ARM_LIMITS_DEG = Object.fromEntries(Object.entries(ARM_LIMITS).map(
 
 /* HABITAT 115 · 缤潮户型 (EAST UNIT = the real home, v4 un-mirrored after the user photo):
  * robot waits between the sofa and the dining table, facing north toward the orange PICK ZONE. */
-export const LENEO_START = { x: 1.80, z: -1.35, yaw: Math.PI };
+export const LENEO_START = { x: 1.84, z: -0.90, yaw: Math.PI / 2 };
 // where the robot re-appears on the kerb side after the lift lands at 1F
 export const STREET_START = { x: 3.495, z: 6.95, yaw: 0 };
 

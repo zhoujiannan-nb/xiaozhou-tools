@@ -601,9 +601,9 @@ export function buildInterior({ apt, T, M, kit, colliders, balcony, ceilingGroup
     const matNapkin = new THREE.MeshStandardMaterial({ color: 0x3d352e, roughness: 0.9 });
     const matCut = new THREE.MeshStandardMaterial({ color: 0xbfb9ad, roughness: 0.25, metalness: 0.85 });
     const stemGlass = (gx, gz) => {
-      kit.cyl(dining, 0.028, 0.030, 0.006, M.glass, gx, TY + 0.003, gz, { seg: 16, cast: false });
-      kit.cyl(dining, 0.005, 0.005, 0.075, M.glass, gx, TY + 0.044, gz, { seg: 8, cast: false });
-      const b = kit.sphere(dining, 0.036, M.glass, gx, TY + 0.118, gz, { seg: 16, hseg: 12, cast: false });
+      kit.cyl(dining, 0.028, 0.030, 0.006, M.glassWine, gx, TY + 0.003, gz, { seg: 16, cast: false });
+      kit.cyl(dining, 0.005, 0.005, 0.075, M.glassWine, gx, TY + 0.044, gz, { seg: 8, cast: false });
+      const b = kit.sphere(dining, 0.036, M.glassWine, gx, TY + 0.118, gz, { seg: 16, hseg: 12, cast: false });
       b.scale.y = 1.35;
     };
     for (const side of [-1, 1]) {

@@ -47,6 +47,10 @@ def main():
     # required observation + telemetry APIs exist
     for needle in ["sim.observeDir", "sim.clearObserve", "tipWorld"]:
         check("sim-present:" + needle, needle in sim_src)
+    check("sim-wrist-camera", "left_wrist_camera_optical_frame" in sim_src and "wrist: { fov: 58" in sim_src)
+    check("sim-close-top-camera", "top: { fov: 50, cutaway: true" in sim_src)
+    check("sim-gripper-zoomit-camera", "zoomit: { fov: 46, cutaway: true" in sim_src and "currentView === 'zoomit'" in sim_src and "robot.arms.left.anchor" in sim_src)
+    check("sim-guard-holds-at-contact", "a.targets[jn] = a.joints[jn]" in sim_src and "robot.state.liftTarget = robot.state.lift" in sim_src)
     # six-way capture + physical grasp prism are still in place
     check("sim-grasp-prism", "GRASP_PRISM" in sim_src and "GRASP_PRISM" in (SIM / "src" / "robots.js").read_text(encoding="utf-8"))
 
@@ -56,12 +60,15 @@ def main():
         check("harness-forbidden:" + needle, needle not in harness)
     # actions are taken only from the parsed model output
     check("harness-single-action", harness.count('elif parsed["actions"]:') == 1)
-    check("harness-six-cams", all(k in harness for k in ['"front"', '"left"', '"right"', '"rear"', '"arm"', '"overview"']))
+    check("harness-nine-cams", all(k in harness for k in ['"front"', '"left"', '"right"', '"rear"', '"arm"', '"overview"', '"top"', '"zoomit"', '"wrist"']))
+    check("harness-guard-telemetry", "arm_guard_blocks" in harness and "触发机械臂护栏" in harness)
 
     # 4) brief seed is valid JSON and marks priors as unverified
     seed = json.loads((HERE / "spatial_brief.seed.json").read_text(encoding="utf-8"))
     check("seed-json", "seed" in seed and "model" in seed)
     check("seed-prior-caveat", "核实" in json.dumps(seed, ensure_ascii=False))
+    seed_glass = seed["seed"]["floors"]["apt"]["likely_objects"]["红酒杯"]
+    check("seed-glass-coarse", "region_hint" in seed_glass and "approx" not in seed_glass)
 
     # 5) parser: only explicit ACTION/WAIT/DONE/NOTE lines are honoured
     sys.path.insert(0, str(HERE))

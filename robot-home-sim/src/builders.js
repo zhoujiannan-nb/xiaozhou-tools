@@ -100,6 +100,14 @@ export function makeMaterials(T) {
     clearcoat: 1.0, clearcoatRoughness: 0.03, envMapIntensity: 1.9,
     side: THREE.DoubleSide, depthWrite: false,
   });
+  // Coloured (ruby) stemware for the dining-table wine glasses. The previous clear glass
+  // was nearly invisible against the white table in camera frames; colour makes the real
+  // target distinguishable from the brass candlesticks without any marker or highlighting.
+  M.glassWine = new THREE.MeshPhysicalMaterial({
+    color: 0x9c1c33, roughness: 0.10, metalness: 0.10, transparent: false,
+    clearcoat: 1.0, clearcoatRoughness: 0.05, envMapIntensity: 1.7,
+    side: THREE.DoubleSide,
+  });
   M.glassDark = new THREE.MeshPhysicalMaterial({
     color: 0x26373e, roughness: 0.06, metalness: 0.35, transparent: true, opacity: 0.55,
     clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.7,

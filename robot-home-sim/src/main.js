@@ -208,6 +208,13 @@ async function init() {
     // close-range overhead observation camera for autonomous inspection (not in VIEW_ORDER):
     // straight down over the robot, cutaway, north (-z) is up on screen. Observation only.
     top: { fov: 50, cutaway: true, orbit: false, pos: V3(0, 5.2, 0), target: V3(0, 0, 0) },
+    // close-up observation camera riding with the gripper (observation only):
+    // 0.55 m above and 0.85 m south of the tool centre looking north-down,
+    // cutaway, north (-z) up, gripper at screen centre.
+    zoomit: { fov: 46, cutaway: true, orbit: false, pos: V3(0, 1.55, 0), target: V3(0, 0, 0) },
+    // real left wrist camera from the URDF (left_wrist_camera_optical_frame):
+    // rides rigidly with the gripper; optical +z is the view axis, optical +x is image up.
+    wrist: { fov: 58, cutaway: true, orbit: false },
     bins: {
       fov: 44, cutaway: false, orbit: true,
       pos: V3(-5.20, 1.86, 11.85), target: V3(0.15, 1.55, 7.30),
@@ -811,6 +818,7 @@ async function init() {
     if (world.sky) world.sky.visible = name !== 'sunset';
     if (world.outdoor?.dusk) world.outdoor.dusk.visible = name === 'sunset';
     camera.fov = cfg.fov;
+    camera.near = name === 'wrist' ? 0.02 : 0.05;
     camera.updateProjectionMatrix();
     if (cfg.orbit) configureOrbit(cfg);
     // 03 · 第一视角 viewfinder chrome — only on the onboard camera feed
@@ -857,6 +865,19 @@ async function init() {
       controls.enabled = false;
       camera.up.set(0, 0, -1);
       controls.target.copy(cfg.target);
+      updateCamera(0);
+      return;
+    }
+    if (name === 'zoomit') {
+      tween = null;
+      controls.enabled = false;
+      camera.up.set(0, 0, -1);
+      updateCamera(0);
+      return;
+    }
+    if (name === 'wrist') {
+      tween = null;
+      controls.enabled = false;
       updateCamera(0);
       return;
     }
@@ -1190,6 +1211,10 @@ async function init() {
   const HOLD_KEYS = new Set([...SPEED_KEYS, ...TURN_KEYS, 'Space', ...LIFT_KEYS, ...ARM_KEYS, ...CAM_KEYS]);
   const ALL_KEYS = new Set([...HOLD_KEYS, 'Tab', 'KeyH', 'KeyV', 'KeyC', 'Escape', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6']);
   let halted = false;
+  // Rendering can be paused by an external observer while still stepping physics at full
+  // rate (rAF). This keeps real-time key-hold timing on busy machines; the harness flips it
+  // back on right before it captures the multi-camera frames.
+  let renderEnabled = true;
   // v3 single-arm: Tab used to switch arms; with one arm it only explains why nothing switches.
   const SINGLE_ARM_TOAST = '单臂配置 · 只有 <em>1</em> 只 SO-101 机械臂（左装），无需切换';
   function remindSingleArm() { showToast(SINGLE_ARM_TOAST, 1700); }
@@ -1275,6 +1300,11 @@ async function init() {
   let last = performance.now();
 
   const followTarget = new THREE.Vector3();
+  const wristPos = new THREE.Vector3();
+  const wristQuat = new THREE.Quaternion();
+  const wristDir = new THREE.Vector3();
+  const wristUp = new THREE.Vector3();
+  const zoomPos = new THREE.Vector3();
 
   function updateCamera(dt) {
     if (tween) {
@@ -1309,6 +1339,37 @@ async function init() {
       camera.position.set(st.x, fy + 5.2, st.z);
       currentLook.set(st.x, fy, st.z);
       camera.lookAt(currentLook);
+      return;
+    }
+    if (currentView === 'zoomit') {
+      // close-up observation riding with the gripper tool centre: from 0.55 m above and
+      // 0.85 m south, looking north-down at the jaws. Oblique (not straight down) so
+      // transparent glassware on the white table shows its silhouette; north (-z) up,
+      // east (+x) right, gripper at screen centre. No object detection — purely a second
+      // camera pose, the model reads the relative position itself.
+      const anchor = robot.arms && robot.arms.left && robot.arms.left.anchor;
+      if (anchor) {
+        anchor.getWorldPosition(zoomPos);
+        camera.up.set(0, 0, -1);
+        camera.position.set(zoomPos.x, zoomPos.y + 0.55, zoomPos.z + 0.85);
+        currentLook.set(zoomPos.x, zoomPos.y, zoomPos.z);
+        camera.lookAt(currentLook);
+      }
+      return;
+    }
+    if (currentView === 'wrist') {
+      // rigid wrist camera: pose taken from the robot's real URDF optical frame
+      const fg = robot.linkGroups && robot.linkGroups.left_wrist_camera_optical_frame;
+      if (fg) {
+        fg.updateWorldMatrix(true, false);
+        fg.matrixWorld.decompose(wristPos, wristQuat, new THREE.Vector3());
+        wristDir.set(0, 0, 1).applyQuaternion(wristQuat);
+        wristUp.set(1, 0, 0).applyQuaternion(wristQuat);
+        camera.up.copy(wristUp);
+        camera.position.copy(wristPos);
+        currentLook.copy(wristPos).addScaledVector(wristDir, 0.6);
+        camera.lookAt(currentLook);
+      }
       return;
     }
     if (currentView === 'fpv') {
@@ -1727,9 +1788,11 @@ async function init() {
     const dt = Math.min(0.05, Math.max(0.0005, (now - last) / 1000));
     last = now;
     simulate(dt);
-    if (perf && perf.render) perf.render(dt);
-    else composer.render(dt);
-    renderArmPip();
+    if (renderEnabled) {
+      if (perf && perf.render) perf.render(dt);
+      else composer.render(dt);
+      renderArmPip();
+    }
   }
 
   /* ------------------------------- resize ----------------------------- */
@@ -1894,6 +1957,8 @@ async function init() {
     updateHUD(0, true);
     return ARM_PIP.mode;
   };
+  sim.setRenderEnabled = (v) => { renderEnabled = !!v; return renderEnabled; };
+  sim.renderEnabled = () => renderEnabled;
   sim.pipInfo = () => sim.armCamInfo();
   sim.armCamInfo = () => {
     computeArmCamTargets(armPos, armLook);

@@ -1020,6 +1020,13 @@ export function createPhysics({ apt, world, robot, scene, onLog = () => {} }) {
       if (bad) {
         lastGuardDetail = reason === 'arm' ? debugArmHit() : { kind: 'held', item: a.holding && a.holding.name, detail: lastHeldDetail };
         restoreRobot(snap);
+        // Stop at contact instead of latching: discard the blocked motion's
+        // targets (hold the current pose/collision boundary) so H, E, reverse
+        // joint keys and base driving stay effective. Restoring the old targets
+        // here kept the servo pushing into the table every frame, which froze
+        // the whole robot (H, E and A/D were all undone by the guard).
+        for (const jn of Object.keys(a.joints)) a.targets[jn] = a.joints[jn];
+        robot.state.liftTarget = robot.state.lift;
         guardBlocks++;
         lastBlockReason = reason;
       }

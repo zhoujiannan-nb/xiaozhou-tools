@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+﻿import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { FLOOR_Y, WALL_H, makeMaterials, makeKit } from './builders.js';
 import { buildInterior } from './interior.js';
@@ -856,7 +856,7 @@ export function buildWorld(scene, renderer, T) {
     mirrorRoot,
     sun, sunDir, sky, hemi, skyFill,
     ceilingGroup, balcony,
-    robotStart: { x: 1.80, z: -1.35, yaw: Math.PI },
+    robotStart: { x: 1.84, z: -0.90, yaw: Math.PI / 2 },
     outdoor, streetColliders, streetRoot, elevator, LIFT, binsInfo,
     interior: rest, grabProps, dynamicRoots,
     get cutaway() { return cutaway; },
